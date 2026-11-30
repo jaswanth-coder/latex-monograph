@@ -1,296 +1,498 @@
-\chapter{Advanced Features in  the Extremely High Throughput (EHT) IEEE 802.11be standard}
+\chapter{Advanced Features in the Extremely High Throughput (EHT) IEEE 802.11be Standard}
+\label{sec:chapter_wifi7}
 \label{sec:chapter2}
 
-This chapter explores the evolution of Quality of Service (QoS), frame optimization, power saving, and physical-MAC layer integrations across the modern iterations of the IEEE 802.11 wireless LAN standard \cite{ieee80211_2020}. From the early extensions including IEEE 802.11b \cite{ieee80211b_1999}, 802.11a \cite{ieee80211a_1999}, and 802.11g \cite{ieee80211g_2003}, through high-throughput MIMO in IEEE 802.11n \cite{ieee80211n_2009}, very high throughput in IEEE 802.11ac \cite{ieee80211ac_2013}, and millimeter-wave 60~GHz in IEEE 802.11ad \cite{ieee80211ad_2012}, the standard has progressively incorporated sophisticated MAC coordination. This chapter examines QoS prioritization via IEEE 802.11e EDCA \cite{ieee80211e_2005}, high-efficiency multi-user access in IEEE 802.11ax (Wi-Fi 6) \cite{ieee80211ax_2021}, extremely high throughput enhancements in IEEE 802.11be (Wi-Fi 7) \cite{ieee80211be_2024}, and the upcoming ultra-high reliability IEEE 802.11bn (Wi-Fi 8) specifications.
+This chapter explores the architectural evolution of Quality of Service (QoS), MAC-layer frame optimization, energy-efficient scheduling, and multi-band physical-MAC integrations across the modern generations of the IEEE 802.11 Wireless Local Area Network (WLAN) standard \cite{ieee80211_2020}. From the early extensions including IEEE 802.11b \cite{ieee80211b_1999}, 802.11a \cite{ieee80211a_1999}, and 802.11g \cite{ieee80211g_2003}, through high-throughput Multiple-Input Multiple-Output (MIMO) in IEEE 802.11n \cite{ieee80211n_2009}, Very High Throughput (VHT) in IEEE 802.11ac \cite{ieee80211ac_2013}, and millimeter-wave 60~GHz operations in IEEE 802.11ad \cite{ieee80211ad_2012}, the standard has progressively shifted from basic contention mechanisms to highly coordinated multi-user paradigms.
 
-\section{EDCA, Inter-Frame Spaces, and Access Categories}
-To support differentiated Quality of Service in wireless networks, IEEE 802.11e introduced the Enhanced Distributed Channel Access (EDCA) mechanism, replacing the legacy DCF. EDCA defines four Access Categories (ACs) corresponding to different priority levels: Background (AC\_BK), Best Effort (AC\_BE), Video (AC\_VI), and Voice (AC\_VO).
+In this chapter, we investigate the breakthrough features that define current and next-generation WLANs:
+\begin{itemize}
+    \item QoS differentiation via IEEE 802.11e Enhanced Distributed Channel Access (EDCA) \cite{ieee80211e_2005} and its multi-user adaptation (MU-EDCA) under IEEE 802.11ax (Wi-Fi 6) \cite{ieee80211ax_2021}.
+    \item Advanced MAC frame aggregation (A-MSDU, A-MPDU, and Multi-TID aggregation) alongside duration-based Request-To-Send / Clear-To-Send (RTS/CTS) protection.
+    \item Energy conservation via Target Wake Time (TWT) and protocol overhead modeling of Multi-User MIMO (MU-MIMO) channel sounding.
+    \item Multi-BSS spatial reuse mechanisms, stochastic geometry hand-off modeling, and BSS color collision resolution.
+    \item Extremely High Throughput (EHT) innovations in IEEE 802.11be (Wi-Fi 7) \cite{ieee80211be_2024}, focusing on Multi-Link Operation (MLO) and Coordinated Multi-AP (MAP) architectures.
+    \item The emerging Ultra High Reliability (UHR) roadmap of IEEE 802.11bn (Wi-Fi 8) \cite{karamysheva2025tutorial, ning2026survey}.
+\end{itemize}
 
-Each AC is assigned a specific set of channel access parameters, including the Arbitrary Inter-Frame Space Number (AIFSN), minimum Contention Window ($CW_{min}$), and maximum Contention Window ($CW_{max}$). The Arbitrary Inter-Frame Space (AIFS) for a given AC is defined as:
+Section~\ref{sec:eht_edca} establishes the QoS foundations of EDCA and MU-EDCA. Section~\ref{sec:eht_aggregation} analyzes MAC frame aggregation and duration-based RTS/CTS protection. Section~\ref{sec:eht_txop} details Transmission Opportunity (TXOP) dynamics. Section~\ref{sec:eht_twt_sounding} develops analytical models for TWT power savings and channel sounding overhead. Section~\ref{sec:eht_spatial_reuse} examines multi-BSS spatial reuse and stochastic mobility. Section~\ref{sec:eht_mlo_multiap} formulates the architecture of Multi-Link Operation and Coordinated Multi-AP. Section~\ref{sec:eht_wifi8} surveys candidate features for Wi-Fi 8. Finally, Section~\ref{sec:eht_summary} summarizes the chapter.
+
+\section{Quality of Service: EDCA, Inter-Frame Spaces, and MU-EDCA}
+\label{sec:eht_edca}
+
+To provide robust Quality of Service (QoS) guarantees across heterogeneous multimedia applications, the IEEE 802.11e amendment introduced \textbf{Enhanced Distributed Channel Access (EDCA)}, replacing the single-queue Distributed Coordination Function (DCF). EDCA defines four Access Categories (ACs) corresponding to descending priority levels:
+\begin{enumerate}
+    \item \textbf{Voice ($\mathrm{AC\_VO}$):} Highest priority, engineered for ultra-low latency interactive voice.
+    \item \textbf{Video ($\mathrm{AC\_VI}$):} Prioritized for bounded jitter and high-throughput video streams.
+    \item \textbf{Best Effort ($\mathrm{AC\_BE}$):} Standard priority for general web and file transfer traffic.
+    \item \textbf{Background ($\mathrm{AC\_BK}$):} Lowest priority for deferrable background sync and bulk data.
+\end{enumerate}
+
+Each AC operates an independent virtual backoff engine with specialized contention parameters: the Arbitrary Inter-Frame Space Number (AIFSN), minimum Contention Window ($CW_{\min}$), and maximum Contention Window ($CW_{\max}$). The physical Arbitrary Inter-Frame Space (AIFS) for a given AC is defined as:
 \begin{equation}
-    AIFS[AC] = AIFSN[AC] \times \text{SlotTime} + \text{SIFS}
+    \mathrm{AIFS}[\mathrm{AC}] = \mathrm{AIFSN}[\mathrm{AC}] \times \text{SlotTime} + \text{SIFS},
+    \label{eq:eht_aifs}
 \end{equation}
-By assigning smaller AIFSN and Contention Window bounds to high-priority ACs (Voice and Video), EDCA ensures that urgent traffic has a statistical advantage when contending for the shared medium.
+where $\text{SlotTime}$ represents the standard physical slot duration and $\text{SIFS}$ is the Short Inter-Frame Space. High-priority traffic ($\mathrm{AC\_VO}$ and $\mathrm{AC\_VI}$) is configured with smaller AIFSN and narrower contention windows, granting it a statistical advantage when contending for medium access.
 
 \subsection{Multi-User EDCA (MU-EDCA)}
-In IEEE 802.11ax (Wi-Fi 6) uplink multi-user (UL MU) operations, the Access Point (AP) contends for the medium to transmit trigger frames or multi-user Request-To-Send (MU RTS) frames. The transmission opportunity (TXOP) secured by the AP is then utilized by associated stations (STAs) to transmit uplink data using Trigger-Based Physical Layer Protocol Data Units (TB PPDUs). Consequently, the AP must contend for airtime on behalf of both downlink traffic and uplink multi-user traffic. As the number of active STAs increases, the probability of the AP successfully acquiring a TXOP drops significantly under standard EDCA.
+In IEEE 802.11ax (Wi-Fi 6) uplink multi-user operations, the Access Point (AP) contends for the medium to transmit Trigger Frames (TFs) or Multi-User RTS (MU-RTS) frames. The transmission opportunity secured by the AP is subsequently utilized by associated client Stations (STAs) to transmit uplink payloads using Trigger-Based Physical Layer Protocol Data Units (TB-PPDUs). Consequently, the AP must contend for airtime on behalf of both its own downlink traffic and aggregated uplink multi-user transmissions. As the population of active client STAs expands, the AP encounters severe contention congestion under standard EDCA rules, throttling multi-user efficiency.
 
-To address this contention imbalance, Gulasekaran and Sankaran \cite{gulasekaran2021wifi6} detail the introduction of the \textbf{MU-EDCA parameter set}. Advertised in beacons and probe response frames, the MU-EDCA parameter set includes separate contention variables (AIFSN, $CW_{min}$, $CW_{max}$) and a dedicated timer parameter (\textit{MU EDCA Timer}) for each AC. The MU-EDCA parameters are configured to be less aggressive (e.g., larger contention windows and AIFSN values) compared to standard EDCA parameters.
+To restore contention balance, the IEEE 802.11ax standard introduced the \textbf{MU-EDCA parameter set} \cite{gulasekaran2021wifi6}. Advertised by the AP in beacons and probe response frames, the MU-EDCA parameter set specifies distinct contention parameters (AIFSN, $CW_{\min}$, $CW_{\max}$) and a dedicated timer parameter (\textit{MU EDCA Timer}) for each AC. These parameters are configured to be substantially less aggressive (larger contention windows and elevated AIFSN values) than standard EDCA parameters.
 
-Under the MU-EDCA protocol, any associated Wi-Fi 6 STA that transmits QoS data in a TB PPDU is required to immediately transition to using the MU-EDCA parameters for channel contention. The STA maintains these parameters for a duration of:
+Under the MU-EDCA protocol, any associated client STA that transmits QoS data within a scheduled TB-PPDU is required to immediately transition from standard EDCA to the less aggressive MU-EDCA parameters. The station maintains these suppressed contention parameters for an active duration of:
 \begin{equation}
-    T_{active} = \text{MU EDCA Timer} \times 8 \times \text{TU}
+    T_{\text{active}} = \text{MU EDCA Timer} \times 8 \times \text{TU},
+    \label{eq:eht_tactive}
 \end{equation}
-where $1 \text{ TU} = 1024~\mu\text{s}$. If the timer expires without the STA transmitting another TB PPDU, the STA reverts to the regular EDCA parameters. This mechanism temporarily reduces uplink single-user (SU) contention from recently served STAs, allowing the AP to easily win contention, transmit trigger frames, and schedule multi-user uplink transmissions efficiently.
+where $1~\text{TU} = 1024~\mu\text{s}$ (Time Unit). If the timer expires without the STA transmitting another TB-PPDU, the STA reverts to regular EDCA parameters. This temporary backoff dampening silences single-user (SU) contention from recently served stations, enabling the AP to win channel contention rapidly and schedule subsequent multi-user uplink epochs.
 
-\section{MAC-Level Frame Aggregation and Block ACK}
-To mitigate protocol overhead (preambles, headers, inter-frame spacings, and acknowledgments), modern IEEE 802.11 standards implement frame aggregation at the MAC layer:
+\subsection{Example: EDCA and MU-EDCA Access Differentiation and Airtime Protection}
+\label{subsec:eht_edca_example}
+
+\begin{example}[\textbf{Contention Progression and AP Protection via MU-EDCA}]
+Consider an IEEE 802.11ax BSS operating in the 5~GHz band with $\text{SlotTime} = 9~\mu\text{s}$ and $\text{SIFS} = 16~\mu\text{s}$. The standard EDCA and MU-EDCA parameters for Voice ($\mathrm{AC\_VO}$) and Best Effort ($\mathrm{AC\_BE}$) are configured as follows:
 \begin{itemize}
-    \item \textbf{A-MSDU (Aggregate MAC Service Data Unit):} Groups multiple Ethernet-type payloads (MSDUs) sharing the same destination and priority into a single MAC Protocol Data Unit (MPDU) with a single MAC header.
-    \item \textbf{A-MPDU (Aggregate MAC Protocol Data Unit):} Groups multiple MPDUs, separated by MPDU delimiters, into a single Physical Layer Convergence Procedure (PLCP) Service Data Unit (PSDU).
+    \item $\mathrm{AC\_VO}$ (Standard): $\mathrm{AIFSN} = 2$, $CW_{\min} = 3$, $CW_{\max} = 7$.
+    \item $\mathrm{AC\_BE}$ (Standard): $\mathrm{AIFSN} = 3$, $CW_{\min} = 15$, $CW_{\max} = 1023$.
+    \item $\mathrm{AC\_BE}$ (MU-EDCA): $\mathrm{AIFSN} = 7$, $CW_{\min} = 63$, $CW_{\max} = 1023$, $\text{MU EDCA Timer} = 4$.
 \end{itemize}
 
-\subsection{Multi-TID A-MPDU and A-MPDU Aggregation Limits}
-Prior to IEEE 802.11ax, frame aggregation was restricted to MPDUs belonging to the same Traffic Identifier (TID). In Wi-Fi 6, the standard introduced \textbf{Multi-TID A-MPDU aggregation} \cite{gulasekaran2021wifi6}, allowing MPDUs from different TIDs to be aggregated into a single A-MPDU. To maintain QoS prioritization, a multi-TID A-MPDU can only contain MPDUs from TIDs that have a priority equal to or higher than the primary AC used to win the TXOP.
-
-To support this aggregation, Wi-Fi 6 extends the negotiated Block ACK (BA) session buffer size and bitmap lengths (supporting 32, 64, 128, and 256 bits). The maximum A-MPDU aggregation limit is also increased up to 4 Megabytes by combining the maximum A-MPDU length exponent and exponent extension fields in the HE capabilities element.
-
-In practical WLAN deployments characterized by heterogeneous traffic, individual per-TID transmission queues frequently experience queue starvation under non-saturation conditions. Behara and Venkatesh \cite{behara2023performance} analytically model the performance of Multi-TID frame aggregation under both memoryless Poisson and heavy-tailed Pareto packet arrival processes. Let $B_{mcs}$ denote the number of bits transmitted per OFDM symbol, $C_{mcs}$ the channel coding rate, and $N_{sc}^{RU}$ the number of data sub-carriers within the allocated RU. The physical transmission data rate of a station dedicated $N_{SS}$ spatial streams is:
-\begin{equation}
-    D_r = N_{SS} \cdot B_{mcs} \cdot C_{mcs} \cdot N_{sc}^{RU} \quad \text{[bits/symbol]}
-\end{equation}
-With an OFDM symbol duration of $T_{sym}$, each packet of payload size $L$ bits is appended with MAC header ($l_h$) and trailer ($l_t$) bits. Over an allocated TXOP duration $t_d$, the actual number of aggregated packets accommodated under the common Multi-User physical preamble duration $T_{Phy}^{MU}$ is bounded by:
-\begin{equation}
-    P_{Agg}^{Act} = \min\left(P_{Agg}^{Max}, \left\lfloor \frac{t_d \cdot (D_r / T_{sym}) - T_{Phy}^{MU}}{L + l_h + l_t} \right\rfloor \right)
-\end{equation}
-where $P_{Agg}^{Max}$ is the standard-defined aggregation upper bound. Under bursty, self-similar Pareto traffic where packet inter-arrival times follow $F(t) = 1 - (\beta / (\beta + t))^\alpha$, single-TID aggregation severely underutilizes the granted airtime $t_d$ because any single TID rarely accumulates $P_{Agg}^{Max}$ packets before transmission. By dynamically aggregating across multiple active TIDs, the STA pools packet arrivals across disparate QoS streams, sustaining high airtime utilization, elevating aggregate throughput, and preventing transmission starvation without violating inter-AC priority guarantees \cite{behara2023performance}.
-
-\subsection{Duration-Based RTS-CTS Protection}
-In earlier Wi-Fi generations, the AP had no direct control over when client STAs applied RTS-CTS protection. Since client devices used vendor-specific thresholds, the network could not optimize collision protection. Wi-Fi 6 resolves this by introducing \textbf{Duration-Based RTS-CTS control} \cite{gulasekaran2021wifi6}.
-
-The AP advertises a \textit{TxOP Duration RTS Threshold} (ranging from 1 to 1023) in the HE Operation Element. If the subfield value is less than 1023, all associated Wi-Fi 6 STAs must use RTS-CTS protection for any unicast transmission that occupies the medium for a duration exceeding:
-\begin{equation}
-    T_{threshold} = 32 \times \text{TxOP Duration RTS Threshold}~\mu\text{s}
-\end{equation}
-This allows the AP to dynamically adjust protection thresholds based on the network's collision history and active client count.
-
-\section{Transmission Opportunity (TXOP)}
-A Transmission Opportunity (TXOP) is a bounded time interval during which a station that has won channel contention is permitted to transmit a sequence of frames separated by SIFS. The maximum TXOP duration is determined by the AC parameters advertised by the AP. By allowing frame bursting without re-contending for each frame, TXOP significantly improves channel efficiency for high-throughput streams.
-
-\section{Power Saving: Target Wake Time (TWT)}
-First introduced in IEEE 802.11ah for low-power IoT networks and standardized for mainstream WLANs in IEEE 802.11ax, Target Wake Time (TWT) allows an AP and associated STAs to establish wake schedules. Instead of forcing STAs to wake up for every beacon transmission to read the Traffic Indication Map (TIM), TWT enables STAs to sleep for extended periods, waking up only during scheduled TWT Service Periods (SPs).
-
-\subsection{TWT Agreement Setup}
-A TWT session is initiated by a TWT requester (STA) via a TWT Request message. The requester specifies one of three TWT setup commands:
 \begin{enumerate}
-    \item \textbf{Request:} Requests the AP to define all TWT parameters.
-    \item \textbf{Suggest:} Proposes a list of desired TWT parameters, allowing the AP to suggest alternatives.
-    \item \textbf{Demand:} Demands specific TWT parameters without accepting AP-negotiated alterations.
+    \item \textbf{AIFS Evaluation:}
+    From Equation~\eqref{eq:eht_aifs}:
+    \begin{align}
+        \mathrm{AIFS}[\mathrm{AC\_VO}] &= 2 \times 9 + 16 = 34~\mu\text{s}, \\
+        \mathrm{AIFS}[\mathrm{AC\_BE}] &= 3 \times 9 + 16 = 43~\mu\text{s}, \\
+        \mathrm{AIFS}[\mathrm{AC\_BE}_{\text{MU}}] &= 7 \times 9 + 16 = 79~\mu\text{s}.
+    \end{align}
+    Voice traffic begins backoff decrement after only $34~\mu\text{s}$ of channel vacancy, gaining a $9~\mu\text{s}$ lead over standard Best Effort and a $45~\mu\text{s}$ advantage over MU-EDCA suppressed nodes.
+    
+    \item \textbf{Average Backoff Delay:}
+    The average backoff slot duration in the initial contention stage is $\mathbb{E}[B] = CW_{\min} / 2$:
+    \begin{align}
+        \bar{T}_{\text{backoff}}(\mathrm{AC\_VO}) &= \mathrm{AIFS}[\mathrm{AC\_VO}] + \frac{3}{2} \times 9 = 34 + 13.5 = 47.5~\mu\text{s}, \\
+        \bar{T}_{\text{backoff}}(\mathrm{AC\_BE}) &= \mathrm{AIFS}[\mathrm{AC\_BE}] + \frac{15}{2} \times 9 = 43 + 67.5 = 110.5~\mu\text{s}, \\
+        \bar{T}_{\text{backoff}}(\mathrm{AC\_BE}_{\text{MU}}) &= \mathrm{AIFS}[\mathrm{AC\_BE}_{\text{MU}}] + \frac{63}{2} \times 9 = 79 + 283.5 = 362.5~\mu\text{s}.
+    \end{align}
+    
+    \item \textbf{MU-EDCA Protection Window:}
+    From Equation~\eqref{eq:eht_tactive}, recently scheduled STAs remain suppressed for:
+    \begin{equation}
+        T_{\text{active}} = 4 \times 8 \times 1024~\mu\text{s} = 32{,}768~\mu\text{s} \approx 32.77~\text{ms}.
+    \end{equation}
+    During this $32.77~\text{ms}$ window, client contention is dampened by more than $3.2\times$, allowing the AP to secure channel access with over 90\% probability to broadcast scheduling trigger frames.
 \end{enumerate}
-The TWT responder (AP) responds with one of four commands: \textbf{Accept} (using requested parameters), \textbf{Reject} (denying the agreement), \textbf{Alternate} (proposing alternative parameters), or \textbf{Dictate} (enforcing parameters).
+\end{example}
+
+\section{MAC Frame Aggregation and Duration-Based RTS/CTS Protection}
+\label{sec:eht_aggregation}
+
+To eliminate excessive physical preamble, MAC header, inter-frame spacing, and acknowledgment overheads, modern IEEE 802.11 standards enforce two complementary levels of MAC frame aggregation:
+\begin{enumerate}
+    \item \textbf{Aggregate MAC Service Data Unit (A-MSDU):} Concatenates multiple Ethernet-level payloads (MSDUs) sharing identical source, destination, and QoS priority into a single MAC Protocol Data Unit (MPDU) with a unified MAC header.
+    \item \textbf{Aggregate MAC Protocol Data Unit (A-MPDU):} Groups multiple distinct MPDUs—each protected by individual MPDU delimiters and Frame Check Sequences (FCS)—into a single Physical Layer Convergence Procedure (PLCP) Service Data Unit (PSDU).
+\end{enumerate}
+
+\subsection{Multi-TID A-MPDU Aggregation}
+Prior to IEEE 802.11ax, frame aggregation was strictly confined to MPDUs belonging to the same Traffic Identifier (TID). In heterogeneous networks, this restriction led to severe queue starvation: an STA with only two voice packets and three best-effort packets could not aggregate them into a single transmission, underutilizing its secured transmission opportunity.
+
+To resolve this limitation, IEEE 802.11ax standardized \textbf{Multi-TID A-MPDU aggregation} \cite{gulasekaran2021wifi6, behara2023performance}, permitting MPDUs from distinct TIDs to be packed into a single physical frame. To preserve QoS integrity, a multi-TID A-MPDU can only include MPDUs from TIDs whose priority is equal to or higher than the AC that originally won channel contention.
+
+To support multi-TID reception, the standard expands the Block Acknowledgment (BA) bitmap lengths to support 32, 64, 128, and 256 bits, while raising the maximum A-MPDU aggregation length to 4~Megabytes.
+
+Behara and Venkatesh \cite{behara2023performance} formulated an analytical framework evaluating Multi-TID aggregation under memoryless Poisson and heavy-tailed Pareto packet arrival processes. Let $B_{\mathrm{mcs}}$ denote constellation bits per symbol, $C_{\mathrm{mcs}}$ the channel coding rate, and $N_{\mathrm{sc}}^{\mathrm{RU}}$ the count of data subcarriers within the assigned Resource Unit (RU). The physical transmission data rate of an STA assigned $N_{\mathrm{SS}}$ spatial streams is:
+\begin{equation}
+    D_r = N_{\mathrm{SS}} \cdot B_{\mathrm{mcs}} \cdot C_{\mathrm{mcs}} \cdot N_{\mathrm{sc}}^{\mathrm{RU}} \quad [\text{bits/symbol}].
+    \label{eq:eht_dr}
+\end{equation}
+For an OFDM symbol duration $T_{\mathrm{sym}}$ and physical preamble duration $T_{\mathrm{PHY}}^{\mathrm{MU}}$, the maximum number of aggregated packets of payload size $L$ bits accommodated within an allocated TXOP duration $t_d$ is bounded by:
+\begin{equation}
+    P_{\mathrm{Agg}}^{\mathrm{Act}} = \min\left( P_{\mathrm{Agg}}^{\mathrm{Max}}, \left\lfloor \frac{t_d \cdot (D_r / T_{\mathrm{sym}}) - T_{\mathrm{PHY}}^{\mathrm{MU}}}{L + l_h + l_t} \right\rfloor \right),
+    \label{eq:eht_pagg_act}
+\end{equation}
+where $l_h$ and $l_t$ represent MAC header and trailer bits, and $P_{\mathrm{Agg}}^{\mathrm{Max}}$ is the standard capability bound. Under self-similar Pareto traffic, individual queues rarely accumulate sufficient packets within a single TID to reach $P_{\mathrm{Agg}}^{\mathrm{Max}}$. Multi-TID aggregation pools arrivals across multiple active QoS queues, maximizing airtime utilization and eliminating transmission starvation.
+
+\subsection{Duration-Based RTS/CTS Protection}
+In legacy WLAN generations, client STAs relied on static, vendor-specific packet length thresholds to invoke RTS/CTS protection, preventing the AP from centrally optimizing medium protection against hidden-node collisions.
+
+Wi-Fi 6 resolves this challenge by introducing \textbf{Duration-Based RTS/CTS Control} \cite{gulasekaran2021wifi6}. The AP advertises a \textit{TxOP Duration RTS Threshold} (ranging from 1 to 1023) within the HE Operation Element. When the advertised value is less than 1023, all associated client STAs must mandate RTS/CTS protection for any transmission whose medium occupancy duration exceeds:
+\begin{equation}
+    T_{\text{threshold}} = 32 \times \text{TxOP Duration RTS Threshold}~\mu\text{s}.
+    \label{eq:eht_trts_thresh}
+\end{equation}
+This centralized mechanism allows the AP to dynamically lower the protection threshold during periods of intense contention and elevate it under clean channel conditions.
+
+\subsection{Example: Multi-TID Frame Aggregation Gain under Bursty Pareto Traffic}
+\label{subsec:eht_aggregation_example}
+
+\begin{example}[\textbf{Airtime Utilization Gain via Multi-TID Aggregation}]
+Consider an IEEE 802.11ax STA allocated a Transmission Opportunity of duration $t_d = 2.5~\text{ms}$ over an 80~MHz channel ($N_{\mathrm{sc}}^{\mathrm{RU}} = 980$ tones, $N_{\mathrm{SS}} = 2$ spatial streams, 1024-QAM with $B_{\mathrm{mcs}} = 10$, $C_{\mathrm{mcs}} = 5/6$, $T_{\mathrm{sym}} = 13.6~\mu\text{s}$). Physical preamble duration is $T_{\mathrm{PHY}}^{\mathrm{MU}} = 40~\mu\text{s}$, packet payload is $L = 1500~\text{bytes} = 12{,}000~\text{bits}$, and MAC overhead is $l_h + l_t = 320~\text{bits}$.
+
+\begin{enumerate}
+    \item \textbf{Channel Bit Capacity per TXOP:}
+    The data rate per symbol from Equation~\eqref{eq:eht_dr} is:
+    \begin{equation}
+        D_r = 2 \times 10 \times \frac{5}{6} \times 980 \approx 16{,}333.3~\text{bits/symbol}.
+    \end{equation}
+    The bit rate is $R = D_r / T_{\mathrm{sym}} \approx 1.201~\text{Gbps}$. Across $t_d = 2.5~\text{ms}$, the net airtime available for data payloads is:
+    \begin{equation}
+        t_{\text{data}} = 2500~\mu\text{s} - 40~\mu\text{s} = 2460~\mu\text{s}.
+    \end{equation}
+    The maximum theoretical packet packing capacity from Equation~\eqref{eq:eht_pagg_act} is:
+    \begin{equation}
+        P_{\mathrm{Agg}}^{\mathrm{Act}} = \left\lfloor \frac{2460 \times 10^{-6} \times 1.201 \times 10^9}{12{,}000 + 320} \right\rfloor = \left\lfloor \frac{2{,}954{,}460}{12{,}320} \right\rfloor = 239~\text{packets}.
+    \end{equation}
+    
+    \item \textbf{Single-TID vs. Multi-TID Utilization:}
+    Under bursty Pareto traffic, the station's queues contain:
+    \begin{itemize}
+        \item Voice queue ($\mathrm{TID}_0$): 12 packets ($147.84~\text{kbits}$).
+        \item Video queue ($\mathrm{TID}_1$): 48 packets ($591.36~\text{kbits}$).
+        \item Best Effort queue ($\mathrm{TID}_2$): 95 packets ($1170.4~\text{kbits}$).
+    \end{itemize}
+    \begin{itemize}
+        \item \emph{Under Single-TID Aggregation:} If the STA wins contention with Video ($\mathrm{TID}_1$), it can transmit only its 48 video packets ($591.36~\text{kbits}$). The airtime utilization is:
+        \begin{equation}
+            \eta_{\text{single}} = \frac{48}{239} \approx 20.08\%.
+        \end{equation}
+        Nearly 80\% of the secured TXOP is wasted.
+        \item \emph{Under Multi-TID Aggregation:} The STA aggregates across all three active queues ($12 + 48 + 95 = 155$ packets), delivering $1.91~\text{Mbits}$. Airtime utilization surges to:
+        \begin{equation}
+            \eta_{\text{multi}} = \frac{155}{239} \approx 64.85\%,
+        \end{equation}
+        achieving a $3.23\times$ increase in effective throughput without additional contention delay.
+    \end{itemize}
+\end{enumerate}
+\end{example}
+
+\section{Transmission Opportunity (TXOP) Dynamics}
+\label{sec:eht_txop}
+
+A Transmission Opportunity (TXOP) is a bounded duration during which a station that has won medium access is permitted to transmit a sequence of back-to-back frames separated by SIFS intervals without re-contending. The maximum TXOP duration is configured per Access Category by the AP.
+
+By replacing per-frame contention with frame bursting, TXOP suppresses random backoff overhead and guarantees that high-rate physical layers sustain high MAC efficiency. In modern multi-user standards, TXOP durations are dynamically shared between uplink and downlink transmissions via trigger frames.
+
+\section{Energy Conservation and Physical Overhead: Target Wake Time (TWT) and MU Sounding}
+\label{sec:eht_twt_sounding}
+
+\subsection{Target Wake Time (TWT) Architecture}
+First introduced in IEEE 802.11ah for low-power IoT networks and standardized for mainstream WLANs in IEEE 802.11ax, \textbf{Target Wake Time (TWT)} allows an AP and associated STAs to establish explicit wake-up schedules. Instead of forcing STAs to awaken for every periodic beacon transmission to parse the Traffic Indication Map (TIM), TWT enables devices to enter deep sleep states for seconds, hours, or days, awakening only during scheduled TWT Service Periods (SPs).
+
+A TWT session is initiated by a client STA via a TWT Request message specifying one of three setup commands: \textbf{Request} (AP defines parameters), \textbf{Suggest} (STA proposes parameters), or \textbf{Demand} (STA enforces strict parameters). The AP responds with \textbf{Accept}, \textbf{Reject}, \textbf{Alternate}, or \textbf{Dictate}.
 
 \subsection{Types of TWT Agreements}
-Gulasekaran and Sankaran \cite{gulasekaran2021wifi6} classify TWT agreements into two main types:
-\begin{itemize}
-    \item \textbf{Individual TWT Agreement:} Negotiated between the AP and a single STA. It defines the \textit{TWT Wake Start Time}, the \textit{TWT Wake Interval} (periodic interval between SPs), and the \textit{Minimum TWT Wake Duration}. Modes of operation include:
-    \begin{enumerate}
-        \item \textit{Implicit vs. Explicit:} In implicit mode, the STA calculates future SP start times based on the Wake Interval; in explicit mode, the AP explicitly schedules the next wake time in a directed frame.
-        \item \textit{Announced vs. Unannounced:} In announced mode, the STA wakes up and must transmit a trigger frame (PS-Poll or U-APSD) to solicit buffered downlink data; in unannounced mode, the AP immediately transmits downlink data to the STA at the start of the SP without waiting for a trigger.
-        \item \textit{Trigger-Enabled vs. Non-Trigger-Enabled:} In trigger-enabled mode, the AP schedules all transmissions within the TWT SP using trigger frames; in non-trigger-enabled mode, the STA can transmit autonomously using standard contention.
-    \end{enumerate}
+As detailed by Gulasekaran and Sankaran \cite{gulasekaran2021wifi6}, TWT agreements fall into two categories:
+\begin{enumerate}
+    \item \textbf{Individual TWT Agreements:} Negotiated between the AP and a single client STA. It defines the \textit{TWT Wake Start Time}, the periodic \textit{TWT Wake Interval}, and the \textit{Minimum TWT Wake Duration}. Operational modes include:
+    \begin{itemize}
+        \item \emph{Implicit vs. Explicit:} In implicit mode, the STA autonomously computes future SPs from the fixed interval; in explicit mode, the AP directs the next wake time in a downlink frame.
+        \item \emph{Announced vs. Unannounced:} In announced mode, the STA awakens and must transmit a trigger-solicitation frame; in unannounced mode, the AP transmits downlink data immediately upon SP start.
+        \item \emph{Trigger-Enabled vs. Non-Trigger-Enabled:} In trigger-enabled mode, all transmissions within the SP are scheduled via AP trigger frames, eliminating intra-BSS contention.
+    \end{itemize}
     \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_susinder_book_3.14.png}
-    \caption{Implicit TWT operation using individual TWT agreement}
-    \label{fig:susinder_book_fig3.14}
-\end{figure}
+        \centering
+        \includegraphics[width=0.82\linewidth]{figures/fig_susinder_book_3.14.png}
+        \caption{Implicit TWT operation using an individual TWT agreement \cite{gulasekaran2021wifi6}.}
+        \label{fig:susinder_book_fig3.14}
+    \end{figure}
     
-    \item \textbf{Broadcast TWT Agreement:} The AP schedules a TWT SP for a group of STAs and advertises the parameters in beacons. Key parameters include the \textit{Next Target Beacon} (transmission time of the next beacon carrying TWT info) and the \textit{Listen Interval}. This mode reduces negotiation overhead and is typically trigger-enabled to prevent intra-group contention.
+    \item \textbf{Broadcast TWT Agreements:} The AP schedules a shared TWT SP for a cluster of STAs, advertising parameters in periodic beacons. This mode reduces signaling overhead and coordinates group wakeups for scheduled OFDMA operations.
     \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_susinder_book_3.15.png}
-    \caption{TWT operation using broadcast TWT}
-    \label{fig:susinder_book_fig3.15}
-\end{figure}
-\end{itemize}
+        \centering
+        \includegraphics[width=0.82\linewidth]{figures/fig_susinder_book_3.15.png}
+        \caption{Multi-user TWT operation using a broadcast TWT agreement \cite{gulasekaran2021wifi6}.}
+        \label{fig:susinder_book_fig3.15}
+    \end{figure}
+\end{enumerate}
 
-\subsection{Analytical Modeling and Energy Efficiency of TWT in MU Systems}
-While qualitative operational modes explain TWT negotiation, Behara and Venkatesh \cite{behara2023performance} provide a rigorous mathematical framework quantifying the impact of TWT on power consumption, network throughput, and energy efficiency when integrated with MU-OFDMA and MU-MIMO.
+\subsection{Analytical Modeling and Energy Efficiency of TWT}
+Behara and Venkatesh \cite{behara2023performance} formulated an analytical framework quantifying power consumption and energy efficiency when TWT is integrated with MU-OFDMA.
 
-Let $T_{wake}$ denote the mean wake-up interval negotiated between the AP and the STA, and let $T_{SP}$ represent the duration of the scheduled Service Period (SP). The stationary probability that a given STA is in the awake state during a randomly chosen time slot is:
+Let $T_{\text{wake}}$ denote the mean negotiated wake-up interval, and let $T_{\mathrm{SP}}$ denote the duration of the scheduled Service Period. The stationary probability that an STA is in the awake state during a randomly chosen epoch is:
 \begin{equation}
-    P_{wake} = \frac{T_{SP}}{T_{wake}}
+    P_{\text{wake}} = \frac{T_{\mathrm{SP}}}{T_{\text{wake}}}.
+    \label{eq:eht_pwake}
 \end{equation}
-Consequently, the probability of the STA residing in the low-power doze state is $P_{doze} = 1 - P_{wake}$. During the active service period, the station consumes power $P_{act}$, which incorporates carrier sensing, backoff counter decrementation, BSR frame transmission, TB-PPDU data transmission, and the reception of trigger frames and acknowledgments. During the doze period, power consumption drops to the leakage baseline $P_{doze} \ll P_{act}$. The overall average power consumed by a station is therefore given by:
+The complementary probability of the STA residing in the low-power doze state is $P_{\text{doze}} = 1 - P_{\text{wake}}$. During active service periods, the station consumes power $P_{\text{act}}$ (incorporating carrier sensing, backoff decrements, BSR transmission, and data payload transfer). During doze intervals, power consumption drops to the baseline leakage level $P_{\text{doze}} \ll P_{\text{act}}$. The total average power consumed by a client station is:
 \begin{equation}
-    P_{total} = P_{wake} P_{act} + (1 - P_{wake}) P_{doze}
+    P_{\text{total}} = P_{\text{wake}} P_{\text{act}} + (1 - P_{\text{wake}}) P_{\text{doze}}.
+    \label{eq:eht_ptotal}
 \end{equation}
-
-The network Energy Efficiency ($\eta_{EE}$) is defined as the ratio of aggregate throughput ($S$) to the total power consumed across active stations:
+The network Energy Efficiency ($\eta_{\mathrm{EE}}$) in Mbits per Joule is:
 \begin{equation}
-    \eta_{EE} = \frac{S}{P_{total}} \quad \text{[Mbits/Joule]}
+    \eta_{\mathrm{EE}} = \frac{S}{P_{\text{total}}},
+    \label{eq:eht_eta_ee}
 \end{equation}
+where $S$ is aggregate throughput in Mbps.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/fig_behara_2023_7.png}
-    \caption{Impact of TWT interval on the MU-OFDMA hybrid access mechanism ($R_{ru}=16$): (a) Aggregate throughput, (b) Power consumed, and (c) Energy efficiency \cite{behara2023performance}.}
+    \includegraphics[width=0.88\linewidth]{figures/fig_behara_2023_7.png}
+    \caption{Impact of TWT wake interval on MU-OFDMA: (a) Aggregate throughput, (b) Power consumed, and (c) Energy efficiency \cite{behara2023performance}.}
     \label{fig:behara_2023_twt}
 \end{figure}
 
-As shown in \cref{fig:behara_2023_twt}, extending the TWT wake-up interval ($T_{wake}$) significantly reduces the average power consumed by client STAs. Although aggregate throughput exhibits a modest decrease due to fewer concurrent stations competing in any given TF-cycle, the dramatic order-of-magnitude reduction in power consumption leads to an exponential surge in energy efficiency (surpassing several thousand Mbits/Joule). This demonstrates that coupling MU-OFDMA with periodic TWT wake scheduling provides exceptional energy conservation for dense battery-constrained IoT devices without precipitating severe throughput degradation.
-
-
-
+As exhibited in Figure~\ref{fig:behara_2023_twt}, extending the TWT interval $T_{\text{wake}}$ yields an exponential surge in energy efficiency, exceeding several thousand Mbits/Joule while preserving high throughput.
 
 \subsection{Channel Sounding Overhead in Synchronous Uplink MU-MIMO}
-In IEEE 802.11ax, Resource Units comprising 106 subcarriers or more can simultaneously support Multi-User MIMO (MU-MIMO), transmitting orthogonal spatial streams over the same spectral allocation. To decode concurrent spatial streams without inter-stream interference, the AP requires accurate Channel State Information at the Receiver (CSIR).
-
-Because wireless channels experience temporal decorrelation and mobility Doppler shift, the AP must periodically refresh CSI by executing channel sounding.
+In IEEE 802.11ax and 802.11be, Resource Units comprising 106 subcarriers or more support Multi-User MIMO (MU-MIMO). To construct zero-forcing or MMSE beamforming precoders that null multi-user interference, the AP requires accurate Channel State Information at the Receiver (CSIR).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/fig_behara_2023_3.png}
-    \caption{Channel Sounding Operation timeline in IEEE 802.11ax MU systems \cite{behara2023performance}.}
+    \includegraphics[width=0.88\linewidth]{figures/fig_behara_2023_3.png}
+    \caption{Channel Sounding protocol timeline in IEEE 802.11ax/be MU systems \cite{behara2023performance}.}
     \label{fig:behara_2023_sounding}
 \end{figure}
 
-The sounding procedure, illustrated in \cref{fig:behara_2023_sounding}, incurs substantial protocol overhead duration $T_{csi}$:
+The sounding procedure, illustrated in Figure~\ref{fig:behara_2023_sounding}, requires significant airtime overhead:
 \begin{equation}
-    T_{csi} = T_{NDPA} + T_{NDP} + \sum_{k=1}^{N_{sta}} (T_{BFRP} + T_{CSI\_Feedback}) + (2 N_{sta} + 1) T_{SIFS}
+    T_{\mathrm{csi}} = T_{\mathrm{NDPA}} + T_{\mathrm{NDP}} + \sum_{k=1}^{N_{\mathrm{sta}}} \left( T_{\mathrm{BFRP}} + T_{\mathrm{CSI\_Feedback}} \right) + (2 N_{\mathrm{sta}} + 1) T_{\mathrm{SIFS}},
+    \label{eq:eht_tcsi}
 \end{equation}
-If the channel coherence time is characterized by rate parameter $\lambda_{csi}$, sounding must be executed every $k^*$ stages. Behara and Venkatesh \cite{behara2023performance} derive the optimal sounding trigger condition:
+where $T_{\mathrm{NDPA}}$ is the Null Data Packet Announcement, $T_{\mathrm{NDP}}$ is the channel sounding pulse, and $T_{\mathrm{BFRP}}$ is the Beamforming Report Poll. If the channel coherence time is governed by rate parameter $\lambda_{\mathrm{csi}}$, sounding must occur every $k^*$ stages, satisfying:
 \begin{equation}
-    (k^* - 1) \frac{1}{\lambda_{csi}} < k^* T_{csi} + \mathbb{E}[D] < \frac{k^*}{\lambda_{csi}}
+    (k^* - 1) \frac{1}{\lambda_{\mathrm{csi}}} < k^* T_{\mathrm{csi}} + \mathbb{E}[D] < \frac{k^*}{\lambda_{\mathrm{csi}}}.
+    \label{eq:eht_kstar}
 \end{equation}
-yielding the overall average uplink packet delay inclusive of sounding overhead:
+The net average uplink packet delay inclusive of sounding overhead is:
 \begin{equation}
-    \mathbb{E}[D]_{csi} = k^* T_{csi} + \mathbb{E}[D]
+    \mathbb{E}[D]_{\mathrm{csi}} = k^* T_{\mathrm{csi}} + \mathbb{E}[D].
+    \label{eq:eht_delay_csi}
 \end{equation}
-This formulation highlights the trade-off between spatial multiplexing gain and physical airtime overhead: while MU-MIMO doubles or quadruples physical capacity, overly frequent sounding degrades net MAC throughput.
 
-\subsection{Multi-BSS Hand-Off and Mobility Modeling via Stochastic Geometry}
-In dense enterprise environments with overlapping Basic Service Sets (multi-BSS), client stations continuously move between AP coverage areas. Behara and Venkatesh \cite{behara2023performance} model the physical-MAC interactions of multi-BSS MU-OFDMA deployments using stochastic geometry.
+\subsection{Example: Power Savings and Energy Efficiency under Periodic TWT Scheduling}
+\label{subsec:eht_twt_example}
 
-Access Points and stations are modeled as independent homogeneous Poisson Point Processes ($\Phi_{AP}$ and $\Phi_{STA}$) with spatial densities $\lambda_{AP}$ and $\lambda_{STA}$. Under Rayleigh fading and path loss exponent $\alpha$, the signal-to-interference-plus-noise ratio (SINR) for a station at distance $r$ from its associated AP $b_0$ is:
-\begin{equation}
-    \text{SINR} = \frac{P_{tx} h r^{-\alpha}}{P_{Th} + \sum_{j \in \Phi_{AP} \setminus \{b_0\}} P_{tx} g_j R_j^{-\alpha}}
-\end{equation}
-where $P_{tx}$ is transmit power, $h, g_j \sim \exp(1)$ represent small-scale channel fading gains, and $P_{Th}$ is thermal noise. The coverage probability is $P_{cov} = \mathbb{P}(\text{SINR} \ge T_{min})$.
+\begin{example}[\textbf{Energy Conservation of an IoT Sensor under TWT}]
+An industrial environmental sensor operates in an IEEE 802.11ax enterprise WLAN. When active, its transceiver consumes $P_{\text{act}} = 280~\text{mW}$. In deep sleep (doze state), power leakage is $P_{\text{doze}} = 0.05~\text{mW}$. In continuous legacy operation (no TWT), the station maintains active carrier sensing and consumes $P_{\text{legacy}} \approx 280~\text{mW}$.
 
-When stations traverse BSS boundaries with velocity $v$, the effective residence time within an individual BSS is severely curtailed. Because the binary exponential back-off (BEB) algorithm requires multiple contention rounds to adapt its contention window to the local STA density, mobile stations undergoing frequent hand-offs suffer elevated collision rates before the back-off counters stabilize, leading to transient throughput degradation compared to stationary deployments.
-
-\subsection{BSS Coloring and Color Collision Resolution}
-In dense deployments, Overlapping Basic Service Sets (OBSS) cause high contention overhead because STAs defer to transmissions from neighboring networks. Wi-Fi 6 addresses this by assigning a 6-bit identifier (value 1 to 63) called the \textbf{BSS Color} to each BSS. The BSS color is advertised by the AP in beacons and marked in the HE-SIG-A field of the PHY header of all transmitted PPDUs. This allows STAs to classify any incoming packet as intra-BSS (matching color) or inter-BSS (different color) at the PHY layer before decoding the MAC header.
-
-Color assignments can be distributed (APs pick colors randomly or collaboratively by detecting neighbors) or centralized (controller-managed). In random distributed deployments, color collisions (two neighboring APs sharing the same color) can occur. For four co-channel APs within hearing range, Gulasekaran and Sankaran \cite{gulasekaran2021wifi6} calculate the collision probability as:
-\begin{equation}
-    P_{collision} = 1 - \frac{63 \times 62 \times 61 \times 60}{63^4} \approx 9.24\%
-\end{equation}
-A color collision is detected when an incoming PPDU matches the BSS color but has MAC addresses mismatching the associated BSSID. The STA reports this to the AP via a BSS Color Collision Event Report. The AP resolves the collision by advertising a BSS Color Change Announcement element containing the new color and a countdown value representing the number of Target Beacon Transmission Times (TBTTs) remaining. During the countdown, the AP temporarily sets the BSS Color Disabled subfield in the HE Operation element to 1 to disable coloring-based channel access.
-
-\subsection{Spatial Reuse (SR) Mechanisms}
-With BSS coloring, Wi-Fi 6 STAs can execute two types of Spatial Reuse (SR) to transmit concurrently over ongoing OBSS transmissions:
-\begin{enumerate}
-    \item \textbf{OBSS PD-Based Spatial Reuse:} If a station detects an inter-BSS PPDU, it can override the standard $-82$~dBm carrier sense threshold and treat the channel as idle if the received signal power is below a chosen OBSS Packet Detect ($OBSS\_PD$) threshold. The threshold is constrained between $OBSS\_PD_{min} = -82$~dBm and $OBSS\_PD_{max} = -62$~dBm, and must satisfy the transmit power constraint:
-    \begin{equation}
-        OBSS\_PD \le OBSS\_PD_{min} + (T_{pref} - T_{psr})
-    \end{equation}
-    where $T_{psr}$ is the station's transmit power during the spatial reuse TXOP, and $T_{pref}$ is 21~dBm for client STAs (or APs with $<3$ spatial streams) and 25~dBm for APs with $\ge 3$ spatial streams. Under dynamic OBSS PD, the threshold is set to $\min(OBSS\_PD_{max}, RP_{inter-BSS})$, and the transmit power $T_{psr}$ is dynamically adjusted to stay below $OBSS\_PD_{min} - RP_{inter-BSS} + T_{pref}$, where $RP_{inter-BSS}$ is the received power of the overlapping packet.
-    \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_susinder_book_3.17.png}
-    \caption{OBSS PD and Tx power during SR TxOP}
-    \label{fig:susinder_book_fig3.17}
-\end{figure}
-    
-    To prevent collisions during spatial reuse, STAs maintain a **Dual NAV**: an \textit{intra-BSS NAV} (updated on intra-BSS frames) and an \textit{inter-BSS NAV} (updated on inter-BSS frames that do not qualify for spatial reuse). The medium is considered busy if either NAV is non-zero.
-    
-    \item \textbf{Parameterized Spatial Reuse (PSR):} Applicable to uplink TB PPDUs. The AP specifies a parameter $PSR_{input}$ in the trigger frame's common info field:
-    \begin{equation}
-        PSR_{input} = T_{trigger} + I_{AP}
-    \end{equation}
-    where $T_{trigger}$ is the transmit power of the trigger frame and $I_{AP}$ is the maximum interference power the AP can tolerate. Any neighboring device receiving the trigger frame at a power level $RP_{trigger}$ can transmit concurrently during the uplink TB PPDU if its transmit power is restricted to:
-    \begin{equation}
-        T_{psr} \le PSR_{input} - RP_{trigger}
-    \end{equation}
-\end{enumerate}
-
-\section{Next-Generation Enhancements: MLO \& Multi-AP}
-Standardized in IEEE 802.11be (Wi-Fi 7), the standard shifts its objective toward Extremely High Throughput (EHT) and low, deterministic latency. This section details the operation of Multi-Link Operation (MLO) and Coordinated Multi-AP systems.
-
-\subsection{Multi-Link Operation (MLO)}
-Traditional Wi-Fi devices operate on a single band at a time, requiring slow channel switching to change links. Wi-Fi 7 introduces the concept of a \textbf{Multi-Link Device (MLD)} \cite{khorov2020current}. An MLD consists of multiple affiliated physical Wi-Fi devices (each with its own physical radio interface), but exposes a single logical interface to the Logical Link Control (LLC) layer, utilizing a single MAC address and a unified sequence number space. This simplifies packet aggregation, duplication detection, and dynamic retransmissions across links.
-
-MLO operates in two link-management modes:
+Under TWT negotiation:
 \begin{itemize}
-    \item \textbf{Restricted Link Switch Mode:} Data flows and acknowledgments are statically bound to individual links. Management frames (such as security keys and power save negotiations) apply only to the link on which they are transmitted.
-    \item \textbf{Dynamic Link Switch Mode:} Flows can be dynamically scheduled across multiple links for load balancing, congestion avoidance, and latency reduction.
+    \item Wake Interval: $T_{\text{wake}} = 2000~\text{ms}$ ($2~\text{s}$).
+    \item Scheduled Service Period: $T_{\mathrm{SP}} = 20~\text{ms}$.
+    \item Uplink throughput achieved during the SP: $S = 24~\text{Mbps}$.
 \end{itemize}
 
-At the physical level, MLO supports two channel access modes:
 \begin{enumerate}
-    \item \textbf{Asynchronous Multi-Link Channel Access:} Affiliated transceivers transmit and receive independently. When operating in widely separated bands (e.g., 2.4~GHz and 5~GHz), this mode is highly efficient. However, if the links are close in frequency (e.g., adjacent channels in the 5~GHz or 6~GHz bands), transmit signal leakage causes In-Device Coexistence (IDC) interference, blinding the neighboring receiver.
+    \item \textbf{Duty Cycle and Power Consumption:}
+    From Equation~\eqref{eq:eht_pwake}:
+    \begin{equation}
+        P_{\text{wake}} = \frac{20}{2000} = 0.01 \quad (1\%~\text{duty cycle}).
+    \end{equation}
+    From Equation~\eqref{eq:eht_ptotal}, the total average power consumption is:
+    \begin{equation}
+        P_{\text{total}} = (0.01 \times 280) + (0.99 \times 0.05) = 2.80 + 0.0495 = 2.8495~\text{mW}.
+    \end{equation}
+    Power consumption is reduced by:
+    \begin{equation}
+        \text{Power Reduction} = \frac{280}{2.8495} \approx 98.26\times \quad (98.98\%~\text{energy savings}).
+    \end{equation}
+    
+    \item \textbf{Energy Efficiency Comparison:}
+    The average time-averaged throughput delivered is $\bar{S} = 0.01 \times 24~\text{Mbps} = 0.24~\text{Mbps}$.
+    From Equation~\eqref{eq:eht_eta_ee}:
+    \begin{align}
+        \eta_{\mathrm{EE}}(\text{Legacy}) &= \frac{0.24~\text{Mbps}}{0.280~\text{W}} \approx 0.857~\text{Mbits/Joule}, \\
+        \eta_{\mathrm{EE}}(\text{TWT}) &= \frac{0.24~\text{Mbps}}{0.00285~\text{W}} \approx 84.21~\text{Mbits/Joule}.
+    \end{align}
+    TWT multiplies sensor battery longevity by nearly two orders of magnitude.
+\end{enumerate}
+\end{example}
+
+\section{Multi-BSS Spatial Reuse, Stochastic Geometry, and BSS Coloring}
+\label{sec:eht_spatial_reuse}
+
+\subsection{Multi-BSS Mobility Modeling via Stochastic Geometry}
+In dense enterprise environments with overlapping Basic Service Sets (multi-BSS), client STAs continuously roam between AP coverage areas. Behara and Venkatesh \cite{behara2023performance} modeled multi-BSS MU-OFDMA deployments using stochastic geometry.
+
+Access Points and client STAs are modeled as independent homogeneous Poisson Point Processes ($\Phi_{\mathrm{AP}}$ and $\Phi_{\mathrm{STA}}$) with spatial densities $\lambda_{\mathrm{AP}}$ and $\lambda_{\mathrm{STA}}$. Under Rayleigh fading and path loss exponent $\alpha$, the Signal-to-Interference-plus-Noise Ratio (SINR) for an STA at distance $r$ from its associated AP $b_0$ is:
+\begin{equation}
+    \mathrm{SINR} = \frac{P_{tx} h r^{-\alpha}}{P_{\mathrm{Th}} + \sum_{j \in \Phi_{\mathrm{AP}} \setminus \{b_0\}} P_{tx} g_j R_j^{-\alpha}},
+    \label{eq:eht_sinr_stoch_geom}
+\end{equation}
+where $P_{tx}$ is transmit power, $h, g_j \sim \operatorname{Exp}(1)$ represent fading gains, and $P_{\mathrm{Th}}$ is thermal noise. The coverage probability is $P_{\mathrm{cov}} = \Pr(\mathrm{SINR} \ge T_{\min})$.
+
+When stations traverse BSS boundaries with velocity $v$, dwell time within an individual BSS is curtailed. Because the binary exponential backoff algorithm requires multiple contention rounds to adapt its contention window to local station density, mobile stations undergoing frequent hand-offs suffer elevated collision rates, causing transient throughput dips.
+
+\subsection{BSS Coloring and Color Collision Resolution}
+In dense deployments, Overlapping Basic Service Sets (OBSS) cause severe contention deferrals. IEEE 802.11ax assigns a 6-bit identifier (1 to 63) called the \textbf{BSS Color} to each BSS, signaled in the HE-SIG-A preamble field. STAs classify incoming packets as intra-BSS (matching color) or inter-BSS (differing color) at the physical layer before decoding the MAC header.
+
+In distributed deployments where APs pick colors autonomously, color collisions can occur. For four co-channel APs within mutual hearing range, Gulasekaran and Sankaran \cite{gulasekaran2021wifi6} derived the collision probability:
+\begin{equation}
+    P_{\text{collision}} = 1 - \frac{63 \times 62 \times 61 \times 60}{63^4} \approx 9.24\%.
+    \label{eq:eht_color_collision}
+\end{equation}
+A color collision is detected when an incoming PPDU matches the BSS color but carries MAC addresses mismatching the associated BSSID. The reporting STA transmits a BSS Color Collision Event Report. The AP resolves the collision by broadcasting a BSS Color Change Announcement element advertising a countdown over Target Beacon Transmission Times (TBTTs).
+
+\subsection{Spatial Reuse (SR) Mechanisms}
+With BSS coloring, Wi-Fi 6 STAs execute two types of Spatial Reuse (SR):
+\begin{enumerate}
+    \item \textbf{OBSS PD-Based Spatial Reuse:} If an STA detects an inter-BSS PPDU, it overrides the standard $-82$~dBm carrier sense threshold and treats the medium as idle if received power is below a chosen OBSS Packet Detect ($OBSS\_PD$) threshold:
+    \begin{equation}
+        OBSS\_PD \le OBSS\_PD_{\min} + (T_{\text{pref}} - T_{\text{psr}}),
+        \label{eq:eht_obsspd_bound}
+    \end{equation}
+    where $T_{\text{psr}}$ is transmit power during the spatial reuse TXOP, and $T_{\text{pref}}$ is $21$~dBm for client STAs and $25$~dBm for APs with $\ge 3$ spatial streams.
+    
     \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_khorov_2020_9.png}
-    \caption{Asynchronous vs. synchronous multi-link operation}
-    \label{fig:khorov_2020_fig9}
-\end{figure}
-    \item \textbf{Synchronous Multi-Link Channel Access:} Transmissions on all links are synchronized to start at the same time, preventing overlapping TX-RX states and mitigating IDC interference.
+        \centering
+        \includegraphics[width=0.82\linewidth]{figures/fig_susinder_book_3.17.png}
+        \caption{OBSS Packet Detect (OBSS-PD) threshold and transmit power restriction during Spatial Reuse TXOP \cite{gulasekaran2021wifi6}.}
+        \label{fig:susinder_book_fig3.17}
+    \end{figure}
+    
+    To avoid collisions, STAs maintain a **Dual NAV**: an \textit{intra-BSS NAV} and an \textit{inter-BSS NAV}. The medium is considered busy if either NAV is non-zero.
+    
+    \item \textbf{Parameterized Spatial Reuse (PSR):} The AP specifies parameter $PSR_{\text{input}}$ in the trigger frame:
+    \begin{equation}
+        PSR_{\text{input}} = T_{\text{trigger}} + I_{\mathrm{AP}},
+        \label{eq:eht_psr_input}
+    \end{equation}
+    where $T_{\text{trigger}}$ is trigger frame power and $I_{\mathrm{AP}}$ is maximum allowable interference. Neighboring STAs receiving the trigger frame at power $RP_{\text{trigger}}$ can transmit concurrently if:
+    \begin{equation}
+        T_{\text{psr}} \le PSR_{\text{input}} - RP_{\text{trigger}}.
+        \label{eq:eht_tpsr_bound}
+    \end{equation}
 \end{enumerate}
 
-To save energy, MLDs can designate an \textit{Anchor Link} for carrying beacons and management frames. When traffic is light, the auxiliary links are placed into a deep sleep state and can be woken up by the AP transmitting a wakeup frame on the anchor link. For Real-Time Applications (RTA), MLO supports three transmission modes: \textit{Duplicate Mode} (transmitting copies of a packet across multiple links to maximize reliability), \textit{Joint Mode} (distributing packets across links to minimize latency), and \textit{Conditional Packet Duplication} (replicating a packet to secondary links only if it fails to transmit on the primary link within a specific delay budget).
+\section{Next-Generation Enhancements: Multi-Link Operation (MLO) and Coordinated Multi-AP}
+\label{sec:eht_mlo_multiap}
+
+Standardized in IEEE 802.11be (Wi-Fi 7), the standard shifts its central objective from High Efficiency to \textbf{Extremely High Throughput (EHT)} and deterministic ultra-low latency \cite{khorov2020current}.
+
+\subsection{Multi-Link Operation (MLO)}
+Traditional Wi-Fi devices operate on a single frequency band at a time, incurring slow channel switching overhead. Wi-Fi 7 introduces the \textbf{Multi-Link Device (MLD)} \cite{khorov2020current}. An MLD incorporates multiple affiliated physical Wi-Fi radios (e.g., operating across 2.4~GHz, 5~GHz, and 6~GHz), but exposes a single logical interface to the Logical Link Control (LLC) layer with a unified MAC address and sequence number space.
+
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_khorov_2020_10.png}
-    \caption{Duplicate Mode and Joint Mode in Wi-Fi 7 MLO}
+    \includegraphics[width=0.82\linewidth]{figures/fig_khorov_2020_9.png}
+    \caption{Channel access modes in Wi-Fi 7 MLO: Asynchronous vs. Synchronous Multi-Link Channel Access \cite{khorov2020current}.}
+    \label{fig:khorov_2020_fig9}
+\end{figure}
+
+MLO supports two physical channel access modes (Figure~\ref{fig:khorov_2020_fig9}):
+\begin{enumerate}
+    \item \textbf{Asynchronous Multi-Link Channel Access:} Affiliated transceivers transmit and receive independently. Highly effective when operating on widely separated bands (e.g., 2.4~GHz and 5~GHz). However, if links are spectrally adjacent, transmit power leakage causes In-Device Coexistence (IDC) interference, requiring backoff synchronization.
+    \item \textbf{Synchronous Multi-Link Channel Access:} Transmissions on all active links are synchronized to initiate simultaneously, eliminating overlapping TX-RX states and mitigating IDC blindness.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figures/fig_khorov_2020_10.png}
+    \caption{Multi-Link transmission modes for Real-Time Applications: Duplicate Mode and Joint Mode \cite{khorov2020current}.}
     \label{fig:khorov_2020_fig10}
 \end{figure}
 
-\subsection{Coordinated Multi-AP Operation}
-To mitigate severe OBSS interference in dense deployments, Wi-Fi 7 introduces coordinated protocols across neighboring Access Points sharing a backend controller \cite{khorov2020current}. The coordination is managed by a designated Master AP coordinating multiple Slave APs:
+For Real-Time Applications (RTA), MLO provides specialized operational modes (Figure~\ref{fig:khorov_2020_fig10}):
 \begin{itemize}
-    \item \textbf{Coordinated Spatial Reuse (CSR):} Neighboring APs collaboratively adjust their transmit powers during concurrent transmissions to maintain sufficient SINR at all active clients, extending the uncoordinated 802.11ax SR.
-    \item \textbf{Coordinated OFDMA (Co-OFDMA):} The Master AP coordinates subcarrier allocations across neighbor APs, assigning orthogonal RUs to adjacent cells to prevent spectral collisions.
-    \item \textbf{Coordinated Beamforming (CBF) / Null Steering:} An AP structures its beamforming precoding matrix to place spatial nulls at the coordinates of clients associated with neighboring APs, eliminating inter-cell interference.
-    \item \textbf{Joint Transmission (JTX):} Multiple APs function as a distributed MU-MIMO system. In the downlink, APs transmit the same payload concurrently to a single client. In the uplink, joint reception is performed using either \textit{Joint Frame Reception} (jointly processing signal time samples over a high-speed backhaul) or \textit{Distributed Successive Interference Cancellation (SIC)} (where one AP decodes its client's packet and shares it with a neighbor AP to subtract its interfering signal).
-    \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_khorov_2020_16.png}
-    \caption{Coordinated Multi-AP: Joint Transmission, Co-OFDMA, and Coordinated Null Steering}
-    \label{fig:khorov_2020_fig16}
-\end{figure}
+    \item \textbf{Duplicate Mode:} Replicates identical frame copies across multiple links to guarantee ultra-high reliability.
+    \item \textbf{Joint Mode:} Dynamically schedules distinct packets across multiple links to minimize queue delay and maximize aggregate throughput.
+    \item \textbf{Conditional Packet Duplication:} Duplicates frames to secondary links only if primary-link transmission encounters delay budget expiration.
 \end{itemize}
 
-Multi-AP JTX relies on a synchronized sounding protocol. The Master AP transmits a multi-AP trigger frame that schedules simultaneous Null Data Packet (NDP) transmissions from all Slave APs using subcarrier interleaving or P-matrices. Associated STAs measure the composite channel and return compressed beamforming reports.
+\subsection{Coordinated Multi-AP Operation}
+To mitigate severe OBSS interference across dense enterprise networks, Wi-Fi 7 standardizes coordination protocols across neighboring APs managed by a designated Master AP \cite{khorov2020current}:
+
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_khorov_2020_17.png}
-    \caption{Multi-AP Sounding Protocol for JTX}
+    \includegraphics[width=0.82\linewidth]{figures/fig_khorov_2020_16.png}
+    \caption{Coordinated Multi-AP architectures: Joint Transmission (JTX), Coordinated OFDMA (Co-OFDMA), and Coordinated Beamforming (CBF) \cite{khorov2020current}.}
+    \label{fig:khorov_2020_fig16}
+\end{figure}
+
+As portrayed in Figure~\ref{fig:khorov_2020_fig16}, coordinated multi-AP encompasses:
+\begin{itemize}
+    \item \textbf{Coordinated Spatial Reuse (CSR):} Neighboring APs collaboratively adjust transmit powers during concurrent transmissions to maintain SINR targets across active clients.
+    \item \textbf{Coordinated OFDMA (Co-OFDMA):} The Master AP partitions subcarrier allocations across neighbor APs, assigning orthogonal RUs to adjacent cells to eliminate inter-cell interference.
+    \item \textbf{Coordinated Beamforming (CBF):} An AP designs its beamforming precoding matrix to project spatial nulls toward clients associated with neighboring APs.
+    \item \textbf{Joint Transmission (JTX):} Multiple APs function as a distributed MIMO system, transmitting identical data streams simultaneously to a single client.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figures/fig_khorov_2020_17.png}
+    \caption{Multi-AP Sounding Protocol for Joint Transmission (JTX) \cite{khorov2020current}.}
     \label{fig:khorov_2020_fig17}
 \end{figure}
 
-To simplify roaming, coordinated APs can form a \textbf{Virtual BSS}, sharing a single BSSID and association context. This enables clients to transition between physical APs without executing re-association or re-keying protocols.
+As shown in Figure~\ref{fig:khorov_2020_fig17}, JTX requires synchronized channel sounding via multi-AP trigger frames scheduling simultaneous Null Data Packets. Coordinated APs can also form a \textbf{Virtual BSS}, sharing a single BSSID to enable seamless client roaming without re-authentication handshakes.
+
+\subsection{Example: Latency and Reliability Analysis of Multi-Link Operation (MLO)}
+\label{subsec:eht_mlo_example}
+
+\begin{example}[\textbf{Latency Reduction and Reliability Scaling in Wi-Fi 7 MLO}]
+A virtual reality (VR) client requires video frame delivery within a strict latency deadline of $T_{\max} = 5.0~\text{ms}$ with target packet loss rate $P_{\text{loss}} \le 10^{-4}$. The client operates a dual-link MLD over Link 1 (5~GHz band, per-frame packet error rate $p_1 = 0.04$, mean access delay $D_1 = 3.2~\text{ms}$) and Link 2 (6~GHz band, per-frame packet error rate $p_2 = 0.02$, mean access delay $D_2 = 1.8~\text{ms}$).
+
+\begin{enumerate}
+    \item \textbf{Single-Link Performance (Link 1 Only):}
+    A single link experiences packet loss $P_{\text{loss}} = p_1 = 0.04$ ($4\%$). To recover from packet loss, an automatic repeat request (ARQ) retransmission requires $2 \times D_1 = 6.4~\text{ms} > T_{\max} = 5.0~\text{ms}$, violating the VR latency deadline. Single-link operation fails the reliability target by over two orders of magnitude.
+    
+    \item \textbf{MLO Duplicate Mode Performance:}
+    In Duplicate Mode, identical packet replicas are transmitted concurrently over Link 1 and Link 2:
+    \begin{equation}
+        P_{\text{loss}}^{\mathrm{Dup}} = p_1 \times p_2 = 0.04 \times 0.02 = 0.0008 = 8 \times 10^{-4}.
+    \end{equation}
+    The effective packet delay corresponds to the minimum access delay between the two independent contending interfaces:
+    \begin{equation}
+        D_{\mathrm{eff}} = \min(D_1, D_2) \le 1.8~\text{ms} < T_{\max} = 5.0~\text{ms}.
+    \end{equation}
+    The frame is successfully delivered on the faster 6~GHz link in 98\% of attempts, while the 5~GHz link provides backup diversity.
+    
+    \item \textbf{MLO Joint Mode Throughput Gain:}
+    For non-redundant bulk traffic, Joint Mode distributes packets across both interfaces, aggregating bandwidth:
+    \begin{equation}
+        S_{\mathrm{Joint}} = S_1 + S_2 \approx 860~\text{Mbps} + 1440~\text{Mbps} = 2300~\text{Mbps} \quad (2.3~\text{Gbps}),
+    \end{equation}
+    delivering a $2.67\times$ speedup over the standalone 5~GHz link.
+\end{enumerate}
+\end{example}
 
 \section{Future Evolution: Wi-Fi 8 (IEEE 802.11bn) and Ultra High Reliability}
-While previous Wi-Fi generations focused on maximizing peak throughput under ideal conditions, the upcoming IEEE 802.11bn standard (Wi-Fi 8) is designed around \textbf{Ultra High Reliability (UHR)} \cite{karamysheva2025tutorial, ning2026survey}. Wi-Fi 8 aims to guarantee Quality of Service in worst-case conditions (e.g., highly congested industrial networks and mobile client scenarios). The target KPIs established by the TGbn task group in comparison with Wi-Fi 7 include:
+\label{sec:eht_wifi8}
+
+While previous standards prioritized peak PHY data rates under benign conditions, the emerging IEEE 802.11bn standard (Wi-Fi 8) is architected around \textbf{Ultra High Reliability (UHR)} \cite{karamysheva2025tutorial, ning2026survey}. The primary Key Performance Indicators (KPIs) targeted by TGbn include:
 \begin{itemize}
-    \item A 25\% increase in throughput at low-to-mid SINR ranges (rate-vs-range improvement).
-    \item A 25\% reduction in the 95th percentile of latency.
-    \item A 25\% reduction in MAC-layer packet losses (MPDU loss ratio), especially during cell transitions.
+    \item A 25\% throughput enhancement at low-to-mid SINR ranges (rate-versus-range expansion).
+    \item A 25\% reduction in the 95th percentile of latency for real-time traffic.
+    \item A 25\% reduction in MAC-layer packet losses (MPDU loss ratio), especially during cell mobility.
 \end{itemize}
 
-To achieve these reliability targets, Wi-Fi 8 introduces key enhancements across the physical and MAC layers. The candidate features and their mapping to target KPIs are summarized in:
 \begin{table}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_karamysheva_2025_4.png}
-    \caption{Wi-Fi 8 candidate features mapped to KPIs}
-    \label{tab:karamysheva_2025_tab4}
+\centering
+\caption{Wi-Fi 8 candidate features mapped to primary Key Performance Indicators \cite{karamysheva2025tutorial}.}
+\label{tab:karamysheva_2025_tab4}
+\includegraphics[width=0.82\linewidth]{figures/fig_karamysheva_2025_4.png}
 \end{table}
 
-\subsection{Physical Layer (PHY) UHR Features}
+\subsection{Physical Layer (PHY) UHR Innovations}
 \begin{itemize}
-    \item \textbf{Distributed-Tone Resource Units (d-RUs):} To comply with regulatory Power Spectral Density (PSD) limits, conventional systems restrict total transmit power when bandwidth is narrow. Wi-Fi 8 introduces d-RUs, which distribute the subcarriers of a small RU across the entire channel bandwidth. By spreading the tones, the transmission bypasses the PSD density constraint, allowing the STA to increase its total transmit power and improve the uplink SINR at the AP.
-    \item \textbf{Interference Mitigation (IM) Pilots:} Adds dedicated pilots to help receivers model, track, and digitally subtract co-channel interference.
-    \item \textbf{Unequal Modulation (UEQM):} Applies different Modulation and Coding Schemes (MCS) across spatial streams. If some spatial streams experience poor channel states due to asymmetric fading or obstacles, they use robust modulation (e.g., QPSK) while the remaining streams use high-order modulation (e.g., 1024-QAM).
-    \item \textbf{Enhanced Long Range (ELR) PPDU:} Quadruplicates payload data and utilizes a specialized preamble structure to extend coverage for edge clients.
-    \item \textbf{LDPC Codeword Doubling:} Doubles the maximum codeword length of the Low-Density Parity-Check coder to improve error-correction coding gain.
+    \item \textbf{Distributed-Tone Resource Units (d-RUs):} Conventional narrow RUs are throttled by regulatory Power Spectral Density (PSD) limits. Wi-Fi 8 distributes subcarriers of small RUs across the entire channel, bypassing PSD bottlenecks and elevating uplink SINR.
+    \item \textbf{Interference Mitigation (IM) Pilots:} Incorporates dedicated pilot subcarriers to enable receivers to model, track, and digitally cancel co-channel interference.
+    \item \textbf{Unequal Modulation (UEQM):} Assigns independent Modulation and Coding Schemes (MCS) across spatial streams based on per-antenna channel state disparity.
+    \item \textbf{Enhanced Long Range (ELR) PPDU:} Replicates payloads and utilizes enhanced preambles to expand coverage for cell-edge clients.
+    \item \textbf{LDPC Codeword Doubling:} Doubles Low-Density Parity-Check codeword lengths to maximize coding gains.
 \end{itemize}
 
-\subsection{Medium Access Control (MAC) UHR Features}
+\subsection{Medium Access Control (MAC) UHR Innovations}
 \begin{itemize}
-    \item \textbf{Prioritized EDCA (P-EDCA):} Introduces channel access prioritization for time-critical traffic. An STA with urgent data can transmit a \textit{Defer Signal} that temporarily blocks all non-prioritized STAs from contending for the channel, cutting the tail latency.
-    \item \textbf{Non-Primary Channel Access (NPCA):} Allows MLDs to initiate channel access and transmit on a secondary 20~MHz channel when the primary 20~MHz channel is busy, circumventing the primary-channel bottleneck.
-    \item \textbf{Preemption:} Enables an AP to transmit a preemption frame that interrupts an ongoing lower-priority transmission, allowing immediate transmission of urgent, latency-sensitive packets.
-    \item \textbf{Dynamic Subband Operation (DSO) and Bandwidth Expansion (DBE):} DSO allows the AP to allocate resource units in secondary channels to narrow-band STAs. DBE allows the AP to dynamically expand its operational BSS bandwidth when neighboring channels become free.
-    \item \textbf{Periodic and Dynamic Unavailability Operations (PUO \& DUO):} Enables STAs to report periodic (PUO) or dynamic (DUO) time intervals when they are unavailable due to internal transceiver interference (In-Device Coexistence). Neighbor devices halt transmissions during these reported windows, preventing packet loss.
-    \item \textbf{Dynamic Power Save and Scheduled AP Power Save:} Enables APs and STAs to switch to a low-capability standby state. APs can enter sleep states during scheduled PUO intervals while maintaining synchronization with legacy clients.
+    \item \textbf{Prioritized EDCA (P-EDCA):} Permits urgent traffic to transmit a \textit{Defer Signal} that temporarily suspends contention from all non-prioritized stations.
+    \item \textbf{Non-Primary Channel Access (NPCA):} Enables MLDs to initiate channel access on secondary 20~MHz channels when the primary channel is busy.
+    \item \textbf{Frame Preemption:} Authorizes the AP to interrupt an ongoing lower-priority transmission to inject urgent, latency-critical frames.
+    \item \textbf{Dynamic Subband Operation (DSO):} Dynamically allocates vacant subbands to narrowband client STAs.
+    \item \textbf{Seamless Mobility Domains (SMDs):} Coordinates clusters of AP MLDs with shared client session databases, enabling hitless, zero-downtime roaming across BSS boundaries.
 \end{itemize}
 
-\subsection{Seamless Roaming and Seamless Mobility Domains}
-To prevent the packet losses and high latency spikes associated with cell transitions, Wi-Fi 8 defines a \textbf{Seamless Mobility Domain (SMD)} \cite{karamysheva2025tutorial}. An SMD coordinates a cluster of independent AP MLDs, creating a shared database of client connection states (handshake states, session keys, sequence numbers, and buffer states).
+\section{Chapter Summary}
+\label{sec:eht_summary}
 
-When a client MLD roams within an SMD, the context is transferred proactively to the target AP MLD. The client MLD can perform a step-by-step per-link transition (e.g., keeping its 5~GHz link active with the source AP while migrating its 6~GHz link to the target AP), guaranteeing zero-downtime, lossless cell transitions.
+In this chapter, we explored the multi-user, multi-band, and multi-AP enhancements that define modern Wi-Fi 6, Wi-Fi 7, and future Wi-Fi 8 standards:
+\begin{itemize}
+    \item We established the mathematical mechanics of QoS differentiation via EDCA and analyzed how the MU-EDCA parameter set dampens single-user contention to protect AP multi-user scheduling.
+    \item We evaluated MAC-layer frame aggregation (A-MSDU, A-MPDU, and Multi-TID aggregation), proving that cross-TID aggregation pools bursty queue arrivals to maximize airtime utilization.
+    \item We modeled Target Wake Time (TWT) energy savings, demonstrating order-of-magnitude reductions in station power consumption, and derived optimal sounding trigger intervals for MU-MIMO.
+    \item We analyzed spatial reuse techniques enabled by BSS coloring and formulated stochastic geometry models for client mobility across overlapping BSS cells.
+    \item We investigated Extremely High Throughput (EHT) innovations in Wi-Fi 7, detailing Multi-Link Operation (MLO) channel access modes and Coordinated Multi-AP architectures (Co-OFDMA, CBF, and JTX).
+    \item Finally, we outlined the Ultra High Reliability (UHR) candidate features of IEEE 802.11bn (Wi-Fi 8).
+\end{itemize}
 
-In this chapter we looked at some of the enhancements of the medium access layer incorporated in the IEEE 802.11be standard that includes, Multi AP coordination, advanced channel sounding schemes and multi link operations.
+While Chapters 2, 4, and 6 focused on the evolution of Wireless LAN standards (IEEE 802.11), cellular mobile networks have undergone an equally dramatic transformation. In Chapter~\ref{sec:chapter_5g}, we turn our attention to 5G Mobile Networks, examining beamforming, random access channels, and high-capacity cellular MAC protocols.

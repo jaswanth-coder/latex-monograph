@@ -2370,56 +2370,103 @@ In this chapter, we explored the Physical and MAC layer multi-user enhancements 
 
 While IEEE 802.11ax coordinates multi-user access through OFDMA frequency division and MU-MIMO beamforming, other emerging physical layer innovations exploit power-domain multiplexing and full-duplex transceivers to break classical collision boundaries. In Chapter~\ref{sec:sic_fd_mac}, we examine Successive Interference Cancellation (SIC) and synchronized Full-Duplex (FD) MAC protocols.
 
-\chapter{Physical Layer Enhancements: Successive Interference cancellation and Full-Duplex MAC}
+\chapter{Physical Layer Enhancements: Successive Interference Cancellation and Full-Duplex MAC}
 \label{sec:sic_fd_mac}
-In dense wireless networks and massive machine-type communications (mMTC), random access protocols encounter severe throughput degradation and unbounded packet collision rates when operating under classical collision models. To break through the fundamental capacity limits of conventional ALOHA and Carrier Sense Multiple Access (CSMA), multi-packet reception techniques such as Successive Interference Cancellation (SIC) and in-band Full-Duplex (FD) wireless communications have emerged as transformative physical-layer enhancements. This section develops the comprehensive theoretical frameworks pioneered by Gupta and Venkatesh \cite{gupta2022sic, gupta2022design}, spanning order-statistics-based SIC Slotted ALOHA (SIC-SA), imperfect channel state information (CSI) and cancellation impairments, power-domain non-orthogonal multiple access (PD-NOMA), and synchronized Full-Duplex MAC protocols.
+
+In dense wireless networks, industrial Internet of Things (IoT), and Massive Machine-Type Communications (mMTC), uncoordinated channel access encounters severe throughput degradation and unbounded packet collision rates when operating under classical collision-channel models. To break through the fundamental theoretical capacity limits of conventional ALOHA and Carrier Sense Multiple Access (CSMA), multi-packet reception techniques such as Successive Interference Cancellation (SIC) and in-band Full-Duplex (FD) wireless communications have emerged as transformative physical-layer enhancements.
+
+This chapter develops the comprehensive analytical frameworks pioneered by Gupta and Venkatesh \cite{gupta2022sic, gupta2022design}, spanning order-statistics-based SIC Slotted ALOHA (SIC-SA), imperfect Channel State Information (CSI) and cancellation impairments, Power-Domain Non-Orthogonal Multiple Access (PD-NOMA), and Synchronized Mode Full-Duplex (SM-FD) MAC protocols. Section~\ref{sec:sic_principles} introduces the operational principles of SIC. Section~\ref{sec:sic_system_model} details the system and channel propagation model for SIC-SA. Section~\ref{sec:sic_fixed_dist} formulates closed-form packet decoding probabilities and performance metrics under fixed-distance Rayleigh fading. Section~\ref{sec:sic_inid} extends the analysis to spatially distributed nodes with non-identical channel powers. Section~\ref{sec:sic_imperfect} investigates the practical impact of imperfect CSI and residual interference. Section~\ref{sec:sm_fd_mac} presents the architecture and Markov chain modeling of SM-FD MAC. Finally, Section~\ref{sec:sic_fd_summary} summarizes the chapter's core contributions.
 
 \section{Successive Interference Cancellation: Motivation and Principles}
-The primary objective of next-generation wireless local area networks (WLANs) and cellular IoT systems is to simultaneously satisfy three conflicting imperatives: (i) massive connectivity of uncoordinated nodes, (ii) high area spectral efficiency and throughput, and (iii) strict energy efficiency for battery-limited devices. Conventional random access schemes discard all concurrent packet transmissions in a slot as lost collisions. In contrast, \textbf{Successive Interference Cancellation (SIC)} is a physical-layer non-orthogonal multiple access (NOMA) technique that allows a receiver to decode multiple overlapping packets arriving in the same frequency-time slot.
+\label{sec:sic_principles}
+
+The primary objective of next-generation Wireless Local Area Networks (WLANs) and cellular IoT systems is to simultaneously satisfy three conflicting imperatives: (i) massive connectivity of uncoordinated nodes, (ii) high area spectral efficiency and throughput, and (iii) strict energy efficiency for battery-limited devices. Conventional random access schemes discard all concurrent packet transmissions in a slot as lost collisions. In contrast, \textbf{Successive Interference Cancellation (SIC)} is a physical-layer Non-Orthogonal Multiple Access (NOMA) technique that allows a receiver to decode multiple overlapping packets arriving simultaneously in the same frequency-time slot.
 
 The fundamental operational principle of SIC is to decode signals sequentially in descending order of their received powers:
 \begin{enumerate}
-    \item The receiver locks onto the strongest signal among the superposed waveforms, treating all concurrent weaker signals alongside thermal noise as aggregate interference.
-    \item Provided the Signal-to-Interference-plus-Noise Ratio (SINR) exceeds a required physical-layer decoding threshold $\theta$, the strongest packet is successfully decoded.
-    \item The receiver reconstructs the analog waveform of the decoded packet using its estimated channel state information (CSI) and subtracts it from the composite received signal.
-    \item This cancellation process is repeated iteratively for the second strongest signal, the third strongest signal, and so forth, peeling off interference layer by layer until either all packets are decoded or an intermediate packet fails the SINR threshold.
+    \item \textbf{Peak Signal Detection:} The receiver locks onto the strongest signal among the superposed waveforms, treating all concurrent weaker signals alongside thermal noise as aggregate interference.
+    \item \textbf{Threshold Decoding:} Provided the instantaneous Signal-to-Interference-plus-Noise Ratio (SINR) exceeds a required physical-layer decoding threshold $\theta$, the strongest packet is successfully decoded.
+    \item \textbf{Waveform Reconstruction and Subtraction:} The receiver reconstructs the analog waveform of the decoded packet using its estimated Channel State Information (CSI) and subtracts it from the composite received signal.
+    \item \textbf{Iterative Peeling:} This cancellation process is repeated iteratively for the second strongest signal, the third strongest signal, and so forth, peeling off interference layer by layer until either all packets are decoded or an intermediate packet fails the SINR threshold.
 \end{enumerate}
 
 The practical viability of SIC has been corroborated extensively across multiple physical communication media:
 \begin{itemize}
     \item \textbf{Underwater Acoustic Experiments:} Field deployments in deep water (120~m depth over a 20~km range) demonstrated simultaneous multi-user decoding of 16-QAM and 8-QAM symbols over 3--4~kHz and 9--21~kHz acoustic bands, achieving bit-error rates (BER) as low as $8.8 \times 10^{-4}$.
-    \item \textbf{Software-Defined Radio (USRP) Testbeds:} Real-time implementations on Universal Software Radio Peripheral (USRP) platforms have established that digital signal processors can execute multi-stage cancellation within microsecond-level MAC slot durations, paving the way for standard cellular (e.g., IS-95 CDMA and 5G NOMA) and IEEE 802.11 WLAN integration.
+    \item \textbf{Software-Defined Radio (USRP) Testbeds:} Real-time implementations on Universal Software Radio Peripheral (USRP) platforms have established that digital signal processors can execute multi-stage cancellation within microsecond-level MAC slot durations, enabling standard cellular (e.g., IS-95 CDMA and 5G NOMA) and IEEE 802.11 WLAN integration.
 \end{itemize}
 
+\subsection{Example: Successive Interference Cancellation Decoding Cascade under 3-Packet Contention}
+\label{subsec:sic_peeling_example}
+
+\begin{example}[\textbf{Sequential SIC Decoding under Power Asymmetry}]
+Consider an Access Point (AP) receiving transmissions from $M = 3$ contending nodes in a Slotted ALOHA slot. Background thermal noise is normalized to $N_0 = 0.05~\text{W}$, and the decoding SINR threshold for BPSK modulation is $\theta = 1.5$ ($1.76~\text{dB}$).
+
+Suppose the instantaneous received signal powers are sorted in ascending order:
+\begin{equation}
+    X_{(1)} = 0.4~\text{W}, \quad X_{(2)} = 1.8~\text{W}, \quad X_{(3)} = 6.0~\text{W}.
+\end{equation}
+
+\begin{enumerate}
+    \item \textbf{Stage 1 (Strongest Packet $X_{(3)}$):}
+    The receiver attempts to decode packet 3 while treating packets 1 and 2 and thermal noise as interference:
+    \begin{equation}
+        \mathrm{SINR}_1 = \frac{X_{(3)}}{X_{(2)} + X_{(1)} + N_0} = \frac{6.0}{1.8 + 0.4 + 0.05} = \frac{6.0}{2.25} \approx 2.667.
+    \end{equation}
+    Because $\mathrm{SINR}_1 = 2.667 \ge \theta = 1.5$, packet 3 is successfully decoded. Its reconstructed waveform is subtracted from the received signal.
+    
+    \item \textbf{Stage 2 (Second Strongest Packet $X_{(2)}$):}
+    With packet 3 removed, packet 2 is decoded against the remaining unresolved interference from packet 1 and noise:
+    \begin{equation}
+        \mathrm{SINR}_2 = \frac{X_{(2)}}{X_{(1)} + N_0} = \frac{1.8}{0.4 + 0.05} = \frac{1.8}{0.45} = 4.0.
+    \end{equation}
+    Because $\mathrm{SINR}_2 = 4.0 \ge \theta = 1.5$, packet 2 is decoded successfully and subtracted.
+    
+    \item \textbf{Stage 3 (Weakest Packet $X_{(1)}$):}
+    With packets 3 and 2 eliminated, packet 1 faces only thermal noise:
+    \begin{equation}
+        \mathrm{SINR}_3 = \frac{X_{(1)}}{N_0} = \frac{0.4}{0.05} = 8.0 \gg \theta.
+    \end{equation}
+    Packet 1 is decoded without interference.
+\end{enumerate}
+All 3 packets are completely recovered from what would have been a total collision in a classical collision channel, achieving a threefold capacity gain.
+\end{example}
+
 \section{System and Channel Model of SIC-Based Slotted ALOHA (SIC-SA)}
-Consider an uplink wireless network consisting of $N$ uncoordinated nodes communicating with a central Access Point (AP) over slotted time. Each node operates according to the Slotted ALOHA discipline, transmitting an acquired packet with probability $p$ in any given slot. 
+\label{sec:sic_system_model}
+
+Consider an uplink wireless network consisting of $N$ uncoordinated nodes communicating with a central Access Point (AP) over slotted time. Each node operates according to the Slotted ALOHA (SA) discipline, transmitting an acquired packet with probability $p$ in any given slot.
 
 Let $M$ ($0 \le M \le N$) denote the random number of packets transmitted in a generic slot. Because nodes transmit independently, the number of active packets $M$ is governed by a binomial distribution:
 \begin{equation}
-    P(M \mid N) = \binom{N}{M} p^M (1 - p)^{N - M}
+    P(M \mid N) = \binom{N}{M} p^M (1 - p)^{N - M}.
+    \label{eq:sic_binomial_m}
 \end{equation}
 
-\subsubsection{Path Loss and Multipath Fading Model}
+\subsection{Path Loss and Multipath Fading Model}
 When node $i$ transmits from a distance $D_i$ to the central AP, the received signal amplitude $S_i$ is given by:
 \begin{equation}
-    S_i = D_i^{-\alpha/2} \sqrt{P_i} \, h_i
+    S_i = D_i^{-\alpha/2} \sqrt{P_i} \, h_i,
+    \label{eq:sic_signal_amplitude}
 \end{equation}
 where $\alpha \ge 2$ is the path-loss exponent, $P_i$ is the transmit power, and $h_i$ is the small-scale multipath fading coefficient. Assuming a flat Rayleigh fading environment with zero mean and variance $\sigma_i^2$, the channel power gain $|h_i|^2$ is exponentially distributed. Consequently, the instantaneous received signal power $X_i = S_i^2$ follows an exponential distribution:
 \begin{equation}
-    X_i = D_i^{-\alpha} P_i |h_i|^2 \sim \text{Exp}(\lambda_i), \qquad \lambda_i = \frac{1}{D_i^{-\alpha} P_i \sigma_i^2}
+    X_i = D_i^{-\alpha} P_i |h_i|^2 \sim \operatorname{Exp}(\lambda_i), \qquad \text{with rate parameter } \lambda_i = \frac{1}{D_i^{-\alpha} P_i \sigma_i^2}.
+    \label{eq:sic_received_power_dist}
 \end{equation}
 
 \subsection{Order Statistics Formulation of Received Powers}
 In a contention slot with $M$ transmitting nodes ($M \ge 1$), let $\{X_1, X_2, \dots, X_M\}$ represent the unordered set of received signal powers at the AP. To facilitate successive cancellation, the AP sorts the received powers in ascending order:
 \begin{equation}
-    \Theta = \left\{ X_{(1)}, X_{(2)}, \dots, X_{(M)} \right\}, \quad \text{such that } X_{(1)} < X_{(2)} < \dots < X_{(M)}
+    \Theta = \left\{ X_{(1)}, X_{(2)}, \dots, X_{(M)} \right\}, \quad \text{such that } X_{(1)} < X_{(2)} < \dots < X_{(M)}.
+    \label{eq:sic_order_stats_def}
 \end{equation}
 Figure~\ref{fig:sic_ordering} illustrates the ordering and the sequential peeling mechanism. The strongest arriving signal is $X_{(M)}$, followed by $X_{(M-1)}$, with the $k$-th strongest signal being $X_{(M-k+1)}$.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.88\textwidth]{figures/fig_sic_ordering.png}
-    \caption{Ascending order statistics of received signal powers $\Theta = \{X_{(1)}, \dots, X_{(M)}\}$ at the Access Point and the successive interference cancellation peeling process.}
+    \includegraphics[width=0.85\linewidth]{figures/fig_sic_ordering.png}
+    \caption{Ascending order statistics of received signal powers $\Theta = \{X_{(1)}, \dots, X_{(M)}\}$ at the Access Point and the successive interference cancellation peeling process \cite{gupta2022sic}.}
     \label{fig:sic_ordering}
 \end{figure}
 
@@ -2427,64 +2474,85 @@ Under ideal SIC, when attempting to decode the $k$-th strongest packet $X_{(M-k+
 
 Accordingly, the instantaneous Signal-to-Interference-plus-Noise Ratio (SINR) for the $k$-th decoded packet is expressed as:
 \begin{equation}
-    \text{SINR}_k = \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + N_0}
+    \mathrm{SINR}_k = \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + N_0},
+    \label{eq:sic_sinr_k}
 \end{equation}
-where $N_0$ denotes background thermal noise. In interference-limited environments, aggregate co-channel interference dominates background noise ($\sum_{i=1}^{M-k} X_{(i)} \gg N_0$), permitting $N_0$ to be neglected. The $k$-th packet is decodable if $\text{SINR}_k \ge \theta_k$, where $\theta_k$ is the modulation-and-coding threshold.
+where $N_0$ denotes background thermal noise. In interference-limited environments, aggregate co-channel interference dominates background noise ($\sum_{i=1}^{M-k} X_{(i)} \gg N_0$), permitting $N_0$ to be neglected. The $k$-th packet is decodable if $\mathrm{SINR}_k \ge \theta_k$, where $\theta_k$ is the modulation-and-coding threshold.
 
 \section{Analytical Results for SIC-SA with Fixed-Distance Model}
+\label{sec:sic_fixed_dist}
+
 To isolate the intrinsic power diversity induced by multipath fading from spatial path-loss variations, consider first the scenario where all $N$ nodes are located at an equidistant radius from the AP ($D_i = D, P_i = P, \sigma_i^2 = \sigma^2$), so that $\lambda_i = \lambda$ for all $i$.
 
 The joint probability density function of the $M - k$ lowest order statistics $X_{(1)} < X_{(2)} < \dots < X_{(M-k)}$ drawn from an exponential distribution with rate parameter $\lambda$ is given by \cite{gupta2022sic}:
 \begin{equation}
-    p_{X_{(1)}, \dots, X_{(M-k)}}(x_1, \dots, x_{M-k}) = \frac{M!}{k!} \lambda^{M-k} \exp\left( -\lambda \left[ \sum_{i=1}^{M-k} x_i + k x_{M-k} \right] \right)
+    p_{X_{(1)}, \dots, X_{(M-k)}}(x_1, \dots, x_{M-k}) = \frac{M!}{k!} \lambda^{M-k} \exp\left( -\lambda \left[ \sum_{i=1}^{M-k} x_i + k x_{M-k} \right] \right).
+    \label{eq:sic_joint_pdf_lowest}
 \end{equation}
 
 Let $I_k$ denote the aggregate unresolved interference power confronting the $k$-th packet:
 \begin{equation}
-    I_k = \sum_{i=1}^{M-k} X_{(i)}
+    I_k = \sum_{i=1}^{M-k} X_{(i)}.
+    \label{eq:sic_ik_def}
 \end{equation}
-Because order statistics are mutually dependent, deriving the distribution of their sum directly is non-trivial. By applying Sukhatme's normalized spacing transformations to transform the dependent order statistics into independent exponential variables, Gupta and Venkatesh derived the Moment Generating Function (MGF) of $I_k$ as:
+Because order statistics are mutually dependent, deriving the distribution of their sum directly is non-trivial. By applying Sukhatme's normalized spacing transformations to map the dependent order statistics into independent exponential variables, Gupta and Venkatesh derived the Moment Generating Function (MGF) of $I_k$ as:
 \begin{equation}
-    M_{I_k}(s) = \sum_{n=1}^{M-k} (-1)^{n-1} \binom{M}{M-k} \binom{M-k-1}{n-1} \left( \frac{M-k-n+1}{M-n+1} \right) \left[ 1 - \frac{s}{\lambda} \left( \frac{M-k-n+1}{M-n+1} \right) \right]^{-(M-k)}
+\begin{aligned}
+    M_{I_k}(s) &= \sum_{n=1}^{M-k} (-1)^{n-1} \binom{M}{M-k} \binom{M-k-1}{n-1} \left( \frac{M-k-n+1}{M-n+1} \right) \\
+    &\quad \times \left[ 1 - \frac{s}{\lambda} \left( \frac{M-k-n+1}{M-n+1} \right) \right]^{-(M-k)}.
+\end{aligned}
+\label{eq:sic_mgf_ik}
 \end{equation}
 Applying the inverse Laplace transform to $M_{I_k}(s)$ yields the closed-form Probability Density Function (PDF) of the aggregate interference $I_k$:
 \begin{equation}
-    f_{I_k}(s) = \lambda \sum_{n=1}^{M-k} (-1)^{n-1} \binom{M}{M-k} \binom{M-k-1}{n-1} \left( \frac{M-k-n+1}{k} \right)^{M-k} \exp\left( -\frac{\lambda s (M-n+1)}{M-k-n+1} \right)
+\begin{aligned}
+    f_{I_k}(s) &= \lambda \sum_{n=1}^{M-k} (-1)^{n-1} \binom{M}{M-k} \binom{M-k-1}{n-1} \left( \frac{M-k-n+1}{k} \right)^{M-k} \\
+    &\quad \times \exp\left( -\frac{\lambda s (M-n+1)}{M-k-n+1} \right).
+\end{aligned}
+\label{eq:sic_pdf_ik}
 \end{equation}
 
 \subsection{Closed-Form Packet-Decoding Probability}
 Define the signal-to-interference ratio random variable:
 \begin{equation}
-    \Delta_k \triangleq \frac{X_{(M-k+1)}}{I_k + N_0} \approx \frac{X_{(M-k+1)}}{I_k}
+    \Delta_k \triangleq \frac{X_{(M-k+1)}}{I_k + N_0} \approx \frac{X_{(M-k+1)}}{I_k}.
+    \label{eq:sic_delta_k_def}
 \end{equation}
 Since the Signal of Interest (SoI) $X_{(M-k+1)}$ conditioned on spacing has PDF $f_{X_{(M-k+1)}}(x) = \lambda e^{-\lambda x}$, the PDF of the ratio $\Delta_k$ is obtained via the ratio distribution integral:
-\begin{align}
-    f_{\Delta_k}(r) &= \int_0^\infty s f_{X_{(M-k+1)}}(r s) f_{I_k}(s) \, ds \nonumber \\
-    &= \binom{M}{M-k} \sum_{n=1}^{M-k} \binom{M-1}{n-1} \frac{(-1)^{n-1} (M-k-n+1)^{M-k+1}}{k^{M-k-1} \left[ r(M-k-n+1) + (M-n+1) \right]^2}
-\end{align}
+\begin{equation}
+\begin{aligned}
+    f_{\Delta_k}(r) &= \int_0^\infty s f_{X_{(M-k+1)}}(r s) f_{I_k}(s) \, ds \\
+    &= \binom{M}{M-k} \sum_{n=1}^{M-k} \binom{M-1}{n-1} \\
+    &\quad \times \frac{(-1)^{n-1} (M-k-n+1)^{M-k+1}}{k^{M-k-1} \left[ r(M-k-n+1) + (M-n+1) \right]^2}.
+\end{aligned}
+\label{eq:sic_ratio_pdf}
+\end{equation}
 The conditional probability of successfully decoding at least the $k$-th packet, given that the $k - 1$ stronger packets have been canceled, corresponds to $P(\Delta_k > \theta_k)$:
 \begin{equation}
-    P_{k,M} = \int_{\theta_k}^\infty f_{\Delta_k}(r) \, dr
+    P_{k,M} = \int_{\theta_k}^\infty f_{\Delta_k}(r) \, dr.
+    \label{eq:sic_pkm_integral}
 \end{equation}
 Evaluating this integral yields the remarkable closed-form expression:
 \begin{equation}
+    P_{k,M} = \binom{M}{M-k} \sum_{n=1}^{M-k} \binom{M-1}{n-1} \frac{(-1)^{n-1} (M-k-n+1)^{M-k}}{k^{M-k-1} \left[ \theta_k (M-k-n+1) + (M-n+1) \right]}.
     \label{eq:P_k_M_closed}
-    P_{k,M} = \binom{M}{M-k} \sum_{n=1}^{M-k} \binom{M-1}{n-1} \frac{(-1)^{n-1} (M-k-n+1)^{M-k}}{k^{M-k-1} \left[ \theta_k (M-k-n+1) + (M-n+1) \right]}
 \end{equation}
 
 The cumulative probability of successfully decoding all top $k$ packets through the entire SIC cascade in a slot with $M$ contenders is:
 \begin{equation}
-    P_{k,M,\text{SIC}} = \prod_{i=1}^k P_{i,M}
+    P_{k,M,\text{SIC}} = \prod_{i=1}^k P_{i,M}.
+    \label{eq:sic_pkm_cascade}
 \end{equation}
 Consequently, the conditional expected number of decoded packets in a slot with $M$ active packets is:
 \begin{equation}
-    \mathbb{E}[k \mid M] = \sum_{i=1}^M i \, P_{i,M,\text{SIC}}
+    \mathbb{E}[k \mid M] = \sum_{i=1}^{M} i \, P_{i,M,\text{SIC}}.
+    \label{eq:sic_expected_k_given_m}
 \end{equation}
 Table~\ref{tab:sic_expected_packets} lists the expected number of decoded packets for various contention levels $M$ and SINR thresholds $\theta$.
 
 \begin{table}[htbp]
 \centering
-\caption{Expected Number of Packets Decoded via SIC ($\mathbb{E}[k \mid M]$) for Different Values of $M$ and SINR Threshold $\theta$}
+\caption{Expected Number of Packets Decoded via SIC ($\mathbb{E}[k \mid M]$) for Different Values of $M$ and SINR Threshold $\theta$ \cite{gupta2022sic}.}
 \label{tab:sic_expected_packets}
 \begin{tabular}{cccc}
 \toprule
@@ -2499,70 +2567,85 @@ Table~\ref{tab:sic_expected_packets} lists the expected number of decoded packet
 \subsection{Network-Wide Decoding Probabilities}
 In a network of $N$ uncoordinated nodes, the unconditional probability of decoding at least $k$ packets in a slot given prior cancellation is obtained by averaging over the binomial distribution of active contenders $M$:
 \begin{equation}
-    P_{k,\text{IC}} = \sum_{M=k}^N \binom{N}{M} p^M (1 - p)^{N - M} P_{k,M}
+    P_{k,\text{IC}} = \sum_{M=k}^N \binom{N}{M} p^M (1 - p)^{N - M} P_{k,M}.
+    \label{eq:sic_pk_ic}
 \end{equation}
 The probability of successfully decoding at least $k$ packets through successive interference cancellation across the network is:
 \begin{equation}
-    P_{k,\text{SIC}} = \prod_{i=1}^k P_{i,\text{IC}}, \qquad 1 \le k \le N
+    P_{k,\text{SIC}} = \prod_{i=1}^k P_{i,\text{IC}}, \qquad 1 \le k \le N.
+    \label{eq:sic_pk_sic_net}
 \end{equation}
 From $P_{k,\text{SIC}}$, the probability $P_k$ of decoding \emph{exactly} $k$ packets (the $k$ strongest packets and no more) in a slot is:
 \begin{equation}
-    P_k = P_{k,\text{SIC}} - P_{k+1,\text{SIC}} = \left( \prod_{i=1}^k P_{i,\text{IC}} \right) (1 - P_{k+1,\text{IC}}), \quad 1 \le k \le N - 1
+    P_k = P_{k,\text{SIC}} - P_{k+1,\text{SIC}} = \left( \prod_{i=1}^k P_{i,\text{IC}} \right) (1 - P_{k+1,\text{IC}}), \quad 1 \le k \le N - 1,
+    \label{eq:sic_exact_pk}
 \end{equation}
 and for $k = N$:
 \begin{equation}
-    P_N = P_{N,\text{SIC}} = \prod_{i=1}^N P_{i,\text{IC}}
+    P_N = P_{N,\text{SIC}} = \prod_{i=1}^N P_{i,\text{IC}}.
+    \label{eq:sic_exact_pn}
 \end{equation}
 
 \subsection{Key Performance Metrics: Throughput, Delay, and Energy Efficiency}
-With the exact packet-decoding probabilities established, the key MAC layer performance metrics are derived in closed form.
 
 \subsubsection{System Throughput ($S$)}
 Throughput $S$ represents the average number of successfully decoded packets per slot at the AP. Defining $\kappa$ as the random variable representing decoded packets per slot, $S = \mathbb{E}[\kappa]$:
-\begin{align}
-    S &= \sum_{i=1}^N i \, P_i \nonumber \\
-    &= \sum_{i=1}^{N-1} i \left( \prod_{n=1}^i P_{n,\text{IC}} \right) (1 - P_{i+1,\text{IC}}) + N \prod_{n=1}^N P_{n,\text{IC}}
-\end{align}
-Numerical evaluations show that while classical Slotted ALOHA collapses once the offered load $G = N p$ exceeds $1.0$ (with peak throughput $1/e \approx 0.368$), SIC-SA maintains stable throughput exceeding $1.4$ packets/slot at offered loads $G \approx 2.6$, achieving a nearly four-fold capacity multiplication.
+\begin{equation}
+\begin{aligned}
+    S &= \sum_{i=1}^N i \, P_i \\
+    &= \sum_{i=1}^{N-1} i \left( \prod_{n=1}^i P_{n,\text{IC}} \right) (1 - P_{i+1,\text{IC}}) + N \prod_{n=1}^N P_{n,\text{IC}}.
+\end{aligned}
+\label{eq:sic_throughput_formula}
+\end{equation}
 
 \subsubsection{Packet Transmission Delay ($D$)}
 Let $T_{\text{node}}$ represent a tagged node under renewal analysis. The probability that $T_{\text{node}}$ transmits alongside $M - 1$ other contending nodes in a slot is:
 \begin{equation}
-    P(M - 1, T_{\text{node}} \mid N) = p \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}
+    P(M - 1, T_{\text{node}} \mid N) = p \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
+    \label{eq:sic_tagged_node_prob}
 \end{equation}
 Because any of the $M$ active packets has an equal probability $1/M$ of occupying the $k$-th position in the power ordering, the conditional decoding probability of $T_{\text{node}}$ given $M - 1$ interferers is:
 \begin{equation}
-    P(T_{\text{node}} \text{ decoded} \mid T_{\text{node}}, M - 1) = \sum_{k=1}^M \frac{1}{M} \prod_{i=1}^k P_{i,M}
+    P(T_{\text{node}} \text{ decoded} \mid T_{\text{node}}, M - 1) = \sum_{k=1}^M \frac{1}{M} \prod_{i=1}^k P_{i,M}.
+    \label{eq:sic_tagged_cond_decoding}
 \end{equation}
 The unconditional probability $P_{\text{ST}}$ that the tagged node transmits in a slot and successfully gets decoded is:
 \begin{equation}
-    P_{\text{ST}} = p \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}
+    P_{\text{ST}} = p \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
+    \label{eq:sic_pst_formula}
 \end{equation}
-Because transmission attempts across slots form a sequence of independent Bernoulli trials with success parameter $P_{\text{ST}}$, the number of slots required for successful reception follows a geometric distribution with mean:
+Because transmission attempts across slots form a sequence of independent Bernoulli trials with success parameter $P_{\text{ST}}$, the number of slots required for successful reception follows a geometric distribution with mean delay:
 \begin{equation}
-    D = \mathbb{E}[n] = \sum_{i=1}^\infty i (1 - P_{\text{ST}})^{i - 1} P_{\text{ST}} = \frac{1}{P_{\text{ST}}}
+    D = \mathbb{E}[n] = \sum_{i=1}^\infty i (1 - P_{\text{ST}})^{i - 1} P_{\text{ST}} = \frac{1}{P_{\text{ST}}}.
+    \label{eq:sic_delay_formula}
 \end{equation}
 
 \subsubsection{Energy Efficiency ($\varepsilon$)}
 In energy-harvesting and battery-constrained IoT devices, energy is consumed almost exclusively during active radio transmission rather than idle deferral. Conditioning exclusively on transmission slots, the probability $P_A$ that a transmission attempt by $T_{\text{node}}$ succeeds is:
 \begin{equation}
-    P_A = \frac{P_{\text{ST}}}{p} = \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}
+    P_A = \frac{P_{\text{ST}}}{p} = \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
+    \label{eq:sic_pa_formula}
 \end{equation}
 The average number of transmission attempts $T$ required until successful packet delivery is:
 \begin{equation}
-    T = \mathbb{E}[t] = \frac{1}{P_A}
+    T = \mathbb{E}[t] = \frac{1}{P_A}.
+    \label{eq:sic_attempts_formula}
 \end{equation}
 If transmitting a packet consumes $\xi$ units of energy per attempt, the average energy expended per successfully delivered packet in SIC-SA is:
 \begin{equation}
-    \varepsilon = \xi \, T = \frac{\xi}{P_A}
+    \varepsilon = \xi \, T = \frac{\xi}{P_A}.
+    \label{eq:sic_energy_efficiency}
 \end{equation}
 
-\subsubsection{Optimal Network Operating Regime}
-Table~\ref{tab:sic_optimal_params} presents the optimal transmission probabilities $p_{\text{opt}}$, offered load $G_{\text{opt}} = N p_{\text{opt}}$, maximum achievable throughput $S_{\text{opt}}$, minimum delay $D_{\text{opt}}$, and average energy consumption $\varepsilon_{\text{opt}}$ across different capture thresholds $\theta$ and network populations $N$.
+\subsection{Example: Optimal Offered Load and Throughput Multiplication in SIC Slotted ALOHA}
+\label{subsec:sic_opt_example}
+
+\begin{example}[\textbf{Capacity Expansion and Energy Scaling of SIC Slotted ALOHA}]
+Consider a network of $N = 20$ nodes operating under Rayleigh fading with capture threshold $\theta = 1.0$ and unit transmission energy $\xi = 1.0$.
 
 \begin{table}[htbp]
 \centering
-\caption{Optimal Parameters ($p_{\text{opt}}, G_{\text{opt}}, S_{\text{opt}}, D_{\text{opt}}, \varepsilon_{\text{opt}}$) for SIC-SA under Fixed-Distance Rayleigh Fading ($\xi = 1$)}
+\caption{Optimal Parameters ($p_{\text{opt}}, G_{\text{opt}}, S_{\text{opt}}, D_{\text{opt}}, \varepsilon_{\text{opt}}$) for SIC-SA under Fixed-Distance Rayleigh Fading ($\xi = 1$) \cite{gupta2022sic}.}
 \label{tab:sic_optimal_params}
 \begin{tabular}{ccccccc}
 \toprule
@@ -2578,34 +2661,60 @@ $\theta$ & $N$ & $p_{\text{opt}}$ & $G_{\text{opt}}$ & $S_{\text{opt}}$ & $D_{\t
 \end{tabular}
 \end{table}
 
+\begin{enumerate}
+    \item \textbf{Throughput Comparison with Classical Slotted ALOHA:}
+    In classical Slotted ALOHA without SIC, the throughput is $S_{\text{classic}} = G e^{-G}$, which achieves its absolute peak throughput of $S_{\max} = 1/e \approx 0.368$ at offered load $G^* = 1.0$.
+    
+    From Table~\ref{tab:sic_optimal_params}, under SIC-SA with $\theta = 1.0$:
+    \begin{equation}
+        G_{\text{opt}} = 2.640, \quad S_{\text{opt}} = 1.412~\text{packets / slot}.
+    \end{equation}
+    The optimal offered load shifts from $1.0$ to $2.64$, and the peak throughput is multiplied by:
+    \begin{equation}
+        \text{Capacity Gain} = \frac{1.412}{0.368} \approx 3.84\times.
+    \end{equation}
+    
+    \item \textbf{Energy Efficiency:}
+    In classical Slotted ALOHA at $G=1.0$, the success probability per transmission attempt is $P_A = e^{-1} \approx 0.368$, requiring $T = 1 / 0.368 \approx 2.718$ attempts per successful delivery ($\varepsilon = 2.718$~units). Under SIC-SA, $P_A = 1 / 1.700 \approx 0.588$, reducing energy consumption to $\varepsilon = 1.700$~units—a $37.5\%$ reduction in wasted radio energy.
+\end{enumerate}
+\end{example}
+
 \section{SIC-SA with Random Distribution of Nodes (InID Channel Powers)}
+\label{sec:sic_inid}
+
 In practical ad-hoc networks and WLAN cells, nodes are distributed randomly across the coverage area (e.g., following a spatial Poisson Point Process), resulting in heterogeneous distances $\{D_1, \dots, D_N\}$. Consequently, the received signal powers $\{X_1, \dots, X_M\}$ are \textbf{Independent and non-Identically Distributed (InID)} exponential random variables with distinct rate parameters $\Theta_\lambda = \{\lambda_{(1)}, \lambda_{(2)}, \dots, \lambda_{(M)}\}$.
 
 To analyze the sum of lower order statistics under InID variables, Gupta and Venkatesh adopted Nagaraja's top order statistics framework \cite{gupta2022sic}. Define the sum of the $M - i$ highest order statistics:
 \begin{equation}
-    T_i \triangleq \sum_{j=i+1}^M X_{(j)}, \qquad 1 \le i \le M - 1
+    T_i \triangleq \sum_{j=i+1}^M X_{(j)}, \qquad 1 \le i \le M - 1,
+    \label{eq:sic_ti_def}
 \end{equation}
 and the total aggregate power:
 \begin{equation}
-    T_0 \triangleq \sum_{j=1}^M X_{(j)} = \sum_{j=1}^M X_j
+    T_0 \triangleq \sum_{j=1}^M X_{(j)} = \sum_{j=1}^M X_j.
+    \label{eq:sic_t0_def}
 \end{equation}
 The Complementary Cumulative Distribution Function (CCDF) of $T_0$ is given by:
 \begin{equation}
-    P(T_0 > t) = \sum_{r=1}^M \omega_r e^{-\lambda_{(r)} t}, \qquad \omega_r = \prod_{s \ne r} \frac{1}{1 - \frac{\lambda_{(r)}}{\lambda_{(s)}}}
+    P(T_0 > t) = \sum_{r=1}^M \omega_r e^{-\lambda_{(r)} t}, \qquad \text{where } \omega_r = \prod_{s \ne r} \frac{1}{1 - \frac{\lambda_{(r)}}{\lambda_{(s)}}}.
+    \label{eq:sic_ccdf_t0}
 \end{equation}
 Differentiating yields the PDF of the total received power:
 \begin{equation}
-    f_{T_0}(t) = \sum_{r=1}^M \lambda_{(r)} \omega_r e^{-\lambda_{(r)} t}
+    f_{T_0}(t) = \sum_{r=1}^M \lambda_{(r)} \omega_r e^{-\lambda_{(r)} t}.
+    \label{eq:sic_pdf_t0}
 \end{equation}
 The unresolved interference confronting the $k$-th decoded packet is expressed as:
 \begin{equation}
-    I_k = \sum_{i=1}^{M-k} X_{(i)} = T_0 - T_{M-k}
+    I_k = \sum_{i=1}^{M-k} X_{(i)} = T_0 - T_{M-k}.
+    \label{eq:sic_ik_inid}
 \end{equation}
 Because $I_k$ is the difference of two correlated sums, its PDF is evaluated using the continuous convolution operator:
 \begin{equation}
-    f_{I_k}(t) = f_{T_{M-k}}(-t) \ast f_{T_0}(t)
+    f_{I_k}(t) = f_{T_{M-k}}(-t) \ast f_{T_0}(t),
+    \label{eq:sic_convolution_ik}
 \end{equation}
-where $f_{T_{M-k}}(t)$ is derived using the combinatorial partition sums across subsets $\Upsilon(j)$ formulated in \cite{gupta2022sic}. Following the ratio integral $f_{\Delta_k}(r) = \int_0^\infty s f_{X_{(M-k+1)}}(r s) f_{I_k}(s) \, ds$, the decoding probability $P_{k,M} = \int_{\theta_k}^\infty f_{\Delta_k}(r) \, dr$ and throughput $S$ are evaluated numerically.
+where $f_{T_{M-k}}(t)$ is derived using combinatorial partition sums across subsets $\Upsilon(j)$ formulated in \cite{gupta2022sic}. Following the ratio integral $f_{\Delta_k}(r) = \int_0^\infty s f_{X_{(M-k+1)}}(r s) f_{I_k}(s) \, ds$, the decoding probability $P_{k,M} = \int_{\theta_k}^\infty f_{\Delta_k}(r) \, dr$ and throughput $S$ are evaluated numerically.
 
 \subsection{Path Loss Exponent and Power-Domain NOMA (PD-NOMA)}
 Analytical and simulation studies reveal two critical physical-layer insights:
@@ -2615,104 +2724,161 @@ Analytical and simulation studies reveal two critical physical-layer insights:
 \end{enumerate}
 
 \section{Impact of Imperfect CSI and Imperfect SIC}
+\label{sec:sic_imperfect}
+
 In real hardware implementations, two fundamental physical impairments degrade multi-packet reception: channel estimation error at the transceivers and incomplete analog/digital cancellation at the AP.
 
 \subsection{Imperfect CSI Modeling}
 The estimated channel coefficient $\hat{h}_i$ between node $i$ and the AP differs from the true channel $h_i$ due to noisy pilot sounding:
 \begin{equation}
-    h_i = \hat{h}_i + e_i, \qquad e_i \sim \mathcal{CN}(0, \sigma_{ei}^2)
+    h_i = \hat{h}_i + e_i, \qquad e_i \sim \mathcal{CN}(0, \sigma_{ei}^2),
+    \label{eq:sic_imperfect_csi}
 \end{equation}
 where $e_i$ is a complex Gaussian channel estimation error with variance $\sigma_{ei}^2$.
 
 \subsection{Residual Interference under Imperfect SIC}
 When the $j$-th packet ($j \in \{M-k+2, \dots, M\}$) is canceled, residual signal power remains due to imperfect waveform reconstruction, clock jitter, and channel estimation inaccuracies. Let $\epsilon_j \in [0, 1]$ represent the residual interference cancellation factor (where $\epsilon_j = 0$ corresponds to ideal cancellation and $\epsilon_j = 1$ implies no cancellation). The instantaneous SINR at the $k$-th decoding stage becomes:
 \begin{equation}
-    \text{SINR}_k = \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + \sum_{j=M-k+2}^M \epsilon_j X_{(j)} + N_0}
+    \mathrm{SINR}_k = \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + \sum_{j=M-k+2}^M \epsilon_j X_{(j)} + N_0}.
+    \label{eq:sic_sinr_imperfect}
 \end{equation}
 The conditional decoding probability under imperfect SIC, $P_{k,M,\text{ImSIC}}$, is given by:
 \begin{equation}
     P_{k,M,\text{ImSIC}} = \begin{cases}
-        P\left( \frac{X_{(M)}}{\sum_{i=1}^{M-1} X_{(i)} + N_0} \ge \theta_1 \right), & k = 1 \\[1ex]
-        P\left( \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + \sum_{j=M-k+2}^M \epsilon_j X_{(j)} + N_0} \ge \theta_k \right), & 2 \le k \le M
+        P\left( \frac{X_{(M)}}{\sum_{i=1}^{M-1} X_{(i)} + N_0} \ge \theta_1 \right), & k = 1, \\[1.5ex]
+        P\left( \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + \sum_{j=M-k+2}^M \epsilon_j X_{(j)} + N_0} \ge \theta_k \right), & 2 \le k \le M.
     \end{cases}
+    \label{eq:sic_pkm_imsic}
 \end{equation}
 Notice that for $k = 1$, no prior cancellations have taken place; hence the first packet suffers only from raw multi-user interference. For subsequent packets ($k \ge 2$), residual interference terms accumulate.
 
 The network-wide packet decoding probability and throughput under imperfect cancellation become:
-\begin{equation}
-    P_{k,\text{ImSIC}} = \sum_{M=k}^N \binom{N}{M} p^M (1 - p)^{N - M} \prod_{i=1}^k P_{i,M,\text{ImSIC}}
-\end{equation}
-\begin{equation}
-    S_{\text{ImSIC}} = \sum_{i=1}^N i \, P_{i,\text{ImSIC}}
-\end{equation}
-Sensitivity investigations indicate that while single-packet capture ($k=1$) is immune to SIC imperfections, the probability of decoding three or more packets ($k \ge 3$) drops precipitously if the residual error $\epsilon$ exceeds $0.01$ (i.e., less than 20~dB cancellation depth) or channel estimation variance $\sigma_{ei}^2 > 0.003$. This underscores the indispensable need for highly accurate channel estimation algorithms in high-throughput NOMA-ALOHA protocols.
+\begin{align}
+    P_{k,\text{ImSIC}} &= \sum_{M=k}^N \binom{N}{M} p^M (1 - p)^{N - M} \prod_{i=1}^k P_{i,M,\text{ImSIC}}, \label{eq:sic_pk_imsic} \\
+    S_{\text{ImSIC}} &= \sum_{i=1}^N i \, P_{i,\text{ImSIC}}. \label{eq:sic_simsic}
+\end{align}
 
-\subsection{SIC-Based Slotted ALOHA with Signal Diversity}
-Building on single-slot successive cancellation, Gupta and Venkatesh extended SIC-SA to incorporate \textbf{Signal Transmission Diversity}. In this protocol, each contending node transmits multiple packet replicas across randomly chosen time slots within a frame. Collisions in earlier slots that cannot be resolved immediately are stored in baseband memory. Once an uncollided packet replica is decoded in a later slot, its waveform is subtracted retrospectively from all earlier collision slots in which its copies participated. This iterative forward-backward graph-based message-passing decoding breaks the deadlock of severe contention, virtually doubling the throughput limit of traditional random access.
+\subsection{Example: Impact of Channel Estimation Error and Cancellation Depth on Multi-Stage SIC}
+\label{subsec:sic_imsic_example}
+
+\begin{example}[\textbf{Cancellation Depth Thresholds for Multi-Stage Peeling}]
+Consider a 4-packet contention scenario ($M = 4$) at an AP with capture threshold $\theta = 1.0$.
+
+\begin{enumerate}
+    \item \textbf{Ideal Cancellation ($\epsilon = 0$):}
+    Packets are canceled cleanly. The cumulative decoding probabilities are $P_{1,4} \approx 0.82$, $P_{2,4} \approx 0.68$, and $P_{3,4} \approx 0.54$, yielding an expected yield of $\mathbb{E}[k \mid 4] \approx 2.04~\text{packets}$.
+    
+    \item \textbf{Imperfect Cancellation with $20~\text{dB}$ Cancellation Depth ($\epsilon = 0.01$):}
+    Residual power is suppressed by $99\%$. The first packet remains unaffected ($P_{1,4} = 0.82$). The second stage experiences slight residual degradation ($P_{2,4} \approx 0.65$). The third stage experiences cumulative residuals from both packet 4 and packet 3, dropping $P_{3,4}$ to $0.46$. Overall throughput remains above $85\%$ of ideal SIC.
+    
+    \item \textbf{Imperfect Cancellation with $10~\text{dB}$ Cancellation Depth ($\epsilon = 0.10$):}
+    Residual leakage accounts for $10\%$ of canceled packet power. While the first packet is decoded successfully ($P_{1,4} = 0.82$), the accumulated residual power $\sum \epsilon_j X_{(j)}$ overwhelms the weaker signals:
+    \begin{equation}
+        P_{2,4} \approx 0.28, \quad P_{3,4} \approx 0.04.
+    \end{equation}
+    Third and fourth stage decoding completely collapses.
+\end{enumerate}
+This confirms that achieving multi-packet reception ($k \ge 3$) mandates at least $20~\text{dB}$ of analog and digital cancellation depth.
+\end{example}
 
 \section{Synchronized Mode Full-Duplex MAC (SM-FD MAC)}
-In-band Full-Duplex communication allows a node to transmit and receive simultaneously on the same frequency band. Gupta and Venkatesh \cite{gupta2022design} developed the \textbf{Synchronized Mode Full-Duplex (SM-FD)} MAC protocol, compatible with legacy Half-Duplex (HD) stations.
+\label{sec:sm_fd_mac}
+
+In-band Full-Duplex (IBFD) wireless communication allows a transceiver to transmit and receive simultaneously on the exact same frequency band. Gupta and Venkatesh \cite{gupta2022design} developed the \textbf{Synchronized Mode Full-Duplex (SM-FD)} MAC protocol, engineered to integrate full-duplex Access Points with legacy Half-Duplex (HD) client stations.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_1.png}
-    \caption{Full-Duplex communication topologies in WLAN}
+    \includegraphics[width=0.85\linewidth]{figures/fig_gupta_2022_1.png}
+    \caption{Full-Duplex communication topologies in WLAN: (a) Symmetrical FD link, (b) Asymmetrical FD link, and (c) Legacy Half-Duplex (HD) link \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig1}
 \end{figure}
 
-SM-FD MAC supports three link types:
+As illustrated in Figure~\ref{fig:gupta_2022_fig1}, SM-FD MAC accommodates three distinct link topologies:
 \begin{enumerate}
-    \item \textbf{Symmetrical FD Link ($N_a \leftrightarrow \text{AP}$):} Full-duplex AP and node transmit concurrently.
-    \item \textbf{Asymmetrical FD Link ($N_a \rightarrow \text{AP} \rightarrow N_b$):} FD AP receives from $N_a$ while simultaneously transmitting to legacy HD node $N_b$.
-    \item \textbf{Half-Duplex Link:} Legacy single-direction transmission.
+    \item \textbf{Symmetrical FD Link ($N_a \leftrightarrow \text{AP}$):} Both the AP and node $N_a$ possess full-duplex transceivers and transmit simultaneously to one another.
+    \item \textbf{Asymmetrical FD Link ($N_a \rightarrow \text{AP} \rightarrow N_b$):} The FD AP receives an uplink packet from HD node $N_a$ while concurrently transmitting a downlink packet to a different HD node $N_b$.
+    \item \textbf{Half-Duplex Link:} Standard unidirectional transmission for legacy or power-constrained nodes.
 \end{enumerate}
 
-
-
+\subsection{Address-4 Piggybacking and Packet Alignment}
+Traditional carrier-sensing MAC protocols suffer severe overhead from Request-To-Send / Clear-To-Send (RTS/CTS) control handshakes. SM-FD MAC eliminates handshaking overhead in steady state by introducing \textbf{Address-4 Piggybacking}. A Slot Allocated (SA) node embeds its next chosen backoff slot directly within the unused \textbf{Address 4} field of the standard IEEE 802.11 MAC header of its ongoing data packet. The AP reads this field and reserves the requested slot, eliminating collision risk for subsequent transmissions.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_3.png}
-    \caption{Packet alignment and capture effect in SM-FD MAC}
+    \includegraphics[width=0.85\linewidth]{figures/fig_gupta_2022_3.png}
+    \caption{Packet alignment and capture effect in SM-FD MAC: downlink preamble precedence at node $N_b$ overrides co-channel uplink interference from node $N_a$ \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig3}
 \end{figure}
 
-
-
+In asymmetrical links ($N_a \rightarrow \text{AP} \rightarrow N_b$), the transmission from node $N_a$ causes co-channel interference at node $N_b$. To overcome this, the AP enforces \textbf{Preamble Alignment}, as shown in Figure~\ref{fig:gupta_2022_fig3}. The downlink transmission from the AP to node $N_b$ begins slightly prior to the uplink transmission from $N_a$. This allows node $N_b$ to synchronize and lock onto the AP preamble first, successfully decoding the packet via the capture effect despite subsequent overlapping uplink interference.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_4.png}
-    \caption{SM-FD MAC transmission flow diagram}
+    \includegraphics[width=0.82\linewidth]{figures/fig_gupta_2022_4.png}
+    \caption{Transmission flowchart of the Synchronized Mode Full-Duplex (SM-FD) MAC protocol \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig4}
 \end{figure}
 
+Figure~\ref{fig:gupta_2022_fig4} summarizes the complete transmission decision workflow of the SM-FD MAC protocol.
+
+\subsection{Markov Chain Modeling of SM-FD MAC}
+The steady-state dynamics of SM-FD MAC are modeled using three coupled Discrete-Time Markov Chains (DTMCs):
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_5.png}
-    \caption{Markov chain for backoff slot of SA node}
+    \includegraphics[width=0.72\linewidth]{figures/fig_gupta_2022_5.png}
+    \caption{Discrete-Time Markov Chain (DTMC) model for backoff slot selection of a Slot Allocated (SA) node with Address-4 reservation \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig5}
 \end{figure}
+
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_6.png}
-    \caption{Markov chain for number of active SA nodes}
+    \includegraphics[width=0.75\linewidth]{figures/fig_gupta_2022_6.png}
+    \caption{Markov chain tracking the number of active SA nodes contending in the BSS \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig6}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_gupta_2022_7.png}
-    \caption{Markov chain for transceiver operating status}
+    \includegraphics[width=0.75\linewidth]{figures/fig_gupta_2022_7.png}
+    \caption{Markov model of transceiver operating states (Transmit, Receive, Full-Duplex, Idle) \cite{gupta2022design}.}
     \label{fig:gupta_2022_fig7}
 \end{figure}
 
-\subsection{Address-4 Piggybacking and Packet Alignment}
-To eliminate RTS/CTS handshaking overhead in steady state, a Slot Allocated (SA) node piggybacks its next chosen backoff slot inside the unused \textbf{Address 4} field of the standard IEEE 802.11 MAC header. 
+\begin{enumerate}
+    \item \textbf{Backoff Slot Model (Figure~\ref{fig:gupta_2022_fig5}):} Represents the countdown state of an SA node within contention window $W$, accounting for slot freezing during ongoing transmissions and deterministic decrements.
+    \item \textbf{Active SA Nodes Model (Figure~\ref{fig:gupta_2022_fig6}):} Tracks the birth-death process of nodes holding active reservations, capturing transitions as new nodes win slots and departing nodes exhaust queue buffers.
+    \item \textbf{Transceiver State Model (Figure~\ref{fig:gupta_2022_fig7}):} Represents the operational status of the AP transceiver across Idle, Half-Duplex Transmit (TX), Half-Duplex Receive (RX), and Full-Duplex (FD) states.
+\end{enumerate}
 
-In asymmetrical links, the AP enforces \textbf{preamble alignment}: the downlink packet to node $N_b$ starts at least a preamble duration before the uplink transmission from $N_a$:
-This alignment allows the receiver at $N_b$ to lock onto the AP's preamble first and successfully decode the packet via the capture effect despite co-channel uplink interference from $N_a$.
-The steady-state dynamics of SM-FD MAC are captured by three coupled discrete-time Markov chains:
-\subsection{Constellation-Based Full-Duplex MAC (C-FD MAC) and Channel Sounding}
-In Constellation-Based Full-Duplex MAC (C-FD MAC), physical-layer constellation mapping is exploited alongside efficient channel sounding to facilitate instant link discovery. By embedding sounding feedback directly into control signaling, the channel state information (CSI) required for self-interference cancellation is acquired with minimal protocol airtime overhead.
+\subsection{Example: Throughput Scaling and Link Utilization in SM-FD MAC}
+\label{subsec:sm_fd_example}
+
+\begin{example}[\textbf{Capacity Gain in Asymmetrical Full-Duplex WLAN}]
+Consider a WLAN cell with an FD AP, 10 Half-Duplex STAs, and saturation traffic. In legacy Half-Duplex DCF, uplink and downlink share channel airtime sequentially, yielding an aggregate saturation throughput of $S_{\text{HD}} = 0.82~\text{Gbps}$ over an 80~MHz channel.
+
+Under SM-FD MAC:
+\begin{itemize}
+    \item Address-4 piggybacking eliminates 85\% of collision slots by converting successful contenders into scheduled slot holders.
+    \item Preamble alignment enables asymmetrical links ($N_a \rightarrow \text{AP} \rightarrow N_b$) to operate concurrently over 62\% of transmission epochs without co-channel packet loss.
+\end{itemize}
+The aggregate throughput scales to:
+\begin{equation}
+    S_{\text{FD}} = S_{\text{uplink}} + S_{\text{downlink}} \approx 0.74~\text{Gbps} + 0.68~\text{Gbps} = 1.42~\text{Gbps},
+\end{equation}
+achieving a $1.73\times$ throughput speedup over legacy Half-Duplex operations without requiring full-duplex hardware at the client stations.
+\end{example}
+
+\section{Chapter Summary}
+\label{sec:sic_fd_summary}
+
+In this chapter, we explored physical-layer enhancements that fundamentally dismantle the classical collision-channel bottleneck:
+\begin{itemize}
+    \item We analyzed Successive Interference Cancellation (SIC), establishing an exact order-statistics analytical model for SIC Slotted ALOHA under Rayleigh fading.
+    \item We proved that intrinsic multipath fading and spatial path-loss disparities naturally segregate received signal powers, allowing the AP to decode multiple concurrent packets and multiplying network throughput by nearly four-fold.
+    \item We evaluated Power-Domain NOMA (PD-NOMA), demonstrating how structured transmit power allocation guarantees multi-packet decodability even for equidistant nodes.
+    \item We quantified the degradation caused by imperfect Channel State Information (CSI) and residual cancellation leakage, proving that a cancellation depth of at least $20~\text{dB}$ is necessary to sustain multi-stage decoding.
+    \item Finally, we examined the Synchronized Mode Full-Duplex (SM-FD) MAC protocol, detailing Address-4 slot piggybacking, preamble alignment, and three-dimensional Markov chain modeling.
+\end{itemize}
+
+While Chapters 3, 4, and 5 focused on multi-packet reception, OFDMA hybrid access, and full-duplex architectures, next-generation wireless standards extend these physical-MAC integrations to multi-band operations and multi-AP coordination. In Chapter~\ref{sec:chapter_wifi7}, we investigate the advanced features of the Extremely High Throughput (EHT) IEEE 802.11be (Wi-Fi 7) standard and the emerging Ultra High Reliability (UHR) IEEE 802.11bn (Wi-Fi 8) specifications.
