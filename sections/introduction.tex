@@ -1,113 +1,184 @@
 \chapter{Mathematical Preliminaries}
-In this chapter we review some of the essential mathematical preliminaries required to carry out the performance analysis of wireless networks and medium access protocols \cite{EE6150_notes}. For comprehensive foundational treatments of probability theory, random variables, and reliability engineering, readers are referred to the standard textbooks by Bertsekas and Tsitsiklis \cite{bertsekas2008introduction}, Papoulis and Pillai \cite{papoulis2002probability}, Stark and Woods \cite{stark2011probability}, and Trivedi \cite{trivedi2002probability}. Foundational expositions on stochastic processes, Markov chains, and stochastic modeling are comprehensively treated by Ross \cite{ross1996stochastic, ross2019introduction} and Medhi \cite{medhi1994stochastic}. For rigorous and systematic analyses of computer networks, data link protocols, and analytical networking architectures, authoritative references include Bertsekas and Gallager \cite{bertsekas1992data}, Tanenbaum and Wetherall \cite{tanenbaum2011computer}, and Kumar, Manjunath, and Kuri \cite{kumar2004communication, kumar2008wireless}.
+\label{sec:math_preliminaries}
 
+In this chapter, we review some of the essential mathematical preliminaries required to carry out the performance analysis of wireless networks and medium access control (MAC) protocols \cite{EE6150_notes}. For comprehensive foundational treatments of probability theory, random variables, and reliability engineering, readers are referred to the standard textbooks by Bertsekas and Tsitsiklis \cite{bertsekas2008introduction}, Papoulis and Pillai \cite{papoulis2002probability}, Stark and Woods \cite{stark2011probability}, and Trivedi \cite{trivedi2002probability}. Foundational expositions on stochastic processes, Markov chains, and stochastic modeling are comprehensively treated by Ross \cite{ross1996stochastic, ross2019introduction} and Medhi \cite{medhi1994stochastic}. For rigorous and systematic analyses of computer networks, data link protocols, and analytical networking architectures, authoritative references include Bertsekas and Gallager \cite{bertsekas1992data}, Tanenbaum and Wetherall \cite{tanenbaum2011computer}, and Kumar, Manjunath, and Kuri \cite{kumar2004communication, kumar2008wireless}.
 
 \section{Stochastic Processes}
-A stochastic process is a mathematical structure defined as indexed family of random variables.
-Stochastic processes are widely used as mathematical models of systems and phenomena that
-appear to vary in a random manner.The index of a SP is also referred as its parameter. In most cases it may denote time
+\label{sec:stochastic_processes}
 
-Inherently we assume that the random variables have the same state space and are real val-
-ued functions defined over the same $\sigma$-algebra constructed from a event space. Physically it
-means the RVs correspond to the same random experiment ( physical phenomenon ) but con-
-ducted ( observed ) at say different time or space points ( that constitute the index set ). f we repeat the Bernoulli trial again, its outcome can be used to define another random
-variable, say X2. Arranging all of them together X1, X2, X3,... and giving index, {1, 2, 3, ...}
-we get a stochastic process
+A \textbf{stochastic process} is a mathematical structure defined as an indexed family of random variables, typically denoted as $\{X(t) : t \in \mathcal{T}\}$ or $\{X_n : n \in \mathcal{T}\}$, defined on a common probability space $(\Omega, \mathcal{F}, \mathbb{P})$. Stochastic processes are widely used as mathematical models of systems and physical phenomena that evolve or vary in a random manner over time or space. The index set $\mathcal{T}$ of a stochastic process is referred to as its \textbf{parameter set}; in most networking applications, it represents discrete or continuous time.
 
-We know that a random variable can have discrete or continuous state space. To be specific a discrete valued RV takes values from a finite or countable infinite set. We also saw that the index or parameter of a SP can be discrete or continuous. It follows that we can categorize the SPs into four categories based on the nature of the state space of its RVs and the nature of its parameter. The following table illustrates the classification of the SPs.
- 
-\begin{center}
- \begin{tabular}{||p{3cm}|p{5cm}|p{5cm}||} 
- \hline
- \textbf{Index / state space} & \textbf{Discrete} & \textbf{Continuous} \\ [0.5ex] 
- \hline\hline
- \textbf{Discrete} & Discrete parameter, Discrete state stochastic process & Discrete parameter,  continuous state stochastic process  \\ 
- \hline
- \textbf{Continuous} & Discrete state, Continuous parameter stochastic process & Continuous state, Continuous parameter stochastic process  \\
- \hline
+The set of all possible values that the random variables $X(t)$ can take is called the \textbf{state space} of the process, denoted by $\mathcal{S}$. Inherently, we assume that all random variables in the family share the same state space $\mathcal{S}$ and are real-valued measurable functions defined over the same underlying event space. Physically, the random variables correspond to the same repeatable random experiment (or physical phenomenon) observed at different time or space coordinates in the parameter set $\mathcal{T}$. For instance, if we conduct a sequence of repeated Bernoulli trials, the outcome of the first trial defines a random variable $X_1$, the second trial defines $X_2$, and so forth. Collecting them together as $\{X_1, X_2, X_3, \dots\}$ with the discrete index set $\mathcal{T} = \{1, 2, 3, \dots\}$ yields a discrete-time stochastic process.
 
- 
+Both the state space $\mathcal{S}$ and the parameter set $\mathcal{T}$ can be either \textbf{discrete} or \textbf{continuous}:
+\begin{itemize}
+    \item A \textbf{discrete state space} consists of a finite or countably infinite set of values (such as integers $\{0, 1, 2, \dots\}$).
+    \item A \textbf{continuous state space} consists of an uncountably infinite continuum (such as real intervals or $\mathbb{R}$).
+    \item A \textbf{discrete parameter set} takes values from a countable sequence (such as $\mathcal{T} = \{0, 1, 2, \dots\}$).
+    \item A \textbf{continuous parameter set} varies continuously over a real interval (such as $\mathcal{T} = [0, \infty)$).
+\end{itemize}
+Consequently, stochastic processes are categorized into four canonical classes based on the nature of their parameter set and state space, as summarized in Table~\ref{tab:sp_classification}.
+
+\begin{table}[htbp]
+\centering
+\caption{Classification of Stochastic Processes}
+\label{tab:sp_classification}
+\begin{tabular}{lp{6.2cm}p{6.2cm}}
+\toprule
+\textbf{Parameter / State Space} & \textbf{Discrete State Space} & \textbf{Continuous State Space} \\
+\midrule
+\textbf{Discrete Parameter} & Discrete-parameter, discrete-state process & Discrete-parameter, continuous-state process \\
+\addlinespace
+\textbf{Continuous Parameter} & Continuous-parameter, discrete-state process & Continuous-parameter, continuous-state process \\
+\bottomrule
 \end{tabular}
-\end{center}
-An example of  Discrete parameter, Discrete state stochastic process is a sequence of Bernoulli trials such as sequence of coin tossing denoted as
-{Xn : n = 1, 2, 3}, with X = 1 for success and X =0 for a failure.
-An example of  continuous  parameter, Discrete state stochastic process   is  the number of customers who have entered into a market till time t
-$\{A(t) \mid t \ge 0\}$
-At any given time t, the random variable A(t), denote the number of customer arrived till time
-t. A(t) is an discrete quantity. It can take only non negative and integer values.
+\end{table}
 
-An example of discrete parameter continious state stochastic processes is the time inter-
-val between the arrival of successive customers, {t1, t2, t3, .....} or {tn|n = 1, 2, 3, ..}, where tn
-is the time interval between nth customer and previous customer. Here index is discrete and the
-state space of the RV, time is continuous.
+\subsection{Examples of Stochastic Process Categories}
+\label{subsec:sp_examples}
 
-Continuous state and continuous time stochastic process is the Brownian motion, the motion of a pollen grain suspended in water. 
-
-\section{Discrete Time Markov Chains : Basics and properties}
-In this section we will discuss the Discrete Time Markov Chains abbreviated henceforth as DTMC. To reiterate the parameter of the DTMC is time and it is discrete in nature taking finite or countably infinite values. The state space of DTMC is also discrete, hence the adjective "chain". Further it obeys the Markov property. To understand the Markov property in the context of DTMC, let us take an example of DTMC.
-Consider a sequence of Bernoulli trials of a fair coin. The probability of getting a Head (H) is 0.5 and that of getting a Tail(T) is 0.5. For example a realization of the  sequence of trials may look like \{H,H,T,T,H,H,T...\}.To define a discrete RV, let us associate the real numbers "1" or "0"  with the occurrence of the events Head and Tail respectively. 
-
-Let us  denote the  Random variables corresponding to successive trials as as ${X_1, X_2, X_3 ...}$.
-Let $S_n$ define the cumulative profit until and including the $n^{th}$ trial.  For any n,  $S_n$ is a random variable and it is given by 
+\begin{example}[Discrete-Parameter, Discrete-State Stochastic Process]
+A canonical example is a sequence of independent and identically distributed (IID) Bernoulli trials, such as repeated coin tossing:
 \begin{equation}
-    S_n = X_1 + X_2 + ... +X_n
-\end{equation}.
-\begin{center}
-$\{S_n|n=1,2,3...\}$ 
-\end{center}
-is a DTMC as follows. If we are in a given state, at any given time, for predicting, we are concerned with the values at the instant and not the values which were previously there.
-\begin{equation*}
-    P(S_8=4|S_3=3,S_2=2,...)=P(S_8=4|S_3=3)
-\end{equation*}
+    \{X_n : n = 1, 2, 3, \dots\}, \quad \text{where } X_n = \begin{cases} 1, & \text{for success (e.g., Head)}, \\ 0, & \text{for failure (e.g., Tail)}. \end{cases}
+    \label{eq:bernoulli_process}
+\end{equation}
+Here, the parameter index $n \in \{1, 2, 3, \dots\}$ is discrete, and the state space $\mathcal{S} = \{0, 1\}$ is discrete.
+\end{example}
 
-Let us consider a Discrete Time Markov chain with infinite number of states $\left\{X_n;\;n=1,2,3,\dots\right\}$ such that
+\begin{example}[Continuous-Parameter, Discrete-State Stochastic Process]
+Consider the cumulative number of customer arrivals at a service system up to time $t$, denoted by:
+\begin{equation}
+    \{A(t) : t \ge 0\}.
+    \label{eq:customer_arrival_process}
+\end{equation}
+At any given instant $t \ge 0$, the random variable $A(t)$ represents the count of customers who have arrived during the interval $[0, t]$. The parameter $t$ is continuous, whereas $A(t)$ is a discrete random variable taking values in the non-negative integers $\mathcal{S} = \{0, 1, 2, \dots\}$.
+\end{example}
 
-\begin{equation*}
-    P(X_{n+1}=j|X_n=i,X_{n-1}=k,X_{n-2}=l,\dots)=P(X_{n+1}=j|X_n=i)=p_{ij}
-\end{equation*}
-Given the history of states traversed till time $n$, i.e., $X_n,\;X_{n-1},\;X_{n-2}\;\dots$, the next state $X_{n+1}$ depends only on the most recent state $X_n$.\textbf{Time Homogeneous Process:} If the state transition $(X_{n+1}=j|X_n=i)$ is independent of $n$ and depends only on the time difference, then the Markov chain is said to be a time homogeneous markov chain.
-\subsection{Transition Probability Matrix (TPM): } $\mathbb{P}=[p_{ij}]_{s\times s}, \; 1\leq i,j \leq s$, is the one step transition probability matrix when there are $s$ number of states in the Markov chain. TPM can be defined for a discrete time Markov chain irrespective of the number of states in the Markov chain being finite or infinite.
-  
-  \begin{equation*}
-      \mathbb{P}=\begin{bmatrix}
-      p_{11}&p_{12}&p_{13}&\dots & p_{1s}\\
-      p_{21}&p_{22}&p_{23}&\dots & p_{2s}\\
-      \vdots&\vdots&\vdots&\dots&\vdots\\
-      p_{s1}&p_{s2}&p_{s3}&\dots&p_{ss}
-      \end{bmatrix}
-  \end{equation*}
+\begin{example}[Discrete-Parameter, Continuous-State Stochastic Process]
+Consider the sequence of inter-arrival times between successive customers at a network node:
+\begin{equation}
+    \{T_n : n = 1, 2, 3, \dots\},
+    \label{eq:inter_arrival_process}
+\end{equation}
+where $T_n$ denotes the elapsed duration between the arrival of the $(n-1)^{\text{th}}$ customer and the $n^{\text{th}}$ customer. Here, the index $n \in \{1, 2, 3, \dots\}$ is discrete, while each inter-arrival time $T_n \in [0, \infty)$ takes continuous non-negative real values.
+\end{example}
 
-  \subsection{State Occupancy Probability}
-  State occupancy probability is defined as the probability that a particular state occupied at $n^{th}$ time instance. Probability that a state $j$  is occupies at $n^{th}$ time instance is denoted as $\pi_{j}^{n}$ as is defined as follows.
-  \begin{equation*}
-      \pi_j^n=P(X_n=j)
-  \end{equation*}
-  
-  \textbf{Note:} Occupancy probability is different from the transition probability. 
-  
-  State occupancy vector is the collection of occupancy probabilities of all states in the markov chain and is given as follows 
-  \begin{equation*}
-      \overline{\pi}^n=[\pi^n_1\; \pi^n_2\; \pi^n_3\; \dots\; \pi^n_s]
-  \end{equation*}
-  
-  State occupancy vector follows all properties of a probability mass function (PMF) as listed below.
-  
-  \begin{enumerate}
-      \item $\pi^n_j\geq 0$ $\forall j$
-      \item $\sum_j \pi^n_j =1$
-  \end{enumerate}
-  
-  First condition tells that the probability of any state being occupied at a given instance is non-negative. Second condition shows the stochastic property i.e., at any given time any one of the state should be occupied.  State occupancy probability at $n+1^{th}$ instance can be calculated from state occupancy vector at $n^{th}$ instance and the transition probability matrix $\mathbb{P}$ as follows.
-  \begin{align*}
-       \pi_j^{n+1}=P(X_{n+1}=j)&=\sum_iP(X_n=i)P(X_{n+1}=j|X_n=i)\\
-       &=\sum_i \pi^n_i p_{ij} \qquad\qquad \forall j
-  \end{align*}
-  
-  From the above equation, the state occupancy vector at $n+1^{th}$ instance is determined as follows,
-  
-  \begin{equation*}
-      \overline{\pi}^{n+1}=\overline{\pi}^n \mathbb{P}
-  \end{equation*}
+\begin{example}[Continuous-Parameter, Continuous-State Stochastic Process]
+A foundational example is Brownian motion (the Wiener process) $\{B(t) : t \ge 0\}$, describing the random, continuous physical trajectory of a microscopic particle suspended in a fluid. Both the parameter $t \in [0, \infty)$ and the displacement state space $\mathcal{S} = \mathbb{R}$ are continuous.
+\label{eq:brownian_motion}
+\end{example}
+
+\section{Discrete-Time Markov Chains: Basics and Properties}
+\label{sec:dtmc_basics}
+
+A \textbf{Discrete-Time Markov Chain} (DTMC) is a stochastic process $\{X_n : n = 0, 1, 2, \dots\}$ with a discrete parameter set (time steps $n$) and a discrete state space $\mathcal{S}$ that satisfies the \textbf{Markov property}. Informally, the Markov property asserts that conditioned on the present state, the future evolution of the process is statistically independent of its past history. 
+
+\subsection{Example: Cumulative Score in Repeated Trials as a DTMC}
+\label{subsec:dtmc_coin_example}
+
+\begin{example}[Fair Coin Toss and Cumulative Sum as a DTMC]
+Consider a sequence of independent trials of a fair coin. The probability of obtaining a Head ($H$) is $0.5$, and that of a Tail ($T$) is $0.5$. A typical realization of the sequence might be $\{H, H, T, T, H, H, T, \dots\}$. To define a discrete random variable, associate $X_n = +1$ with the event Head and $X_n = -1$ (or $0$) with Tail at the $n^{\text{th}}$ toss.
+
+Let $S_n$ represent the cumulative sum (or net score) up to and including the $n^{\text{th}}$ trial:
+\begin{equation}
+    S_n = \sum_{k=1}^n X_k = X_1 + X_2 + \dots + X_n.
+    \label{eq:dtmc_partial_sum}
+\end{equation}
+The sequence $\{S_n : n = 1, 2, 3, \dots\}$ forms a DTMC because:
+\begin{equation}
+    S_{n+1} = S_n + X_{n+1}.
+    \label{eq:dtmc_recursion}
+\end{equation}
+Since $X_{n+1}$ is independent of the past outcomes $X_1, \dots, X_n$, knowledge of the current state $S_n$ completely determines the probability distribution of $S_{n+1}$, rendering earlier states irrelevant:
+\begin{equation}
+    P(S_{n+1} = j \mid S_n = i, S_{n-1} = i_{n-1}, \dots, S_1 = i_1) = P(S_{n+1} = j \mid S_n = i).
+    \label{eq:dtmc_markov_property_example}
+\end{equation}
+For instance, predicting the cumulative score at step $8$ given observations up to step $3$ satisfies:
+\begin{equation}
+    P(S_8 = 4 \mid S_3 = 3, S_2 = 2, S_1 = 1) = P(S_8 = 4 \mid S_3 = 3).
+    \label{eq:dtmc_prediction_example}
+\end{equation}
+\end{example}
+
+\subsection{Formal Definition of the Markov Property}
+\label{subsec:markov_property_def}
+
+Formally, a discrete-parameter stochastic process $\{X_n : n = 0, 1, 2, \dots\}$ taking values in a countable state space $\mathcal{S}$ is a DTMC if for all states $i, j, i_0, \dots, i_{n-1} \in \mathcal{S}$ and all time steps $n \ge 0$:
+\begin{equation}
+    P(X_{n+1} = j \mid X_n = i, X_{n-1} = i_{n-1}, \dots, X_0 = i_0) = P(X_{n+1} = j \mid X_n = i) = p_{ij}(n).
+    \label{eq:dtmc_general_markov_property}
+\end{equation}
+Given the complete historical trajectory $X_0, X_1, \dots, X_n$, the next state $X_{n+1}$ depends solely on the most recent state $X_n$.
+
+\textbf{Time-Homogeneous Process:} If the transition probability $P(X_{n+1} = j \mid X_n = i)$ does not depend on the absolute time index $n$, but only on the state indices $i$ and $j$, the Markov chain is said to be \textbf{time-homogeneous}:
+\begin{equation}
+    P(X_{n+1} = j \mid X_n = i) = P(X_1 = j \mid X_0 = i) = p_{ij}, \quad \forall n \ge 0.
+    \label{eq:time_homogeneous}
+\end{equation}
+Unless specified otherwise, all Markov chains considered herein are assumed to be time-homogeneous.
+
+\subsection{Transition Probability Matrix}
+\label{subsec:dtmc_tpm}
+
+The one-step transition probabilities $p_{ij}$ are collected into a square matrix $\mathbb{P} = [p_{ij}]_{s \times s}$, termed the \textbf{Transition Probability Matrix} (TPM). For a chain with $s$ states (where $s$ may be finite or countably infinite):
+\begin{equation}
+    \mathbb{P} = \begin{bmatrix}
+    p_{11} & p_{12} & p_{13} & \dots & p_{1s} \\
+    p_{21} & p_{22} & p_{23} & \dots & p_{2s} \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    p_{s1} & p_{s2} & p_{s3} & \dots & p_{ss}
+    \end{bmatrix}.
+    \label{eq:tpm_matrix}
+\end{equation}
+Because the entries in each row represent conditional probabilities of transitioning to all possible subsequent states, $\mathbb{P}$ is a \textbf{stochastic matrix} satisfying:
+\begin{align}
+    p_{ij} &\ge 0, \quad \forall i, j \in \mathcal{S}, \label{eq:tpm_nonneg} \\
+    \sum_{j \in \mathcal{S}} p_{ij} &= 1, \quad \forall i \in \mathcal{S}. \label{eq:tpm_row_sum}
+\end{align}
+
+\subsection{State Occupancy Probability}
+\label{subsec:dtmc_occupancy}
+
+The \textbf{state occupancy probability} $\pi_j^{(n)}$ is the probability that the system occupies state $j$ at time step $n$:
+\begin{equation}
+    \pi_j^{(n)} = P(X_n = j).
+    \label{eq:state_occupancy_def}
+\end{equation}
+The row vector comprising the occupancy probabilities across all states at step $n$ is the \textbf{state occupancy vector}:
+\begin{equation}
+    \boldsymbol{\pi}^{(n)} = \left[ \pi_1^{(n)}, \, \pi_2^{(n)}, \, \pi_3^{(n)}, \, \dots, \, \pi_s^{(n)} \right].
+    \label{eq:occupancy_vector}
+\end{equation}
+The state occupancy vector satisfies the fundamental properties of a probability mass function (PMF):
+\begin{align}
+    \pi_j^{(n)} &\ge 0, \quad \forall j \in \mathcal{S}, \label{eq:occupancy_nonneg} \\
+    \sum_{j \in \mathcal{S}} \pi_j^{(n)} &= 1. \label{eq:occupancy_sum}
+\end{align}
+Using the law of total probability, the state occupancy probability at time step $n+1$ is evaluated as:
+\begin{equation}
+    \pi_j^{(n+1)} = P(X_{n+1} = j) = \sum_{i \in \mathcal{S}} P(X_n = i) P(X_{n+1} = j \mid X_n = i) = \sum_{i \in \mathcal{S}} \pi_i^{(n)} p_{ij}.
+    \label{eq:chapman_kolmogorov_single_step}
+\end{equation}
+In compact vector-matrix notation, Equation~\eqref{eq:chapman_kolmogorov_single_step} becomes:
+\begin{equation}
+    \boldsymbol{\pi}^{(n+1)} = \boldsymbol{\pi}^{(n)} \mathbb{P}.
+    \label{eq:occupancy_matrix_recursion}
+\end{equation}
+By mathematical induction, the distribution at step $n$ given the initial distribution $\boldsymbol{\pi}^{(0)}$ is:
+\begin{equation}
+    \boldsymbol{\pi}^{(n)} = \boldsymbol{\pi}^{(0)} \mathbb{P}^n.
+    \label{eq:n_step_occupancy}
+\end{equation}
+For an irreducible, aperiodic, and positive-recurrent (ergodic) Markov chain, the limiting stationary distribution $\boldsymbol{\pi} = \lim_{n \to \infty} \boldsymbol{\pi}^{(n)}$ exists, is unique, and satisfies the global balance equations:
+\begin{equation}
+    \boldsymbol{\pi} = \boldsymbol{\pi} \mathbb{P}, \quad \text{subject to} \quad \sum_{j \in \mathcal{S}} \pi_j = 1, \quad \pi_j > 0.
+    \label{eq:stationary_distribution_balance}
+\end{equation}
+
+\subsection{Example: Stationary Distribution of a Three-State Markov Chain}
+\label{subsec:three_state_dtmc_example}
 
 \begin{figure}[htbp]
     \centering
@@ -116,225 +187,286 @@ Given the history of states traversed till time $n$, i.e., $X_n,\;X_{n-1},\;X_{n
     \label{fig:three_state_dtmc}
 \end{figure}
 
-Consider a three-state Markov chain with transition probability matrix 
-\begin{equation*}
-P = \begin{bmatrix}
-0.5 & 0.4 & 0.1\\
-0.3 & 0.4 & 0.3\\
-0.2 & 0.3 & 0.5\\
-\end{bmatrix}
-\end{equation*}
-The long run proportions $\pi_{i}$ thus satisfy
-\begin{align*}
-    \pi_{1}&=0.5 \pi_{1}+0.3 \pi_{2}+0.2 \pi_{3}\\
-    \pi_{2}&=0.4 \pi_{1}+0.4 \pi_{2}+0.3 \pi_{3}\\
-    \pi_{3}&=0.1 \pi_{1}+0.3 \pi_{2}+0.5 \pi_{3}\\
-    \pi_{1}+\pi_{2}+\pi_{3}&=1
-\end{align*}
-Hence,
-$\pi_{1}=\frac{21}{62}, \pi_{2}=\frac{23}{62}, 
-\pi_{3}=\frac{18}{62}$
+\begin{example}[Stationary Distribution of a Three-State DTMC]
+Consider a three-state ergodic DTMC whose state transition diagram is depicted in Figure~\ref{fig:three_state_dtmc}, with one-step transition probability matrix:
+\begin{equation}
+\mathbb{P} = \begin{bmatrix}
+0.5 & 0.4 & 0.1 \\
+0.3 & 0.4 & 0.3 \\
+0.2 & 0.3 & 0.5
+\end{bmatrix}.
+\label{eq:three_state_tpm}
+\end{equation}
+The stationary probabilities $\boldsymbol{\pi} = [\pi_1, \pi_2, \pi_3]$ satisfy the balance equations $\boldsymbol{\pi} = \boldsymbol{\pi} \mathbb{P}$ and the normalization condition:
+\begin{align}
+    \pi_1 &= 0.5 \pi_1 + 0.3 \pi_2 + 0.2 \pi_3, \label{eq:three_state_bal1} \\
+    \pi_2 &= 0.4 \pi_1 + 0.4 \pi_2 + 0.3 \pi_3, \label{eq:three_state_bal2} \\
+    \pi_3 &= 0.1 \pi_1 + 0.3 \pi_2 + 0.5 \pi_3, \label{eq:three_state_bal3} \\
+    1 &= \pi_1 + \pi_2 + \pi_3. \label{eq:three_state_norm}
+\end{align}
+Subtracting $\pi_i$ from both sides of the balance equations and substituting the normalization condition~\eqref{eq:three_state_norm} yields the unique solution:
+\begin{equation}
+    \pi_1 = \frac{21}{62}, \qquad \pi_2 = \frac{23}{62}, \qquad \pi_3 = \frac{18}{62}.
+    \label{eq:three_state_solution}
+\end{equation}
+\end{example}
 
-\section{Markov Decision Processes }
+\section{Markov Decision Processes}
+\label{sec:mdp}
 
-
-In this section we study about the Markov Decision Processes, abbreviated as MDP. MDP provides a mathematical framework for modeling decision making in situations where outcomes are partly random and partly under the control of a decision maker.
-Some Applications : 
-\begin {enumerate}
-\item when to replace/inspect machines/components based on age, condition.
-\item how much to produce based on demand.
-\item self-driving cars
-\item When and how much stocks to be purchased.
+A \textbf{Markov Decision Process} (MDP) provides a principled mathematical framework for modeling sequential decision-making in environments where outcomes are partly stochastic and partly under the control of a decision-maker (agent). Typical applications in engineering and operations research include:
+\begin{enumerate}
+    \item \textbf{Preventive Maintenance:} Determining when to inspect, overhaul, or replace physical machinery based on operating age and observed degradation.
+    \item \textbf{Inventory and Production Control:} Deciding optimal production or replenishment volumes in response to uncertain customer demand.
+    \item \textbf{Autonomous Systems:} Guiding vehicular trajectory, path planning, and acceleration in self-driving cars under traffic uncertainties.
+    \item \textbf{Financial Asset Allocation:} Optimizing trading and portfolio adjustments under fluctuating asset prices.
+    \item \textbf{Wireless Resource Management:} Dynamically assigning transmission power, subcarriers, and contention windows in fading channels.
 \end{enumerate}
- Let us have a discrete time stochastic processes with finite steps given as $\{X_n|n=1,2,3...\}$, where $\{X_n\}$ for $n=1,2,3...$ are random variables defined at time 1,2,3....
 
-Assuming $\{X_n|n=1,2,3...\}$ to be a DTMC, we know  the following equation, 
-\begin{equation*}
-    P(X_{n+1}=x_{n+1}|X_{n}=x_{n},X_{n-1}=x_{n-1},X_{n-2}=x_{n-2},X_{n-3}=x_{n-3}...)=P(X_{n+1}=x_{n+1}|X_{n}=x_{n})
-\end{equation*}
- 
-State is linked to an external process, and this external process performs an action($a$).
-Action Space($A$) is the set of all actions performed by the external agency on the system, $a \in A$.
-In other words in every step we are supposed to take an action. The action performed depends upon the state of the DTMC at that time. There are only a finite number of actions that are allowed to be taken and they form the action space $A$.
+An MDP is formally defined by the tuple $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R})$, where $\mathcal{S}$ is the state space, $\mathcal{A}$ is the action space, $\mathcal{P}$ is the transition probability kernel, and $\mathcal{R}$ is the reward structure. At each discrete time step $n$, the system occupies a state $X_n = i \in \mathcal{S}$. An external agent observes the state and executes an action $A_n = a \in \mathcal{A}_i$, where $\mathcal{A}_i \subseteq \mathcal{A}$ is the set of permissible actions in state $i$.
 
- When an action is performed the DTMC  moves from state $x_n$ to $x_{n+1}$ depending on the action. This is can be written in the equation form as follows, 
-\begin{equation*}
-    P(X_{n+1}=j|X_{n}=i, A_n=a_n)=p_{ij}(a)
-\end{equation*}
-The transition from state $i$ to $j$ happens depending upon the current state($i$) as well as the action($a$). In MDPs, given the current state($i$) alone, the transition for the next state cannot happen, without the knowledge of the action taken. In every state, we need to perform an action. The sequence of actions performed are RVs $\{A_1,A_2,A_3...\}$, whose realizations are $\{a_1, a_2,... \}$. In a normal DTMC the transition probability $P_{ij}$ depends only of the former and the later state $i$ and $j$. In MDP $P_{ij}$ are functions of the action $a$ taken. Thus the TPM itself is a function of time and we have one TPM for each action.
+Upon executing action $a$ in state $i$, the system transitions to state $j \in \mathcal{S}$ at step $n+1$ according to the controlled transition probability:
+\begin{equation}
+    P(X_{n+1} = j \mid X_n = i, A_n = a) = p_{ij}(a).
+    \label{eq:mdp_transition_prob}
+\end{equation}
+Simultaneously, the agent receives an immediate reward $R(i, a)$. Unlike an uncontrolled DTMC whose transition matrix $\mathbb{P}$ is static, an MDP possesses an entire family of transition matrices $\{\mathbb{P}(a) : a \in \mathcal{A}\}$, indexed by the chosen action.
 
-Example 1: Let us consider we have three urns with some blue, red and yellow coloured balls. We have to randomly select any one ball from any one of the urns, note its colour and put it back. 
+\subsection{Example 1: Urn Selection Problem}
+\label{subsec:urn_example}
 
-The total number of red balls that has been accumulated (let it be $n_r$)is the state. Action is deciding which urn to choose. $n_r$ depends upon the action, i.e. the urn we choose.
+\begin{example}[Urn Selection as an MDP]
+Consider a system with three distinct urns, each containing a different proportion of blue, red, and yellow balls. At each time step, a decision-maker selects one urn from which a ball is drawn uniformly at random, inspected, and then replaced.
 
-Example 2: Let us assume, that you are a Marketing Manager. You have three states of sales condition,
+Let the state $X_n \in \mathcal{S}$ denote the cumulative number of red balls observed up to step $n$. The action $a \in \mathcal{A} = \{1, 2, 3\}$ corresponds to the choice of urn. Because each urn has a distinct fraction of red balls, denoted by $q_{\text{red}}(a)$, the transition probability is governed directly by the chosen action:
+\begin{equation}
+    P(X_{n+1} = x + 1 \mid X_n = x, A_n = a) = q_{\text{red}}(a),
+    \label{eq:urn_transition}
+\end{equation}
+and $P(X_{n+1} = x \mid X_n = x, A_n = a) = 1 - q_{\text{red}}(a)$. The decision-maker controls the growth rate of red ball accumulation by selecting the urn with the desired composition.
+\end{example}
+
+\subsection{Example 2: Marketing and Sales Strategy}
+\label{subsec:marketing_example}
+
+\begin{example}[Marketing Strategy Decision Model]
+Consider a business enterprise whose sales condition is monitored at regular intervals and classified into three qualitative states: $\mathcal{S} = \{\text{Good}, \text{Medium}, \text{Poor}\}$. The marketing manager selects an intervention $a \in \mathcal{A}$ to influence market conditions, such as:
+\begin{itemize}
+    \item Offering a percentage discount on the product;
+    \item Increasing marketing and advertising expenditure;
+    \item Modifying unit price from $\$c$ to $\$(c + \delta)$;
+    \item Adjusting inventory buffer levels based on demand forecasts.
+\end{itemize}
+
 \begin{center}
 \begin{tikzpicture}
-\node {Sales}
+\node {Sales Condition}
     child {node {Good}}
     child {node {Medium}}
     child {node {Poor}};
 \end{tikzpicture}
 \end{center}
-The Sales condition, Good, Medium and Poor are the states. As a Marketing Manager your action is to do something such that the sale improves and more than that the profit improves. Suppose some product costs \$c, you may give 10\% discount on the product and observe.  This offer may decide the sales condition. Actions might include "Giving an Discount", "spend on advertisement",changing the price of the commodity, "increase/decrease the inventory forecasting the sales" etc. Suppose giving an offer increases the sale might mover the state to a "good" position. The next action which you may take is that you to increase the cost of the product from \$c to \$c$+\delta$. What you observe is that as the cost increases the sale reduces, but the net profit may increase or decrease. 
 
-Let us now define the term \textbf{Policy},it is a way of specifying what action should be taken when in a given state. It is represented as $\beta_i(a)$, where action $a$ is taken when in state $i$. 
-
-The first policy we can think of is  a deterministic policy. If the action taken $a$ is fixed for all states then the MDP is just a DTMC with transition probabilities as $P_{ij}(a)$. 
-
-Next we consider the case wherein in every state the action taken fixed whenever the state is visited, but the action taken can vary from state to state. Let $a_{i}$  be the action taken in state $i$. Transition Probability Matrix(TPM), of the MDP will be such that its ith row will  be the $i$th row of the TPM corresponding to the action $a_{i}$.
-Deterministic Action Policy always gives an ordinary DTMC. 
-
-Now we consider  Random Policy in which different actions can be chosen in a given state  and they are specified using a probability distribution. That is the probability of taking action $a$ in state $i$ is,
-\begin{equation*}
-    P(A_n=a|X_n=i)=\beta_i(a)
-\end{equation*}
-
-For the policy to be a valid policy the following two conditions must be satisfied.
-\begin{itemize}
-    \item $\beta_i(a) \geq 0$, as they are probabilities
-    \item $\sum_{a\in A}\beta_i(a)=1$, in a given state $i$ under finite set of actions, one or the other action has to be taken up. 
-\end{itemize}
-
-$P_{ij}(a) \rightarrow$ probability that you go from state $i$ to state $j$ under a given action $a$.
-
-Over a long period, the states visited or the actions taken have settled down. THe probability of going from state $i$ to state $j$ is then,
-\begin{equation*}
-    P(X_n+1=j|X_n=i)=\sum_a \beta_i(a)P_{ij}(a)
-    \end{equation*}
-    \begin{equation*}
-    \Pi_{i,a}=P(X_n=i, A_n=a)
-\end{equation*}
-The following conditions must hold, $\Pi_{i,a}$
-\begin{itemize}
-    \item $\Pi_{i,a} \geq 0$, probability of being in state $i$ and performing action $a$.
-    \item $\sum_i \sum_a \Pi_{i,a}=1$, $\Pi_{i,a}$ is not a vector, it is a matrix.
-    
-\textbf{Question: For a valid probability distribution, is this condition sufficient?}
-
-$\sum_i \sum_a \Pi_{i,a}$ means that the state $i$ is doing an action $a$ and then moves to state $j$.
-\item $P(X_n=j)=\Pi_j=\sum_a\Pi_{j,a}=\sum_i \sum_a \Pi_{i,a}P_{i,j}(a)$
-\end{itemize}
-
-Suppose for a given Markov Decision Process, some policy is taken. Suppose we find its limiting probabilities $\Pi_{i,a}$, which obeys the above stated three conditions.  Then, what is the policy which leads once we know the $\Pi_{i,a}$ ?
-
-\begin{align*}
-    \beta_i(a)&=P(A_n=a|X_n=i)\\
-    &=\frac{P(A_n=a,X_n=i)}{P(X_n=i)}\\
-    &=\frac{\Pi_{i,a}}{\sum_a\Pi_{i,a}}
-\end{align*}
-$\therefore$, If we have, a vector with n states and n actions, $[\Pi_{0,1} \Pi_{0,2} \dots \Pi_{0,M} \Pi_{1,M} \dots \Pi_{n,n}]$
-For a given MDP, many such vectors can be found. We are not simply deciding on the policy, but the target is to also achieve optimization and for that a reward is associated with every action. The reward associated in performing a particular action $a$ from a given state $i$ is given as $R(i,a)$.
-
-\begin{align*}
-    \text{Total Reward in n time steps}=\sum_{i=1}^nR(i,a)
-\end{align*}
-Suppose the policy $\beta$ is used then,
-\begin{align*}
-    \text{Average Reward per unit time}=\overline{R}=\lim_{x \to +\infty}\frac{\sum_{i=1}^nR_\beta(x_i,a_i)}{n}
-\end{align*}
-The reward $R_\beta(x_i,a_i)$ is a function of the policy used. Another way of getting the average reward per unit time is to find the expectation of the reward function, i.e., $\mathbb{E}[R_\beta]$ for a given policy $\beta$.
-
-\begin{align*}
-    \mathbb{E}[R_\beta]=\sum_i \sum_a \Pi_{i,a}R_\beta(i,a)
-\end{align*}
-For a given discrete time stochastic process, you chose the policy which maximizes the reward. 
-\begin{align*}
-    \textbf{Optimization Strategy}=maximize(\sum_i \sum_a \Pi_{i,a}R_\beta(i,a))
-\end{align*}
-By choosing the $\Pi_{i,a}$ values from the policies, subjected to the previously mentioned three conditions. We have to maximize, $E[R_{\beta}]$. It is a linear programming problem.
-
-From the definition of Markov Property, we know, actions depend on the current state. Let us consider a maintenance problem, where "0" indicates the machine is in very good state, "1" indicates that the machine has slight problem, "2" indicates that the machine has some serious problem but it can still work and finally, "3" indicates that the machine cannot work and the only solution is to replace it. The three possible actions are to do nothing, perform overhaul, and replace. The profit is experienced from manufacturing and selling. Loss is experienced when under going overhauling and replacing, as there is no manufacturing.     
-
-Let us model the problem. When in state 0, machine is in good state, action is to "do nothing" and experience no loss. In state 1, manufacturing can go on, loss is 1000, as minor defects hamper the production. In state 2 overhauling is needed, and loss is 4000. In state 3, the machine cannot work and no production causes loss of 2000 and overhauling cost is 4000, so the total loss while in state 3 is 6000. In states 1, 2 and 3 you can manufacture with different capacities and get a profit of 
-3000, 2000, and 1000 respectively.
-%We can have a Markov Chain for the state transition diagram with two arcs based on the different actions taken. For this problem the policy is a deterministic policy. 
-
-Towards an LP formulation: 
-
-\begin{align*}
-    \textbf{Optimization Strategy}=maximize(\sum_i \sum_a \Pi_{i,a}R_\beta(i,a))
-\end{align*}
-subjected to 
-
-\begin{itemize}
-    \item $\beta_i(a) \geq 0$, 
-    \item $\sum_{a\in A}\beta_i(a)=1$, 
-    
-    \item $\Pi_j=\sum_a\Pi_{j,a}$
-\end{itemize}
-
-MDP can be solved using dynamic programming.
-
-\section{Exponential Distribution}
-In this section, we will discuss   i) Exponential distribution and ii) Poisson Stochastic Process that are crucial for developing the formalism of queueing theory.
-
-\textbf{Exponential Distribution:} A continuous valued random variable is said to be exponentially distributed with parameters $\lambda$ ( $\lambda \geq 0$) if its probability density function (PDF ) takes the form 
-
-\begin{align*}
-    f_X(x)=\begin{cases} 
-    \lambda e^{-\lambda x}, & x \geq 0\\
-0, & x < 0
-\end{cases}
-\end{align*}
-Recall the defenition of the PDF;  $\{P(x \leq X \leq x+dx)\}=f_X(x)dx$.
-Cumulative Distribution Function(CDF) is defined as $F_X(x)=P(X \leq x)=\int_{-\infty}^x f(x)dx$.
-Let us find the CDF for a random variable X, which is exponentially distributed with parameter $\lambda$.
-\begin{align*}
-    F_X(x)=\begin{cases} 
-    1- e^{-\lambda x}, & x \geq 0\\
-0, & x < 0
-\end{cases}
-\end{align*}
-
-Complementary Cumulative Distribution Function(CCDF) is defined as  $1-F_X(x)$. CCDF for an exponentially distributed random variable is given as,
-\begin{align*}
-    1-F_X(x)=\begin{cases} 
-    e^{-\lambda x}, & x \geq 0\\
-0, & x < 0
-\end{cases}
-\end{align*}
-The expected values of the exponentially distributed RV with parameter $\lambda$ can be easily derived to be 1 / $\lambda$.
-
-\textbf{Memoryless Property in Exponentially Distributed Random Variables}
-
-Suppose that the amount of time one spends at a bus stop is exponentially distributed with mean five minutes, that is $\frac{1}{\lambda}$. What is the probability that a person will spend more than 3 minutes at the bus stop, given that he is already waited at the bus stop for 4 minutes? 
-
-We want to know the nature of the remaining time. 
-\begin{align*}
-    P(X>s+t|X>s)&=\frac{P(X>s+t,X>s)}{P(X>s)}\\
-    &=\frac{P(X>s+t)}{P(X>s)}\\
-    &=\frac{e^{-\lambda(t+s)}}{e^{-\lambda t}}\\
-    &=e^{-\lambda s}\\
-    &=P(X>t)
-\end{align*}
-
-In other words, the distribution of the remaining time  is same as the original distribution, that is the process does not remember that it has been waiting for time t.This property is called the memoryless property.
-
-\subsection*{Poisson Stochastic Process}
-A discrete state continuous time counting process $\{N(t),t \geq 0\}$ is said to be a Poisson process if it satisfies the following properties:
-\begin{enumerate}
-    \item $N(0)=0$
-    \item The process $N(t)$ has independent increments.
-      \item The process $N(t)$ has stationary increments.
-\end{enumerate}
-The pmf of a Poisson process is given as,
+The state transition probabilities depend on both the prevailing condition and the managerial action:
 \begin{equation}
-    \mathcal{P}(N(t)=n)=\frac{e^{-\lambda t}{(\lambda t)}^n}{n!}
+    P(X_{n+1} = j \mid X_n = i, A_n = a) = p_{ij}(a), \quad i, j \in \{\text{Good}, \text{Medium}, \text{Poor}\}.
+    \label{eq:marketing_transition}
+\end{equation}
+For example, offering promotional discounts may increase transaction velocity and drive transitions toward the ``Good'' state, but at the expense of profit margin. Conversely, increasing product price may suppress sales volume while potentially boosting net margin. The objective is to identify a policy that balances volume and margin to maximize long-term profitability.
+\end{example}
+
+\subsection{Policies and Optimization in MDPs}
+\label{subsec:mdp_policies}
+
+A \textbf{policy} prescribes the action to be taken in each state. Under a \textbf{deterministic stationary policy}, the action chosen in state $i$ is uniquely determined by a mapping $d(i) \in \mathcal{A}$. Under such a policy, the MDP collapses to an ordinary DTMC with fixed transition probability matrix $\mathbb{P}_d = [p_{ij}(d(i))]$.
+
+Under a \textbf{randomized stationary policy} $\beta$, actions are selected according to a conditional probability distribution $\beta_i(a)$:
+\begin{equation}
+    P(A_n = a \mid X_n = i) = \beta_i(a).
+    \label{eq:randomized_policy_def}
+\end{equation}
+To represent a valid probability distribution over the action space $\mathcal{A}$, the policy must satisfy:
+\begin{align}
+    \beta_i(a) &\ge 0, \quad \forall i \in \mathcal{S}, \; a \in \mathcal{A}, \label{eq:policy_nonneg} \\
+    \sum_{a \in \mathcal{A}} \beta_i(a) &= 1, \quad \forall i \in \mathcal{S}. \label{eq:policy_sum}
+\end{align}
+Under a randomized policy $\beta$, the resulting state transition probabilities are given by:
+\begin{equation}
+    P(X_{n+1} = j \mid X_n = i) = \sum_{a \in \mathcal{A}} \beta_i(a) p_{ij}(a).
+    \label{eq:policy_transition_kernel}
+\end{equation}
+
+In the long run, the joint state-action occupancy probability is defined as:
+\begin{equation}
+    \Pi_{i,a} = \lim_{n \to \infty} P(X_n = i, A_n = a).
+    \label{eq:joint_occupancy_def}
+\end{equation}
+For the joint distribution $\Pi_{i,a}$ to be stationary and valid, it must satisfy three fundamental constraints:
+\begin{align}
+    \Pi_{i,a} &\ge 0, \quad \forall i \in \mathcal{S}, \; a \in \mathcal{A}, \label{eq:joint_nonneg} \\
+    \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} &= 1, \label{eq:joint_normalization} \\
+    \sum_{a \in \mathcal{A}} \Pi_{j,a} &= \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} p_{ij}(a), \quad \forall j \in \mathcal{S}. \label{eq:joint_stationarity}
+\end{align}
+Equation~\eqref{eq:joint_stationarity} is the stationarity condition, stating that the marginal probability of being in state $j$ equals the aggregate probability of entering state $j$ from all precursor states and actions.
+
+Given the stationary joint probabilities $\Pi_{i,a}$, the randomized policy $\beta_i(a)$ that generates them can be recovered using Bayes' theorem:
+\begin{equation}
+    \beta_i(a) = P(A_n = a \mid X_n = i) = \frac{P(X_n = i, A_n = a)}{P(X_n = i)} = \frac{\Pi_{i,a}}{\sum_{a' \in \mathcal{A}} \Pi_{i,a'}}.
+    \label{eq:policy_from_joint}
+\end{equation}
+
+When each state-action pair $(i, a)$ is associated with a reward $R(i, a)$, the total reward accumulated over $n$ steps is:
+\begin{equation}
+    R_{\text{total}}(n) = \sum_{k=1}^n R(X_k, A_k).
+    \label{eq:total_reward}
+\end{equation}
+The long-run average reward per unit time is then given by:
+\begin{equation}
+    \bar{R} = \lim_{n \to \infty} \frac{1}{n} \sum_{k=1}^n R(X_k, A_k) = \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} R(i, a).
+    \label{eq:average_reward}
+\end{equation}
+
+The optimal policy maximizing the long-run average reward can be found by solving the following \textbf{Linear Programming} (LP) problem:
+\begin{equation}
+\begin{aligned}
+    \text{maximize} \quad & \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} R(i, a) \\
+    \text{subject to} \quad & \sum_{a \in \mathcal{A}} \Pi_{j,a} - \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} p_{ij}(a) = 0, \quad \forall j \in \mathcal{S}, \\
+    & \sum_{i \in \mathcal{S}} \sum_{a \in \mathcal{A}} \Pi_{i,a} = 1, \\
+    & \Pi_{i,a} \ge 0, \quad \forall i \in \mathcal{S}, \; a \in \mathcal{A}.
+\end{aligned}
+\label{eq:mdp_lp_formulation}
+\end{equation}
+Alternatively, MDPs can be solved using dynamic programming techniques, including value iteration and policy iteration.
+
+\subsection{Example 3: Machine Maintenance and Replacement Optimization}
+\label{subsec:machine_maintenance_example}
+
+\begin{example}[Machine Maintenance as an MDP]
+Consider a factory machine whose physical condition is inspected periodically and classified into one of four states: $\mathcal{S} = \{0, 1, 2, 3\}$, where:
+\begin{itemize}
+    \item State $0$: New or pristine condition (zero operational defects);
+    \item State $1$: Minor wear and tear (operational, but minor defects slightly impair throughput);
+    \item State $2$: Severe deterioration (operational, but requiring immediate overhaul);
+    \item State $3$: Complete breakdown (inoperable, requiring total replacement).
+\end{itemize}
+The set of available maintenance actions is $\mathcal{A} = \{\text{Do Nothing}, \text{Overhaul}, \text{Replace}\}$. Production generates gross revenue, while maintenance and breakdowns incur financial loss:
+\begin{itemize}
+    \item In State $0$, the action is ``Do Nothing'', yielding full manufacturing profit with zero maintenance expenditure.
+    \item In State $1$, manufacturing continues with profit $3000$, but slight defects incur an operational loss of $1000$ (net reward $+2000$).
+    \item In State $2$, continuing production earns $2000$, whereas an overhaul costs $4000$.
+    \item In State $3$, the machine cannot produce, resulting in an idle opportunity loss of $2000$. Replacement costs $4000$, leading to a total loss of $6000$ before returning the machine to State $0$.
+\end{itemize}
+Formulating the problem via the linear program in Equation~\eqref{eq:mdp_lp_formulation} identifies the optimal inspection-dependent maintenance strategy that maximizes the net average long-term profitability.
+\end{example}
+
+\section{Exponential Distribution and Poisson Stochastic Process}
+\label{sec:exponential_and_poisson}
+
+The \textbf{exponential distribution} and the \textbf{Poisson stochastic process} form the analytical cornerstone of queueing theory and continuous-time Markovian network modeling.
+
+\subsection{The Exponential Distribution}
+\label{subsec:exponential_dist}
+
+A continuous random variable $X$ is exponentially distributed with rate parameter $\lambda > 0$ (denoted $X \sim \text{Exp}(\lambda)$) if its probability density function (PDF) is given by:
+\begin{equation}
+    f_X(x) = \begin{cases}
+    \lambda e^{-\lambda x}, & x \ge 0, \\
+    0, & x < 0.
+    \end{cases}
+    \label{eq:exp_pdf}
+\end{equation}
+Recall the definition of the PDF: $P(x \le X \le x + \diff x) = f_X(x) \diff x$. The cumulative distribution function (CDF) $F_X(x) = P(X \le x) = \int_{-\infty}^x f_X(u) \diff u$ is evaluated as:
+\begin{equation}
+    F_X(x) = \begin{cases}
+    1 - e^{-\lambda x}, & x \ge 0, \\
+    0, & x < 0.
+    \end{cases}
+    \label{eq:exp_cdf}
+\end{equation}
+The complementary cumulative distribution function (CCDF), also called the survival function, is:
+\begin{equation}
+    \bar{F}_X(x) = 1 - F_X(x) = P(X > x) = \begin{cases}
+    e^{-\lambda x}, & x \ge 0, \\
+    1, & x < 0.
+    \end{cases}
+    \label{eq:exp_ccdf}
+\end{equation}
+The mean (expected value) and variance of $X$ are given respectively by:
+\begin{align}
+    \mathbb{E}[X] &= \int_0^\infty x \lambda e^{-\lambda x} \diff x = \frac{1}{\lambda}, \label{eq:exp_mean} \\
+    \operatorname{Var}(X) &= \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = \frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2}. \label{eq:exp_var}
+\end{align}
+
+\subsection{Memoryless Property}
+\label{subsec:memoryless_property}
+
+A fundamental and unique characteristic of the exponential distribution among continuous distributions is the \textbf{memoryless property}. For any $s, t \ge 0$:
+\begin{align}
+    P(X > s + t \mid X > s) &= \frac{P(X > s + t, \, X > s)}{P(X > s)} \nonumber \\
+    &= \frac{P(X > s + t)}{P(X > s)} \nonumber \\
+    &= \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} \nonumber \\
+    &= e^{-\lambda t} = P(X > t).
+    \label{eq:memoryless_derivation}
+\end{align}
+Equation~\eqref{eq:memoryless_derivation} reveals that the distribution of the remaining time until an event occurs does not depend on how much time $s$ has already elapsed; the process behaves as if it has just begun at time $s$.
+
+\subsection{Example: Waiting Time and the Memoryless Property}
+\label{subsec:bus_waiting_example}
+
+\begin{example}[Memoryless Waiting Time at a Bus Stop]
+Suppose that the arrival of buses at a bus stop follows a Poisson process, such that the waiting time $X$ is exponentially distributed with a mean of five minutes ($\mathbb{E}[X] = 1/\lambda = 5 \implies \lambda = 0.2\text{ min}^{-1}$). Suppose a passenger has already waited at the bus stop for $s = 4$ minutes. What is the probability that the passenger will have to wait for more than an additional $t = 3$ minutes?
+
+By the memoryless property, the elapsed waiting time of $4$ minutes provides no information about the remaining time:
+\begin{equation}
+    P(X > 4 + 3 \mid X > 4) = P(X > 3) = e^{-\lambda \times 3} = e^{-0.2 \times 3} = e^{-0.6} \approx 0.5488.
+    \label{eq:bus_stop_calculation}
+\end{equation}
+The passenger still faces a $54.88\%$ chance of waiting more than $3$ additional minutes.
+\end{example}
+
+\subsection{Poisson Stochastic Process}
+\label{subsec:poisson_process}
+
+A discrete-state, continuous-time counting process $\{N(t) : t \ge 0\}$ is said to be a \textbf{Poisson process} with rate $\lambda > 0$ if:
+\begin{enumerate}
+    \item $N(0) = 0$.
+    \item The process has \textbf{independent increments}: for any disjoint time intervals $(t_1, t_2]$ and $(t_3, t_4]$ (with $t_1 < t_2 \le t_3 < t_4$), the random variables $N(t_2) - N(t_1)$ and $N(t_4) - N(t_3)$ are statistically independent.
+    \item The process has \textbf{stationary increments}: the distribution of the number of events in $(t, t + h]$ depends only on the interval duration $h$ and not on the start time $t$.
+\end{enumerate}
+
+The probability mass function (PMF) of the Poisson process is given by:
+\begin{equation}
+    P(N(t) = n) = \frac{(\lambda t)^n}{n!} e^{-\lambda t}, \quad n = 0, 1, 2, \dots
     \label{eq:pmf}
 \end{equation}
-which models the number of arrivals in an interval $(0,t)$ and $\lambda$ is the Poisson rate. If we fix the value of the time variable $t$, then the values taken by $N(t)$ process is a random variable whose range is $\{0,1,2,3\dots\}$. The probability that the process takes a given value say $n$ is given by its pmf as shown in \eqref{eq:pmf}. 
+which models the probability of observing exactly $n$ events in an interval of length $t$. The rate parameter $\lambda$ represents the average arrival rate per unit time. This PMF satisfies the normalization condition:
+\begin{equation}
+    \sum_{n=0}^\infty P(N(t) = n) = e^{-\lambda t} \sum_{n=0}^\infty \frac{(\lambda t)^n}{n!} = e^{-\lambda t} e^{\lambda t} = 1.
+    \label{eq:poisson_norm}
+\end{equation}
 
-The above given pmf satisfies the property $\sum_{n=0}^\infty \frac{e^{-\lambda t}{(\lambda t)}^n}{n!}$ =1 and thus it can be considered as a valid pmf.
-\subsection*{Poisson Process: Properties}
-The key properties possessed by a Poisson process that we studied in the previous lecture are :
+\subsection{Properties of the Poisson Process}
+\label{subsec:poisson_properties}
+
+Two key structural properties of the Poisson process are widely applied in wireless network traffic modeling:
 \begin{enumerate}
-    \item The sum of two Poisson processes is again a Poisson process with the rate parameter of the compound process as the sum of the rates of the individual processes.
-    \item A Poisson process with rate parameter $\lambda$ can be split into individual queues with probabilities $p$ and $(1-p)$, then the arrivals at each of these queues can also be modeled using a Poisson process with rates $\lambda p$ and $\lambda(1-p)$
+    \item \textbf{Superposition (Aggregation):} If $N_1(t)$ and $N_2(t)$ are two independent Poisson processes with rates $\lambda_1$ and $\lambda_2$ respectively, their merged superposition $N(t) = N_1(t) + N_2(t)$ is also a Poisson process with rate parameter:
+    \begin{equation}
+        \lambda = \lambda_1 + \lambda_2.
+        \label{eq:poisson_superposition}
+    \end{equation}
+    \item \textbf{Splitting (Thinning / Decomposition):} If events from a Poisson process of rate $\lambda$ are independently routed to stream 1 with probability $p$ and to stream 2 with probability $1-p$, the resulting departure streams $N_1(t)$ and $N_2(t)$ are two mutually independent Poisson processes with rates:
+    \begin{equation}
+        \lambda_1 = \lambda p \qquad \text{and} \qquad \lambda_2 = \lambda(1 - p).
+        \label{eq:poisson_splitting}
+    \end{equation}
 \end{enumerate}
 
-\section{Queueing Theory : Basics}
-A queueing system is one in which customers, typically from a large pool, arrive and wait to obtain service from a service facility having one or more servers. For comprehensive foundational and applied treatments of queueing systems, Pollaczek-Khinchin formulations, vacation models, and networks of queues, readers are referred to the standard treatises by Kleinrock \cite{kleinrock1975queueing1, kleinrock1976queueing2}, Gross, Shortle, Thompson, and Harris \cite{gross2018fundamentals}, Cooper \cite{cooper1981introduction}, and Medhi \cite{medhi2002stochastic_queues}.
+\section{Queueing Theory: Fundamentals and Classical Models}
+\label{sec:queueing_theory}
+
+A queueing system consists of customers arriving from an external source, waiting in a buffer if necessary, receiving service from one or more servers, and departing upon completion. For foundational and applied treatments of queueing systems, Pollaczek-Khinchin formulations, vacation models, and queueing networks, readers are referred to the classic works by Kleinrock \cite{kleinrock1975queueing1, kleinrock1976queueing2}, Gross et al. \cite{gross2018fundamentals}, Cooper \cite{cooper1981introduction}, and Medhi \cite{medhi2002stochastic_queues}.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.6\linewidth]{queue basic.png}
@@ -342,266 +474,336 @@ A queueing system is one in which customers, typically from a large pool, arrive
     \label{fig:queue_basic}
 \end{figure}
 
-\section{Important Terminologies}
+\subsection{Key Queueing Terminologies and Kendall's Notation}
+\label{subsec:queue_terminologies}
+
+The key operational components of a queueing system illustrated in Figure~\ref{fig:queue_basic} are:
 \begin{itemize}
-    \item Arrival Process \newline Arrival process of a customer maybe deterministic(for example constant bit rate traffic) or random. If the arrival is Poisson arrival process, the population size can be finite or infinite. And all arrivals are independent. 
-    \item Arrivals \newline Arrivals can be single arrival or bulk arrival 
-    \item Service \newline 1 per customer or bulk(server can be a   bus and customers can wait in a queue). Multiple servers each capable of handling one customer can work in parallel.
-    \item Balking \newline Customers on arrival may take a decision whether to join the queue or not. This is called Balking. 
-    \item Reneging \newline Customer joins the queue but if he is not serviced by a deadline, he comes out of the queue. 
-    \item Priority \newline VVIP separate track. These customers are handled differently. 
-    \item In orbit \newline Example: Phone call arrives $\longrightarrow$ busy $\longrightarrow$ Attempts again after some time. Such customers are said to be in orbit.
-    \item Waiting Space \newline How much room is there.
-    \item Service discipline can be random or First Come First Serve or Queues with priorities.
-    
-    \item Vacation : When the queue is empty the server may go on vacation. Can take random vacation time. First customer after vacation may have different service time ( Ex:Reboot computer, open file etc )
-    
-    \item Balking:
-    An arriving customer may decide not to join the queue.
-    
-    \item Reneging : A customer in queue may leave without getting service if the waiting time exceeds a deadline 
-\end{itemize}
-Ler S denote the time taken by a customer in getting the service.
-\subsubsection*{Notation}
-\begin{itemize}
-    \item  Expected waiting time in queue $\longrightarrow W$
-    \item Expected time spent in the queue $\longrightarrow T = (W + S)$ 
-    \item Total Number of customers in the queuing system $\longrightarrow N$
-    \item Total Number of customers in the queue $\longrightarrow N_{Q}$
+    \item \textbf{Arrival Process:} Describes the statistical inter-arrival times of incoming packets or customers. It can be deterministic (such as constant bit rate traffic) or stochastic (such as a Poisson arrival process). Arrivals may occur individually or in batches (bulk arrivals).
+    \item \textbf{Service Mechanism:} Specifies the number of parallel servers and the service duration distribution per customer (or bulk service).
+    \item \textbf{Queueing Discipline:} The ordering rule by which waiting customers are selected for service, including First-Come First-Served (FCFS), Last-Come First-Served (LCFS), Random Selection, or Priority Queueing.
+    \item \textbf{Customer Behaviors:}
+    \begin{itemize}
+        \item \textbf{Balking:} An arriving customer decides not to join the queue upon observing high congestion or insufficient buffer room.
+        \item \textbf{Reneging:} A customer joins the queue but abandons it if the waiting time exceeds a tolerable deadline before service begins.
+        \item \textbf{In Orbit (Retrial Queues):} A blocked customer is placed into an orbit pool and attempts service again after a random backoff time (e.g., telephone calls sensing a busy line or Wi-Fi backoff retrials).
+    \end{itemize}
+    \item \textbf{Server Vacation:} When the queue becomes empty, the server may enter a low-power sleep or vacation mode. The first arrival following a vacation may experience additional setup latency (e.g., wake-up delay or cache warming).
 \end{itemize}
 
-It can be shown  that $\lambda$, N and T are all related by the Little's Theorem that reads as
-\begin{equation*}
-    N = \lambda T
-\end{equation*}
+Queueing systems are compactly described using \textbf{Kendall's Notation}: $A / B / m / K / N_{\text{pop}} / Z$, where:
+\begin{itemize}
+    \item $A$: Arrival process distribution ($M$ for Markovian/exponential, $D$ for deterministic, $G$ for general);
+    \item $B$: Service time distribution ($M, D$, or $G$);
+    \item $m$: Number of parallel servers ($1, 2, \dots, \infty$);
+    \item $K$: System capacity (maximum number of customers allowed, buffer $+$ service; default $\infty$);
+    \item $N_{\text{pop}}$: Population size of potential customers (default $\infty$);
+    \item $Z$: Service discipline (default FCFS).
+\end{itemize}
 
-average queue length \textit{N} can be written as $\dfrac{\rho}{1-\rho}$\\
+\subsection{Performance Metrics and Little's Law}
+\label{subsec:littles_law}
 
-\textbf{Average time spent by the customer in queue system (Average Waiting Time in queue + Service Time)}\\
+Let $S$ denote the random service duration of a customer, with mean $\mathbb{E}[S] = 1/\mu$, where $\mu$ is the service rate. The standard queueing performance metrics are:
+\begin{itemize}
+    \item $W$: Expected waiting time spent by a customer in the queue prior to service;
+    \item $T$: Expected total time spent in the system (sojourn time), satisfying:
+    \begin{equation}
+        T = W + \mathbb{E}[S] = W + \frac{1}{\mu};
+        \label{eq:sojourn_time_def}
+    \end{equation}
+    \item $N$: Expected total number of customers present in the system (in queue plus in service);
+    \item $N_Q$: Expected number of customers waiting in the queue.
+\end{itemize}
 
-By little's formula\\
+These quantities are linked by \textbf{Little's Law}, which holds under very general conditions for any stable queueing system in steady state:
 \begin{equation}
-    N = \lambda T
+    N = \lambda T,
+    \label{eq:littles_law_system}
+\end{equation}
+and applying Little's Law specifically to the waiting buffer yields:
+\begin{equation}
+    N_Q = \lambda W.
+    \label{eq:littles_law_queue}
 \end{equation}
 
-\subsection{M/M/1 Queue}
+\subsection{The $M/M/1$ Queue}
+\label{subsec:mm1_queue}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.6\linewidth]{fig 5.5 dtmc .png}
-    \caption{
-    State transition rate diagram for an $M/M/1$ queue.}
+    \caption{State transition rate diagram for an $M/M/1$ queue.}
     \label{fig:mm1_dtmc}
 \end{figure}
-Using a markov chain based analysis the following performance metrics of the M/M/1 queue can be derived.
+
+The $M/M/1$ queue consists of a single server with Poisson arrivals at rate $\lambda$ and exponentially distributed service times with parameter $\mu$. The system is stable if and only if the \textbf{traffic intensity} (or utilization) $\rho$ satisfies:
 \begin{equation}
-    T = \dfrac{N}{\lambda} = \dfrac{\rho}{\lambda(1-\rho)} = \dfrac{1}{\mu (1-\rho)}
+    \rho = \frac{\lambda}{\mu} < 1.
+    \label{eq:traffic_intensity}
 \end{equation}
-\\
-
-\textbf{Average Waiting Time in queue}
-\\
-
-Total waiting time in queuing system can be given as 
+From the birth-death rate balance diagram in Figure~\ref{fig:mm1_dtmc}, the steady-state probability $\pi_n$ of having $n$ customers in the system is:
 \begin{equation}
-    T = W + \dfrac{1}{\mu}
+    \pi_n = (1 - \rho) \rho^n, \quad n = 0, 1, 2, \dots
+    \label{eq:mm1_state_prob}
+\end{equation}
+The expected total number of customers in the system is:
+\begin{equation}
+    N = \sum_{n=0}^\infty n \pi_n = \frac{\rho}{1 - \rho}.
+    \label{eq:mm1_avg_customers}
+\end{equation}
+Applying Little's Law, the expected total delay $T$ in the system is:
+\begin{equation}
+    T = \frac{N}{\lambda} = \frac{\rho}{\lambda(1 - \rho)} = \frac{1}{\mu(1 - \rho)}.
+    \label{eq:mm1_avg_time}
+\end{equation}
+The expected waiting time in the queue is obtained from Equation~\eqref{eq:sojourn_time_def}:
+\begin{equation}
+    W = T - \frac{1}{\mu} = \frac{1}{\mu(1 - \rho)} - \frac{1}{\mu} = \frac{\rho}{\mu(1 - \rho)} = \frac{\lambda}{\mu^2(1 - \rho)}.
+    \label{eq:mm1_avg_waiting_time}
+\end{equation}
+Using Little's Law for the queue, the expected number of waiting customers is:
+\begin{equation}
+    N_Q = \lambda W = \frac{\lambda^2}{\mu^2(1 - \rho)} = \frac{\rho^2}{1 - \rho}.
+    \label{eq:mm1_avg_queue_length}
 \end{equation}
 
-Where $W$ is the average waiting time in queue, and $\dfrac{1}{\mu}$ is the average time spent in service.\\
+\subsection{Multi-Server Queues: $M/M/m$, $M/M/m/m$, and $M/M/\infty$}
+\label{subsec:multiserver_queues}
 
-Therefore, 
+\begin{itemize}
+    \item \textbf{The $M/M/m$ Queue:} This system has $m$ identical parallel servers ($1 \le m < \infty$), each with IID exponential service times of rate $\mu$, and an infinite waiting buffer. If $n < m$ customers are present, $n$ servers are busy, providing an aggregate service rate of $n\mu$. If $n \ge m$, all $m$ servers are busy, yielding rate $m\mu$. The probability that an arriving customer must wait in queue is given by \textbf{Erlang's C Formula}:
+    \begin{equation}
+        P(\text{Wait}) = C(m, \rho) = \frac{\frac{(m\rho)^m}{m!(1 - \rho)}}{\sum_{k=0}^{m-1} \frac{(m\rho)^k}{k!} + \frac{(m\rho)^m}{m!(1 - \rho)}}, \quad \text{where } \rho = \frac{\lambda}{m\mu} < 1.
+        \label{eq:erlang_c}
+    \end{equation}
+
+    \item \textbf{The $M/M/m/m$ Loss System:} The system contains $m$ servers but zero waiting buffer (total system capacity is $m$). Any arrival occurring when all $m$ servers are busy is immediately blocked and lost. The blocking probability is given by \textbf{Erlang's B Formula} (Erlang loss formula):
+    \begin{equation}
+        P_{\text{loss}} = B(m, a) = \frac{\frac{a^m}{m!}}{\sum_{k=0}^m \frac{a^k}{k!}}, \quad \text{where } a = \frac{\lambda}{\mu}.
+        \label{eq:erlang_b}
+    \end{equation}
+
+    \item \textbf{The $M/M/\infty$ Queue:} When the number of servers is infinite, no arriving customer ever queues, and each receives immediate service. The number of busy servers in steady state follows a Poisson distribution with mean $a = \lambda / \mu$.
+\end{itemize}
+
+\subsection{The $M/G/1$ Queue and Pollaczek-Khinchin Formula}
+\label{subsec:mg1_queue}
+
+In many practical wireless networks, service times (such as packet transmission durations) are non-exponential; they may be deterministic or follow general distributions. The $M/G/1$ queue models a single server with Poisson arrivals at rate $\lambda$ and independent service times $X$ distributed according to a general distribution with mean $\overline{X} = \mathbb{E}[X] = 1/\mu$ and second moment $\overline{X^2} = \mathbb{E}[X^2]$.
+
+The \textbf{Pollaczek-Khinchin (P-K) Mean Value Formula} gives the expected waiting time in the queue as:
 \begin{equation}
-    W = T - \dfrac{1}{\mu} = \dfrac{1}{\mu(1-\rho)}-\dfrac{1}{\mu}
+    W = \frac{\lambda \overline{X^2}}{2(1 - \rho)}, \quad \text{where } \rho = \lambda \overline{X} < 1.
+    \label{eq:pk_waiting_time}
+\end{equation}
+By Little's Law, the expected number of customers waiting in the queue is:
+\begin{equation}
+    N_Q = \lambda W = \frac{\lambda^2 \overline{X^2}}{2(1 - \rho)}.
+    \label{eq:pk_queue_length}
+\end{equation}
+The total expected sojourn time in the system is:
+\begin{equation}
+    T = W + \overline{X} = \frac{\lambda \overline{X^2}}{2(1 - \rho)} + \overline{X},
+    \label{eq:pk_sojourn_time}
+\end{equation}
+and the total expected number of customers in the system is:
+\begin{equation}
+    N = \lambda T = \frac{\lambda^2 \overline{X^2}}{2(1 - \rho)} + \lambda \overline{X} = \frac{\lambda^2 \overline{X^2}}{2(1 - \rho)} + \rho.
+    \label{eq:pk_total_customers}
 \end{equation}
 
-\begin{equation}
-    W = \dfrac{1}{\mu}\Bigg[\dfrac{1}{1-\rho}-1 \Bigg] = \dfrac{1}{\mu}\Bigg[\dfrac{\rho}{1-\rho}\Bigg] 
-\end{equation}
-\begin{equation}
-    W = \dfrac{\lambda}{(1-\rho)\mu^2}
-\end{equation}\\
-
-\textbf{Average number of customer waiting in the queue }\\
-Average number of customer waiting in the queue excluding the one, if any getting the service is,
-\begin{equation}
-    N_Q = \lambda W = \dfrac{\lambda^2}{\mu^2(1-\rho)} = \dfrac{\rho^2}{1-\rho}
-\end{equation}\\
-$M/M/m$ queuing system is a First In First Out (FIFO) queuing model where the arrivals into the system follow a Poisson process (having rate, say, $\lambda$), and with $m (1\leq m \leq \infty)$ parallel service channels having IID exponential service time distribution, each with rate, say, $\mu$. The buffer size/ waiting positions are considered to be infinite. 
-% \begin{figure*}[h]
-%     \centering
-%     \includegraphics[width=0.5\linewidth]{MM1-MMc.png}
-%     \caption{$M/M/m$ queuing system}
-%     \label{fig:my_label}
-% \end{figure*}
-
-If there are $n$ customers in the system such that $n < m$, then $n$ servers are busy. Then the expected time for the first served unit is the minimum of $n$ IID exponential RVs and hence the rate is $n\mu$. If $n \geq m$, then all $m$ severs are busy and the service rate of the system will be $m\mu$.For a M/M/m queue The formula for  calculating the probability of a customer to wait in the queue is called \textbf{Erlang's C formula}.
-
-The setting of $M/M/m/m$ queue is same as that of $M/M/m$ queue except that the buffer space/ the number of waiting positions in the queue is bounded. Here, since the system can hold a total of $m$ customers and there are $m$ servers, any arrival occurring when all the $m$ servers are busy will leave the system without waiting for service. This is called a $m$-\textit{channel loss system} and was first investigated by Erlang. $M/M/\infty$ queuing system is a queuing model where the customers arrivals follow a Poisson process with rate say, $\lambda$ and with infinite parallel servers having IID exponential service time distributions each with rate, say $\mu$. Since there are infinite servers, the arriving customers need not wait for their service and hence no queue is formed.
-\subsection{M/G/1 Queue}
-Consider a queue characterized by a Poisson arrival process. The service time may not always be exponential. For example, searching a database. It may even be deterministic. The assumption that service time is exponential is not always true. We now generalize M/M/1 queue for arbitrary characterization of service time. The service time (G) is still a random variable but with general distribution. 
-
-PDF: $f_{X}(x)$
-The PDF of service time may not be known. As long as we know $\overline{X},\overline{X^{2}}$, it is enough. Here $\overline{X}$ is the mean service time and $\overline{X^{2}}$ is the second moment of service time. $\mu$ is the service rate.
-
-The so called Pollaczek-Khinchin Formula for the average waiting time of a customer in $M/G/1$ queue can be derived to be,
-\begin{equation*}
-    W = \frac{\lambda \overline{X^{2}}}{2(1-\rho)}
-\end{equation*}
-\begin{equation*}
-    N_{Q} = \lambda W = \frac{\lambda^{2}\overline{X^{2}}}{2(1-\rho)}
-\end{equation*}
-
-
-We use little's theorem to find N.
-\begin{equation*}
-\begin{split}
-        T &= W + \overline{X} \\
-        &= \frac{\lambda \overline{X^{2}}}{2(1-\rho)} + \overline{X} \\
-        N &= \lambda T = \frac{\lambda^{2} \overline{X^{2}}}{2(1-\rho)}\lambda\overline{X} \\
-\end{split}
-\end{equation*}
-\newline
-For a M/M/1 queue $\overline{X^{2}} = 2/\mu^{2}$, and so  $W = \rho/ \mu(1-\rho)$.
-
-For a M/D/1 queue,$\overline{X^{2}} = 1/\mu^{2}$, and $W = \rho/ 2\mu(1-\rho)$.
+\textbf{Comparison of Special Cases:}
+\begin{itemize}
+    \item For an $M/M/1$ queue, service times are exponential, with $\overline{X^2} = 2/\mu^2$. Substituting into Equation~\eqref{eq:pk_waiting_time}:
+    \begin{equation}
+        W_{M/M/1} = \frac{\lambda (2/\mu^2)}{2(1 - \rho)} = \frac{\rho}{\mu(1 - \rho)}.
+        \label{eq:pk_mm1_match}
+    \end{equation}
+    \item For an $M/D/1$ queue, service times are deterministic ($X = 1/\mu$), so $\overline{X^2} = 1/\mu^2$. Substituting into Equation~\eqref{eq:pk_waiting_time}:
+    \begin{equation}
+        W_{M/D/1} = \frac{\lambda (1/\mu^2)}{2(1 - \rho)} = \frac{\rho}{2\mu(1 - \rho)} = \frac{1}{2} W_{M/M/1}.
+        \label{eq:pk_md1_match}
+    \end{equation}
+    Eliminating service time variance in deterministic service cuts the average waiting delay exactly in half.
+\end{itemize}
 
 \subsection{Renewal Theory}
+\label{subsec:renewal_theory}
 
-It  a generic counting process it may be valid to assume that  the inter-arrival times between successive events are independent and identically distributed. However the inter-arrival times may not necessarily be exponentially distributed, it may have general distribution. 
-Let $X_i$ be the inter-arrival time between two events.
-
-$X_1,X_2,...$ need not be exponentially distributed. IN this case we have a counting process for which the times between successive events are independent and identically distributed with an arbitrary distribution. Such a counting process is called a renewal process. 
-Let $N(t)$ denote the number of renewals that occur in time $t$. Let $\mu$ denote the rate at which renewals occur, then
-with probability 1, $\frac{N(t)}{t} \to \frac{1}{\mu}$ as $t \to \infty$.
-\subsection{Renewal Reward Process}
-A large number of probability models are special cases of the following model. Consider a renewal process $\{N(t), t \geq 0\}$ having inter arrival times $\{X_{n},n \geq 1\}$, and suppose that each time a renewal occurs we receive a reward. We denote by $R_{n}$ the reward earned at the time of nth renewal. We shall assume that $R_{n}, n \geq 1$, are independent and identically distributed. However $R_{n}$ may depend on $X_{n}$, the length of the nth renewal arrival. 
-\[R(t) = \sum_{n=1}^{N(t)}R_{n}\]
-then R(t) represents the total reward earned by the time t. Let 
-\[E[R] = E[R_{n}], E[X] = E[X_{n}]\] 
-\textbf{Proposition}: If $E[R] < \infty \;\; and \;\; E[X] < \infty$, then 
-\begin{enumerate}
-    \item[(a)] with probability 1, $      \lim_{t\to\infty} \frac{R(t)}{t} = \frac{E[R]}{E[X]}$
-    \item[(b)]  $\lim_{t\to\infty} \frac{E[R(t)]}{t} = \frac{E[R]}{E[X]}$
-\end{enumerate}
-\textbf{Proof.} We give the proof for (a). To prove this, 
-\begin{equation*}
-    \frac{R(t)}{t} = \frac{\sum_{n=1}^{N(t)}R_{n}}{t} = \left(\frac{\sum_{n=1}^{N(t)}R_{n}}{N(t)}\right)\left(\frac{N(t)}{t}\right)
-\end{equation*}
-By strong law of large numbers we obtain 
-\[\frac{\sum_{n=1}^{N(t)}R_{n}}{N(t)} \to E[R] \;\; as \;\; t\to \infty\] 
-and by proposition 
-\begin{equation*}
-    \frac{N(t)}{t} \to \frac{1}{E[X]} \;\; as \;\; t \to \infty
-\end{equation*} 
-If we say that a cycle is completed every time a renewal occurs, then the above proposition states that the long run average reward per unit time is equal to the expected reward earned during a cycle divided by the expected length of a cycle. \newline
-Although we have supposed that the reward is earned at the time of a renewal, the result remains valid when the reward is earned gradually throughout the renewal cycle. 
-\subsection{Example: Throughput of CSMA/CD }
-Carrier sense multiple access with collision detection ( CSMA/CD )  is a popular medium access protocol for wireless networks. Consider a network with large number of nodes contending for the channel. Time is virtually slotted into mini slots. To avoid collision nodes keep sensing the channel and will transmit only at the end of an idle mini slot. Each node has a capability to sense channel as well as detect the collision of its packet. Each node will sense the mini slot and if the channel is found to be 
-idle, it will transmit at the beginning of the next mini slot with probability "p". The duration for transmission of a packet is integral multiple of the length of mini slots. 
-Let $\sigma$, denote the length of the mini slot.
-The transmission duration of a packet is a  RV denoted as $L$ in units of $\sigma$.
-
-Following things can happen when nodes attempt transmission .
-\begin{itemize}
-\item If no node transmit in that slot, the slot becomes idle, and all nodes sense an idle slot and make an attempt at the beginning of the next mini slot with probability "p".
-
-\item If two or more nodes transmit, a collision occurs. Nodes involved in the collision can detect collision and stop transmission within that mini slot itself. This slot will be followed by one Idle slot for nodes to sense idleness before attempting transmission again.
-\item If exactly one node transmit, then after an idle slot following the end of the transmission another attempt can begin.
-\end{itemize}
-
-We can model CSMA/CD as a renewal reward process to calculate the throughput. Throughput is defined as the expected number of packets successfully transmitted per unit time.
-
-We can say that at the end of every idle mini slot, nodes can attempt transmission and these are the renewal points. The duration between successive renewals is 
-\begin{itemize}
-    \item $\sigma$ if no node transmits ( Idle case )
-    \item $ 2 \sigma$ if more than one node transmit ( collision case )
-    \item $E[L] + \sigma $ if exactly one node transmits ( success case ).
-\end{itemize}
-
-Let $P_{s}$ and $P_{c}$ be the probability of a successful transmission and collision to take place respectively.
-
-Then expected duration of a renewal cycle is 
+In many packet arrival processes, the inter-arrival times between successive events are independent and identically distributed (IID), but not necessarily exponential. Let $\{X_n : n \ge 1\}$ be a sequence of positive, independent, and identically distributed random variables representing the elapsed time between the $(n-1)^{\text{th}}$ and $n^{\text{th}}$ event, with finite mean $\mathbb{E}[X] = 1/\mu$. The event epochs occur at times:
 \begin{equation}
-    \sigma ( 1- P_{s} + P_{c}  )   +  2 \sigma P_{c} + ( E[L] + \sigma )  P_{s}
+    S_0 = 0, \qquad S_n = \sum_{k=1}^n X_k, \quad n \ge 1.
+    \label{eq:renewal_epochs}
 \end{equation}
-The  reward is the number of packets transmitted successfully in a renewal cycle. Expected reward is
+The counting process $\{N(t) : t \ge 0\}$ defined by:
+\begin{equation}
+    N(t) = \max\{n : S_n \le t\}
+    \label{eq:renewal_counting_process}
+\end{equation}
+is called a \textbf{renewal process}. By the Strong Law for Renewal Processes, the long-run event rate satisfies:
+\begin{equation}
+    \lim_{t \to \infty} \frac{N(t)}{t} = \frac{1}{\mathbb{E}[X]} = \mu \quad \text{almost surely (with probability 1)}.
+    \label{eq:strong_law_renewal}
+\end{equation}
 
-1 * $P_{s}$ + 0 * ( 1- $P_{s}$) = $P_{s}$.
-Therefore throughput $S$ is \begin{equation}
-    S = \frac{P_{s}}{\sigma ( 1- P_{s} + P_{c}  )   +  2 \sigma P_{c} + ( E[L] + \sigma )  P_{s}}
+\subsection{Renewal-Reward Process}
+\label{subsec:renewal_reward}
+
+A wide variety of stochastic networking and MAC protocols can be formulated as renewal-reward processes. Consider a renewal process $\{N(t) : t \ge 0\}$ with inter-renewal cycle durations $\{X_n : n \ge 1\}$. Suppose that during the $n^{\text{th}}$ renewal cycle, a reward $R_n$ is accrued. The pairs $\{(X_n, R_n) : n \ge 1\}$ are assumed to be IID, though $R_n$ and $X_n$ within the same cycle may be mutually dependent.
+
+The total cumulative reward accumulated up to time $t$ is:
+\begin{equation}
+    R(t) = \sum_{n=1}^{N(t)} R_n.
+    \label{eq:cumulative_reward}
 \end{equation}
+Let $\mathbb{E}[R] = \mathbb{E}[R_n]$ and $\mathbb{E}[X] = \mathbb{E}[X_n]$.
+
+\begin{proposition}[Renewal-Reward Theorem]
+\label{prop:renewal_reward}
+If $\mathbb{E}[R] < \infty$ and $\mathbb{E}[X] < \infty$, then:
+\begin{align}
+    \lim_{t \to \infty} \frac{R(t)}{t} &= \frac{\mathbb{E}[R]}{\mathbb{E}[X]} \quad \text{almost surely (with probability 1)}, \label{eq:renewal_reward_as} \\
+    \lim_{t \to \infty} \frac{\mathbb{E}[R(t)]}{t} &= \frac{\mathbb{E}[R]}{\mathbb{E}[X]}. \label{eq:renewal_reward_expected}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Writing the reward rate as:
+\begin{equation}
+    \frac{R(t)}{t} = \frac{\sum_{n=1}^{N(t)} R_n}{t} = \left( \frac{\sum_{n=1}^{N(t)} R_n}{N(t)} \right) \left( \frac{N(t)}{t} \right).
+    \label{eq:renewal_reward_proof_split}
+\end{equation}
+By the Strong Law of Large Numbers, $\lim_{t \to \infty} \frac{1}{N(t)} \sum_{n=1}^{N(t)} R_n = \mathbb{E}[R]$ almost surely as $N(t) \to \infty$. Furthermore, by Equation~\eqref{eq:strong_law_renewal}, $\lim_{t \to \infty} \frac{N(t)}{t} = \frac{1}{\mathbb{E}[X]}$ almost surely. Multiplying both limits establishes Equation~\eqref{eq:renewal_reward_as}.
+\end{proof}
+
+The theorem establishes that the long-run time-average reward earned per unit time equals the expected reward earned per cycle divided by the expected duration of a renewal cycle.
+
+\subsection{Example: Throughput Analysis of CSMA/CD via Renewal-Reward Process}
+\label{subsec:csmacd_example}
+
+\begin{example}[Throughput of Slotted CSMA/CD]
+Carrier Sense Multiple Access with Collision Detection (CSMA/CD) is a foundational random access protocol. Consider a network of contending nodes where time is organized into mini-slots of duration $\sigma$. Nodes sense the channel before transmitting and transmit at the start of a mini-slot with probability $p$. The transmission time of a data packet is a random variable $L$ expressed in integer multiples of mini-slots $\sigma$.
+
+At any contention slot, three mutually exclusive outcomes can occur:
+\begin{enumerate}
+    \item \textbf{Idle Slot:} No node transmits. The channel remains idle for one mini-slot of duration $\sigma$. This occurs with probability $P_{\text{idle}} = 1 - P_s - P_c$.
+    \item \textbf{Collision:} Two or more nodes transmit concurrently. Contending nodes detect the collision and abort transmission within the mini-slot, followed by a channel clearing slot, consuming total duration $2\sigma$. This occurs with probability $P_c$.
+    \item \textbf{Successful Transmission:} Exactly one node transmits. The channel is occupied for the packet transmission duration plus one idle guard slot, consuming total time $\mathbb{E}[L]\sigma + \sigma$. This occurs with probability $P_s$.
+\end{enumerate}
+
+Defining renewal points at the completion of each contention or transmission attempt, the expected duration of a renewal cycle is:
+\begin{equation}
+    \mathbb{E}[T_{\text{cycle}}] = \sigma (1 - P_s - P_c) + 2\sigma P_c + (\mathbb{E}[L]\sigma + \sigma) P_s.
+    \label{eq:csmacd_cycle_duration}
+\end{equation}
+The reward accrued per cycle is the number of successfully delivered packets:
+\begin{equation}
+    \mathbb{E}[R] = 1 \cdot P_s + 0 \cdot (1 - P_s) = P_s.
+    \label{eq:csmacd_reward}
+\end{equation}
+By Proposition~\ref{prop:renewal_reward}, the normalized throughput $S$ (successful transmissions per unit time) is:
+\begin{equation}
+    S = \frac{\mathbb{E}[R]}{\mathbb{E}[T_{\text{cycle}}]} = \frac{P_s}{\sigma (1 - P_s - P_c) + 2\sigma P_c + (\mathbb{E}[L]\sigma + \sigma) P_s}.
+    \label{eq:csmacd_throughput}
+\end{equation}
+\end{example}
 
 \section{Fixed-Point Analysis in MAC Modeling}
+\label{sec:fixed_point_analysis}
+
 In the performance evaluation of distributed random-access protocols (such as IEEE 802.11 DCF), the interactions among contending nodes result in complex, coupled stochastic processes. Fixed-point analysis provides an elegant decoupling technique to determine the steady-state operating point of the network.
 
 Under this framework, each station is modeled as an independent entity whose transmission probability in a generic slot, $\tau$, depends on the conditional collision probability $p$ that it experiences:
 \begin{equation}
-    \tau = f(p)
+    \tau = f(p).
+    \label{eq:fpa_tau}
 \end{equation}
 Conversely, assuming a symmetric network of $n$ contending stations where each station transmits independently with probability $\tau$, the conditional collision probability seen by any given transmitting station is the probability that at least one of the remaining $n-1$ stations transmits in the same slot:
 \begin{equation}
-    p = g(\tau) = 1 - (1 - \tau)^{n-1}
+    p = g(\tau) = 1 - (1 - \tau)^{n-1}.
+    \label{eq:fpa_collision_prob}
 \end{equation}
 The steady-state behavior of the network is thus governed by the non-linear fixed-point equation:
 \begin{equation}
-    p = g(f(p)) \quad \text{or} \quad \tau = f(g(\tau))
+    p = g(f(p)) \quad \text{or} \quad \tau = f(g(\tau)).
+    \label{eq:fpa_equation}
 \end{equation}
 Existence and uniqueness of the operating point are established using fixed-point theorems (such as Brouwer's or Banach's contraction mapping theorem), while numerical values are computed via iterative substitution until convergence:
 \begin{equation}
-    p^{(k+1)} = g(f(p^{(k)}))
+    p^{(k+1)} = g\left(f(p^{(k)})\right).
+    \label{eq:fpa_iteration}
 \end{equation}
 Once the fixed-point $(\tau^*, p^*)$ is determined, key performance metrics such as saturation throughput, slot probabilities, and average access delay can be evaluated in closed form.
 
 \section{Fluid Limit Approach}
+\label{sec:fluid_limit}
+
 As network scale increases---such as in ultra-dense WLANs, massive IoT deployments, or multi-user OFDMA systems with fine-grained resource allocations---the state space of discrete Markov chains grows exponentially, making exact stochastic analysis intractable. The fluid limit approach (or mean-field approximation) addresses this challenge by approximating discrete, stochastic packet and queue dynamics with continuous, deterministic trajectories.
 
 Let $X^{(N)}(t)$ represent a vector of stochastic state variables (such as queue lengths or node states) in a system of scale $N$. By scaling space and time appropriately, the normalized state process is defined as:
 \begin{equation}
-    x^{(N)}(t) = \frac{X^{(N)}(t)}{N}
+    x^{(N)}(t) = \frac{X^{(N)}(t)}{N}.
+    \label{eq:fluid_scaling}
 \end{equation}
 Under standard regularity and Lipschitz conditions (governed by Kurtz's functional law of large numbers), as the system scale $N \to \infty$, the sample paths of the stochastic process $x^{(N)}(t)$ converge almost surely over finite time intervals to the deterministic trajectory $x(t)$ governed by a set of ordinary differential equations (ODEs):
 \begin{equation}
-    \frac{d x(t)}{dt} = F(x(t))
+    \frac{\diff x(t)}{\diff t} = F(x(t)),
+    \label{eq:fluid_ode}
 \end{equation}
 where $F(x)$ represents the expected drift vector of the system given state $x$. 
 
 The equilibrium of the fluid model, characterized by $F(x^*) = 0$, reveals the asymptotic steady-state behavior, queue stability conditions, and resource allocation efficiency without requiring the explicit generation or solution of massive transition rate matrices.
 
 \section{Stochastic Geometry for Wireless Networks}
+\label{sec:stochastic_geometry}
+
 Traditional analytical models often assume simplified geometric topologies (such as grid networks or fixed transmission ranges). In contrast, stochastic geometry provides a rigorous mathematical framework for modeling the spatial randomness inherent in modern wireless deployments, where node locations (base stations, APs, and user equipments) fluctuate unpredictably across space.
 
 \subsection{Spatial Poisson Point Processes}
+\label{subsec:spatial_ppp}
+
 The cornerstone of stochastic geometry is the Poisson Point Process (PPP). A homogeneous spatial Poisson Point Process $\Phi = \{x_i\} \subset \mathbb{R}^d$ of intensity $\lambda > 0$ satisfies two fundamental properties:
 \begin{enumerate}
     \item The number of nodes $\Phi(B)$ lying inside any bounded Borel set $B \subset \mathbb{R}^d$ is a Poisson random variable with parameter $\lambda |B|$:
     \begin{equation}
-        P(\Phi(B) = k) = \frac{(\lambda |B|)^k}{k!} e^{-\lambda |B|}
+        P(\Phi(B) = k) = \frac{(\lambda |B|)^k}{k!} e^{-\lambda |B|},
+        \label{eq:ppp_count_prob}
     \end{equation}
     where $|B|$ denotes the $d$-dimensional Lebesgue measure (area/volume) of $B$.
     \item For disjoint regions $B_1, B_2, \dots, B_m$, the counts $\Phi(B_1), \dots, \Phi(B_m)$ are mutually independent random variables.
 \end{enumerate}
 
 \subsection{Campbell's Theorem and Probability Generating Functionals}
+\label{subsec:campbell_pgfl}
+
 To evaluate aggregate network quantities (such as total received interference), stochastic geometry utilizes Campbell's theorem and the Probability Generating Functional (PGFL). For any non-negative measurable function $f(x)$:
 \begin{equation}
-    \mathbb{E}\left[\sum_{x \in \Phi} f(x)\right] = \lambda \int_{\mathbb{R}^d} f(x) \, dx
+    \mathbb{E}\left[\sum_{x \in \Phi} f(x)\right] = \lambda \int_{\mathbb{R}^d} f(x) \, \diff x.
+    \label{eq:campbells_theorem}
 \end{equation}
 Furthermore, the PGFL of a homogeneous PPP $\Phi$ for a function $v(x) \in [0, 1]$ is given by:
 \begin{equation}
-    \mathbb{E}\left[\prod_{x \in \Phi} v(x)\right] = \exp\left(-\lambda \int_{\mathbb{R}^d} (1 - v(x)) \, dx\right)
+    \mathbb{E}\left[\prod_{x \in \Phi} v(x)\right] = \exp\left(-\lambda \int_{\mathbb{R}^d} (1 - v(x)) \, \diff x\right).
+    \label{eq:pgfl_formula}
 \end{equation}
 
 \subsection{Interference and Coverage Probability}
+\label{subsec:interference_coverage}
+
 Consider a typical receiver located at the origin. If transmitters in $\Phi \setminus \{x_0\}$ transmit with power $P$ over a path-loss channel $l(x) = \|x\|^{-\alpha}$ (with path-loss exponent $\alpha > 2$) and Rayleigh fading channels with power gains $h_i \sim \text{Exp}(1)$, the aggregate interference $I$ is:
 \begin{equation}
-    I = \sum_{x_i \in \Phi \setminus \{x_0\}} P h_i \|x_i\|^{-\alpha}
+    I = \sum_{x_i \in \Phi \setminus \{x_0\}} P h_i \|x_i\|^{-\alpha}.
+    \label{eq:aggregate_interference}
 \end{equation}
 The Laplace transform of the interference, $\mathcal{L}_I(s) = \mathbb{E}[e^{-sI}]$, can be evaluated in closed form using the PGFL:
 \begin{equation}
-    \mathcal{L}_I(s) = \exp\left(-\pi \lambda s^{2/\alpha} \Gamma(1 - 2/\alpha) \mathbb{E}[h^{2/\alpha}]\right)
+    \mathcal{L}_I(s) = \exp\left(-\pi \lambda s^{2/\alpha} \Gamma(1 - 2/\alpha) \mathbb{E}[h^{2/\alpha}]\right).
+    \label{eq:interference_laplace}
 \end{equation}
 
-This chapter has given an overview of the important stochastic modelling techniques needed to analyze wireless networks. For more detailed analysis refer to books mentioned in the reference section.
+This chapter has provided an overview of the foundational mathematical preliminaries, stochastic modeling tools, Markov chains, queueing formulations, and spatial geometry techniques required for the analytical modeling and performance evaluation of wireless networks and MAC protocols.
+
 \chapter{Wireless Local Area Networks MAC protocol: IEEE 802.11, 11e and 11ad.}
 \label{sec:chapter_wlan}
 
