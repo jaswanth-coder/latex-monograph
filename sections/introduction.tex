@@ -804,29 +804,65 @@ The Laplace transform of the interference, $\mathcal{L}_I(s) = \mathbb{E}[e^{-sI
 
 This chapter has provided an overview of the foundational mathematical preliminaries, stochastic modeling tools, Markov chains, queueing formulations, and spatial geometry techniques required for the analytical modeling and performance evaluation of wireless networks and MAC protocols.
 
-\chapter{Wireless Local Area Networks MAC protocol: IEEE 802.11, 11e and 11ad.}
+\chapter{Wireless Local Area Networks MAC Protocols: IEEE 802.11, 802.11e, and 802.11ad}
 \label{sec:chapter_wlan}
 
-This chapter reviews research efforts, analytical models, and protocol enhancements in the domain of Wireless Local Area Networks (WLANs). It focuses on fundamental channel access mechanisms, performance metrics such as, packet transmission delay, throughput and jitter and Quality of Service (QoS) differentiation, 
+Wireless Local Area Networks (WLANs) based on the IEEE 802.11 family of standards have become ubiquitous in modern computing environments, providing untethered broadband connectivity across residential, commercial, enterprise, and industrial spheres \cite{ieee80211_2020}. Unlike guided transmission media such as copper or optical fiber, wireless channels represent a shared, broadcast medium governed by spatial multipath fading, shadow attenuation, half-duplex transceiver limitations, and physical-layer interference. Consequently, the design and performance evaluation of Medium Access Control (MAC) protocols represent a cornerstone of wireless networking research.
+
+This chapter presents a comprehensive and rigorous exposition of the foundational channel access mechanisms, analytical models, and protocol enhancements developed across successive generations of IEEE 802.11 WLANs. We begin in Section~\ref{sec:wlan_architecture} by analyzing the fundamental network architectures, physical limitations of wireless channels, Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA), and the RTS/CTS handshake for mitigating hidden terminals. Section~\ref{sec:dcf_modeling} develops Bianchi's celebrated two-dimensional discrete-time Markov chain model for saturated Distributed Coordination Function (DCF) performance evaluation, followed by queue-coupled unsaturated traffic extensions and access delay variance (jitter) formulations. Section~\ref{sec:edca_modeling} investigates Quality of Service (QoS) differentiation via IEEE 802.11e Enhanced Distributed Channel Access (EDCA), presenting the analytical framework of Sitaram et al.~\cite{sitaram80211e} for modeling internal (virtual) and external collisions under finite retrial limits. Finally, Section~\ref{sec:dot11ad_mac} examines the 60~GHz directional millimeter-wave architecture of IEEE 802.11ad, detailing the Periodically Gated Queueing System (PGQS) analytical model developed by Hemanth and Venkatesh~\cite{hemanth2014iet, hemanth2019tett} to characterize scheduled service periods, end-to-end latency, and system stability thresholds.
 
 \section{Architecture and Medium Access Fundamentals}
-The IEEE 802.11 WLAN architecture defines two fundamental deployment configurations: the \textbf{Basic Service Set (BSS)}, in which all client stations communicate through a centralized Access Point (AP), and the \textbf{Independent Basic Service Set (IBSS)}, in which stations communicate directly in an ad-hoc, decentralized manner without an infrastructure coordinator.
+\label{sec:wlan_architecture}
 
-\subsection{Why Not CSMA/CD?}
-In wired Ethernet networks (IEEE 802.3), Carrier Sense Multiple Access with Collision Detection (CSMA/CD) is widely deployed. However, CSMA/CD cannot be directly implemented in wireless environments due to three physical constraints:
-\begin{itemize}
-    \item \textbf{Half-Duplex Radio Limitation:} Wireless transceivers typically transmit and receive on the same frequency channel. A station's own high transmit power severely drowns out any incoming signals, rendering concurrent collision detection impossible during active transmission.
-    \item \textbf{Rapid Signal Attenuation:} Due to path loss and shadowing, received signal power decays steeply over distance ($d^{-\alpha}$). A collision occurring near a remote receiver might produce signal fluctuations too faint to be detected at the transmitter.
-    \item \textbf{Hidden Station Problem:} Collisions occur at the receiver rather than at the sender. Two transmitting stations out of mutual sensing range may transmit simultaneously to a common receiver, producing overlapping packets that cannot be sensed at the transmitter ends.
-\end{itemize}
+The IEEE 802.11 standard establishes two primary topological configurations for wireless network deployment:
+\begin{enumerate}
+    \item \textbf{Basic Service Set (BSS):} In an infrastructure BSS, all communications are coordinated through a centralized Access Point (AP). Client stations (STAs) communicate exclusively with or through the AP, which serves as a Layer-2 bridge between the wireless medium and the wired Distribution System (DS).
+    \item \textbf{Independent Basic Service Set (IBSS):} In an ad-hoc or peer-to-peer IBSS, STAs communicate directly with one another without any centralized coordinator or infrastructure bridge. Channel contention and synchronization are handled in a distributed fashion by the individual stations.
+\end{enumerate}
 
-\subsection{CSMA with Collision Avoidance (CSMA/CA)}
-To overcome the inability to detect collisions during transmission, IEEE 802.11 adopts Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA). Instead of detecting collisions after they happen, CSMA/CA minimizes collision probability proactively:
+\subsection{Physical Constraints: Why Not CSMA/CD in Wireless Networks?}
+\label{subsec:why_not_csmacd}
+
+In wired Ethernet local area networks (IEEE 802.3), Carrier Sense Multiple Access with Collision Detection (CSMA/CD) is the standard access method. Under CSMA/CD, a station transmits and monitors the medium concurrently; if a collision occurs, it detects the corrupted voltage levels, aborts transmission immediately, emits a jamming signal, and backs off. However, CSMA/CD is physically infeasible in wireless environments due to three fundamental physical-layer constraints:
+\begin{enumerate}
+    \item \textbf{Half-Duplex Transceiver Limitation:} Wireless transceivers share the same frequency band for transmission and reception. Because an RF transmitter emits electromagnetic power orders of magnitude greater than incoming signals from distant nodes (often $60\text{--}90\text{ dB}$ higher), the transmitted signal completely drowns out any simultaneous incoming waveform, making real-time collision detection during packet transmission impossible with standard radios.
+    \item \textbf{Steep Signal Attenuation:} Wireless signal power decays steeply over distance $d$ according to power-law path loss $P_r(d) \propto d^{-\alpha}$ (with path loss exponent $\alpha \in [2, 5]$). A collision occurring at a remote receiver induces faint signal fluctuations that cannot be detected at the transmitter.
+    \item \textbf{The Hidden Terminal Problem:} Collisions in wireless networks occur at the receiver rather than at the transmitter. Two transmitting stations out of mutual sensing range may transmit simultaneously to a common receiver, corrupting reception without either sender sensing the other's transmission.
+\end{enumerate}
+
+\subsection{Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA)}
+\label{subsec:csmaca_mechanism}
+
+To overcome the inability to detect collisions during transmission, IEEE 802.11 adopts \textbf{Carrier Sense Multiple Access with Collision Avoidance} (CSMA/CA). Rather than reacting after collisions happen, CSMA/CA proactively minimizes the probability of collisions through a four-part mechanism:
 \begin{itemize}
-    \item \textbf{Physical Carrier Sensing:} Stations perform clear channel assessment (CCA) by sensing RF energy and detecting preamble preambles before initiating transmission.
-    \item \textbf{Virtual Carrier Sensing:} Stations maintain a timer called the Network Allocation Vector (NAV), populated from the Duration fields in overheard frame headers. The medium is treated as busy as long as the NAV is non-zero.
-    \item \textbf{Inter-Frame Spacings (IFS):} Strict priority ordering is enforced through geometric time intervals, including Short Inter-Frame Space (SIFS), Priority Inter-Frame Space (PIFS), and Distributed Inter-Frame Space (DIFS), satisfying $\text{SIFS} < \text{PIFS} < \text{DIFS}$.
-    \item \textbf{Random Slotted Backoff:} If the medium is sensed busy, stations defer and initialize a backoff counter uniformly distributed in the contention window $[0, CW - 1]$. The counter decrements by one for each idle slot time $\sigma$, freezes whenever the medium is busy, and resumes once the medium has remained idle for a full DIFS duration.
+    \item \textbf{Physical Carrier Sensing:} Stations execute Clear Channel Assessment (CCA) at the Physical layer (PHY) by detecting RF energy above an energy detection threshold and attempting preamble correlation against valid IEEE 802.11 PHY preambles.
+    \item \textbf{Virtual Carrier Sensing:} Stations maintain an internal timer called the \textbf{Network Allocation Vector} (NAV). Whenever a station overhears a valid MAC frame destined for another receiver, it reads the \texttt{Duration/ID} field in the MAC header and sets its NAV accordingly. The medium is treated as virtual-busy until the NAV counts down to zero.
+    \item \textbf{Inter-Frame Spacings (IFS):} Temporal priority is enforced by establishing strict geometric waiting intervals:
+    \begin{equation}
+        \text{SIFS} < \text{PIFS} < \text{DIFS} < \text{EIFS},
+        \label{eq:ifs_hierarchy}
+    \end{equation}
+    where:
+    \begin{itemize}
+        \item \textbf{SIFS (Short Inter-Frame Space):} Used for immediate turnaround operations requiring highest priority, such as ACK frames, CTS frames, and subsequent fragments in a burst.
+        \item \textbf{PIFS (Priority Inter-Frame Space):} Used by the Access Point in Point Coordination Function (PCF) or channel management to seize medium access ahead of contention stations:
+        \begin{equation}
+            \text{PIFS} = \text{SIFS} + \sigma.
+            \label{eq:pifs_def}
+        \end{equation}
+        \item \textbf{DIFS (Distributed Inter-Frame Space):} The mandatory idle listening duration before contention-based backoff can begin under DCF:
+        \begin{equation}
+            \text{DIFS} = \text{SIFS} + 2\sigma.
+            \label{eq:difs_def}
+        \end{equation}
+        \item \textbf{EIFS (Extended Inter-Frame Space):} Applied whenever a station receives a corrupted frame that cannot be decoded, ensuring sufficient deferral time for the correct recipient to return an ACK.
+    \end{itemize}
+    \item \textbf{Slotted Binary Exponential Backoff:} If the channel is sensed busy, or immediately following an unsuccessful transmission attempt, the station initializes a backoff counter drawn uniformly from the integer range:
+    \begin{equation}
+        \text{Backoff Counter} \sim \mathcal{U}[0, CW - 1],
+        \label{eq:backoff_distribution}
+    \end{equation}
+    where $CW$ is the current Contention Window. The counter decrements by one for each continuous idle time slot of duration $\sigma$, pauses whenever the medium becomes busy, and resumes only after the medium remains idle for a full DIFS duration.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -836,12 +872,26 @@ To overcome the inability to detect collisions during transmission, IEEE 802.11 
     \label{fig:csma_basic_access}
 \end{figure}
 
-\subsection{RTS/CTS Handshake and Exposed Station Resolution}
-To address the hidden station problem, IEEE 802.11 provides a four-way handshake mechanism:
-\begin{itemize}
-    \item \textbf{RTS/CTS Handshake:} The transmitter sends a short Request-to-Send (RTS) frame. The destination replies with a Clear-to-Send (CTS) frame after SIFS. Surrounding nodes hearing either RTS or CTS update their NAV for the entire transaction duration, preventing hidden terminal collisions during the longer data payload.
-    \item \textbf{Exposed Station Problem:} Occurs when a station refrains from transmitting to an independent receiver because it overhears a nearby transmitter, even though its transmission would not cause interference at the existing receiver. Virtual carrier sensing and directional beamforming are primary mechanisms used to mitigate this issue.
-\end{itemize}
+The basic frame transmission sequence is illustrated in Figure~\ref{fig:csma_basic_access}. When the backoff counter reaches zero, the station transmits its data frame. Upon successful reception without CRC errors, the destination waits for SIFS and responds with an ACK frame. If no ACK is received within an ACK timeout interval, the sender infers a collision, doubles its contention window up to $CW_{\max}$, and repeats the backoff procedure.
+
+\subsection{RTS/CTS Handshake and Hidden/Exposed Station Resolution}
+\label{subsec:rts_cts}
+
+To address the hidden terminal vulnerability, IEEE 802.11 introduces an optional four-way reservation handshake, depicted in Figure~\ref{fig:rts_cts_mechanism}:
+\begin{enumerate}
+    \item \textbf{Request-to-Send (RTS):} Before transmitting a large data payload, the sender broadcasts a short RTS control frame of duration $T_{\text{RTS}}$. The RTS header includes a \texttt{Duration} field specifying the remaining airtime required to complete the four-way transaction:
+    \begin{equation}
+        T_{\text{RTS, Duration}} = 3 \times \text{SIFS} + T_{\text{CTS}} + T_{\text{DATA}} + T_{\text{ACK}}.
+        \label{eq:rts_duration_field}
+    \end{equation}
+    \item \textbf{Clear-to-Send (CTS):} If the destination is idle, it responds after SIFS with a short CTS frame containing an updated duration field:
+    \begin{equation}
+        T_{\text{CTS, Duration}} = 2 \times \text{SIFS} + T_{\text{DATA}} + T_{\text{ACK}}.
+        \label{eq:cts_duration_field}
+    \end{equation}
+    \item \textbf{Virtual Carrier Sensing via NAV:} All neighbor nodes overhearing either RTS or CTS update their NAV timers to the specified duration. Even if a hidden station cannot hear the transmitting node's RTS, it hears the recipient's CTS and silences itself for the entire data packet duration, completely preventing collisions during payload transmission.
+    \item \textbf{Exposed Station Mitigation:} An exposed station is one that is prevented from transmitting to another node because it overhears an active transmission, even though its transmission would not cause interference at the existing receiver. Directional antennas, spatial reuse, and localized RTS/CTS reservations assist in mitigating this inefficiency.
+\end{enumerate}
 
 \begin{figure}[htbp]
     \centering
@@ -850,97 +900,234 @@ To address the hidden station problem, IEEE 802.11 provides a four-way handshake
     \label{fig:rts_cts_mechanism}
 \end{figure}
 
+\subsection{Example: RTS/CTS Handshake and NAV Duration Setting}
+\label{subsec:rts_cts_example}
+
+\begin{example}[Network Allocation Vector Calculation in IEEE 802.11]
+Consider an IEEE 802.11b station transmitting a 1500-byte data payload at a PHY rate of 11~Mbps with long preamble (192~$\mu$s). Let control frames (RTS, CTS, ACK) be transmitted at the basic rate of 2~Mbps ($T_{\text{RTS}} = 352~\mu\text{s}$, $T_{\text{CTS}} = T_{\text{ACK}} = 304~\mu\text{s}$), with slot duration $\sigma = 20~\mu\text{s}$ and $\text{SIFS} = 10~\mu\text{s}$. The data transmission time is:
+\begin{equation}
+    T_{\text{DATA}} = 192~\mu\text{s} + \frac{1500 \times 8\text{ bits}}{11\text{ Mbps}} = 192~\mu\text{s} + 1091~\mu\text{s} = 1283~\mu\text{s}.
+    \label{eq:data_trans_time_example}
+\end{equation}
+The duration value advertised in the RTS frame is:
+\begin{align}
+    T_{\text{RTS, Duration}} &= 3 \times \text{SIFS} + T_{\text{CTS}} + T_{\text{DATA}} + T_{\text{ACK}} \nonumber \\
+    &= (3 \times 10) + 304 + 1283 + 304 = 1921~\mu\text{s}.
+    \label{eq:rts_dur_calc}
+\end{align}
+Similarly, the recipient sets the CTS duration field to:
+\begin{align}
+    T_{\text{CTS, Duration}} &= 2 \times \text{SIFS} + T_{\text{DATA}} + T_{\text{ACK}} \nonumber \\
+    &= (2 \times 10) + 1283 + 304 = 1607~\mu\text{s}.
+    \label{eq:cts_dur_calc}
+\end{align}
+Any hidden node hearing the CTS sets its NAV to $1607~\mu\text{s}$, keeping the channel completely protected from interference for the entire duration of the data and ACK exchange.
+\end{example}
 
 \section{IEEE 802.11 DCF Performance Modeling}
-The Distributed Coordination Function (DCF) forms the foundation of contention-based channel access in IEEE 802.11.
+\label{sec:dcf_modeling}
+
+To analytically characterize the throughput, latency, and scalability of wireless LANs, mathematical modeling of the Distributed Coordination Function is essential. The benchmark formulation is the discrete-time Markov chain model developed by Giuseppe Bianchi \cite{bianchi2000performance}.
 
 \subsection{Bianchi's 2-D Markov Chain Model for Saturated DCF}
-To quantify the theoretical saturation throughput of IEEE 802.11 DCF, Bianchi formulated a discrete-time two-dimensional Markov chain $\{s(t), b(t)\}$, where $s(t) \in [0, m]$ represents the backoff stage at slot time $t$, and $b(t) \in [0, W_i - 1]$ denotes the backoff counter, with $W_i = 2^i W_0$ being the contention window at stage $i$.
+\label{subsec:bianchi_model}
 
-Assuming constant conditional collision probability $p$ in each transmission attempt, the station transmission probability $\tau$ is derived as:
+Bianchi analyzed a network of $n$ contending stations operating under \textbf{asymptotic saturation conditions}, where every station has a packet permanently queued and ready for transmission. The key modeling insight is to observe the system at the beginning of each discrete backoff slot time and model a tagged station via a two-dimensional stochastic process:
 \begin{equation}
-    \tau = \sum_{i=0}^m b_{i,0} = \frac{2(1 - 2p)}{(1 - 2p)(W_0 + 1) + p W_0 (1 - (2p)^m)}
+    \{(s(t), b(t)) : t = 0, 1, 2, \dots\},
+    \label{eq:bianchi_process}
 \end{equation}
-For a network of $n$ independent, contending stations, the conditional collision probability $p$ is the probability that at least one of the remaining $n - 1$ stations transmits in the same slot:
+where $s(t) \in \{0, 1, \dots, m\}$ denotes the backoff stage (representing the number of retransmissions experienced by the head-of-line frame), and $b(t) \in \{0, 1, \dots, W_i - 1\}$ is the backoff counter at time $t$. The contention window at stage $i$ is:
 \begin{equation}
-    p = 1 - (1 - \tau)^{n - 1}
+    W_i = 2^i W_0, \quad i \in \{0, 1, \dots, m\},
+    \label{eq:bianchi_cw}
 \end{equation}
-The unique operating point $(\tau^*, p^*)$ is obtained via fixed-point analysis. Letting $P_{tr} = 1 - (1 - \tau)^n$ denote the probability that at least one station transmits in a generic slot, and $P_s = \frac{n \tau (1 - \tau)^{n-1}}{P_{tr}}$ denote the conditional probability of a successful transmission, the normalized saturation throughput $S$ is:
+where $W_0 = CW_{\min} + 1$, and $m$ is the maximum backoff stage such that $W_m = CW_{\max} + 1$.
+
+The model assumes that the conditional collision probability $p$ experienced by a transmitted frame is constant and statistically independent across slot attempts. Under this assumption, the non-null one-step transition probabilities of the Markov chain are:
+\begin{align}
+    P(i, k \mid i, k + 1) &= 1, & k \in [0, W_i - 2], \; i \in [0, m], \label{eq:bianchi_trans1} \\
+    P(0, k \mid i, 0) &= \frac{1 - p}{W_0}, & k \in [0, W_0 - 1], \; i \in [0, m], \label{eq:bianchi_trans2} \\
+    P(i, k \mid i - 1, 0) &= \frac{p}{W_i}, & k \in [0, W_i - 1], \; i \in [1, m], \label{eq:bianchi_trans3} \\
+    P(m, k \mid m, 0) &= \frac{p}{W_m}, & k \in [0, W_m - 1]. \label{eq:bianchi_trans4}
+\end{align}
+Let $b_{i,k} = \lim_{t \to \infty} P(s(t) = i, b(t) = k)$ denote the stationary distribution. By chain regularities:
 \begin{equation}
-    S = \frac{P_{tr} P_s E[P]}{(1 - P_{tr})\sigma + P_{tr} P_s T_s + P_{tr} (1 - P_s) T_c}
+    b_{i,0} = p^i b_{0,0}, \quad i \in [0, m-1], \qquad \text{and} \qquad b_{m,0} = \frac{p^m}{1 - p} b_{0,0}.
+    \label{eq:bianchi_stage_prob}
 \end{equation}
-where $E[P]$ is the expected payload length, $T_s$ is the average channel duration of a successful transmission, and $T_c$ is the average duration of a collision.
+For each backoff counter state $k \in [0, W_i - 1]$:
+\begin{equation}
+    b_{i,k} = \frac{W_i - k}{W_i} b_{i,0}.
+    \label{eq:bianchi_counter_prob}
+\end{equation}
+Using the normalization condition $\sum_{i=0}^m \sum_{k=0}^{W_i - 1} b_{i,k} = 1$, the stationary probability of the initial state $b_{0,0}$ is:
+\begin{equation}
+    b_{0,0} = \frac{2(1 - 2p)(1 - p)}{(1 - 2p)(W_0 + 1) + p W_0 (1 - (2p)^m)}.
+    \label{eq:bianchi_b00}
+\end{equation}
+A station transmits in a generic slot whenever its backoff counter decrements to zero ($b(t) = 0$). The station transmission probability $\tau$ is therefore:
+\begin{equation}
+    \tau = \sum_{i=0}^m b_{i,0} = \frac{b_{0,0}}{1 - p} = \frac{2(1 - 2p)}{(1 - 2p)(W_0 + 1) + p W_0 (1 - (2p)^m)}.
+    \label{eq:bianchi_tau}
+\end{equation}
+
+For a symmetric network of $n$ independent contending stations, a transmission by a tagged station experiences a collision if at least one of the remaining $n - 1$ stations also transmits in the same slot:
+\begin{equation}
+    p = 1 - (1 - \tau)^{n - 1}.
+    \label{eq:bianchi_p_tau}
+\end{equation}
+Equations~\eqref{eq:bianchi_tau} and \eqref{eq:bianchi_p_tau} form a non-linear algebraic system in two unknowns $(\tau, p)$. It has been proven that this system possesses a unique fixed-point solution $(\tau^*, p^*) \in (0, 1) \times (0, 1)$, computable by simple iterative substitution.
+
+\subsection{Saturation Throughput Formulation}
+\label{subsec:saturation_throughput}
+
+Let $P_{tr}$ denote the probability that at least one station transmits in a generic slot:
+\begin{equation}
+    P_{tr} = 1 - (1 - \tau)^n.
+    \label{eq:ptr_formula}
+\end{equation}
+The probability $P_s$ that a transmission occurring on the channel is successful (conditioned on at least one transmission taking place) is:
+\begin{equation}
+    P_s = \frac{n \tau (1 - \tau)^{n - 1}}{P_{tr}} = \frac{n \tau (1 - \tau)^{n - 1}}{1 - (1 - \tau)^n}.
+    \label{eq:ps_formula}
+\end{equation}
+The normalized saturation throughput $S$, defined as the fraction of channel time devoted to transmitting useful payload bits, is:
+\begin{equation}
+    S = \frac{P_{tr} P_s \mathbb{E}[P]}{(1 - P_{tr})\sigma + P_{tr} P_s T_s + P_{tr} (1 - P_s) T_c},
+    \label{eq:saturation_throughput}
+\end{equation}
+where $\mathbb{E}[P]$ is the expected payload size, $\sigma$ is the idle slot duration, $T_s$ is the average channel duration of a successful transmission, and $T_c$ is the average channel duration of a collision.
+
+Under the \textbf{Basic Access} mechanism:
+\begin{align}
+    T_s^{\text{basic}} &= \text{PHY}_{\text{hdr}} + \text{MAC}_{\text{hdr}} + \frac{\mathbb{E}[P]}{R_{\text{data}}} + \text{SIFS} + \text{ACK} + \text{DIFS}, \label{eq:ts_basic} \\
+    T_c^{\text{basic}} &= \text{PHY}_{\text{hdr}} + \text{MAC}_{\text{hdr}} + \frac{\mathbb{E}[P^*]}{R_{\text{data}}} + \text{DIFS}, \label{eq:tc_basic}
+\end{align}
+where $\mathbb{E}[P^*]$ is the expected duration of the longest colliding frame. Under the \textbf{RTS/CTS Access} mechanism:
+\begin{align}
+    T_s^{\text{rts}} &= \text{RTS} + \text{SIFS} + \text{CTS} + \text{SIFS} + \text{PHY}_{\text{hdr}} + \text{MAC}_{\text{hdr}} + \frac{\mathbb{E}[P]}{R_{\text{data}}} + \text{SIFS} + \text{ACK} + \text{DIFS}, \label{eq:ts_rts} \\
+    T_c^{\text{rts}} &= \text{RTS} + \text{DIFS}. \label{eq:tc_rts}
+\end{align}
+Equation~\eqref{eq:tc_rts} demonstrates why RTS/CTS is vastly superior in dense contention: a collision consumes only the small duration of an RTS frame rather than an entire data payload.
+
+\subsection{Example: Saturation Throughput Evaluation in a Dense WLAN}
+\label{subsec:bianchi_example}
+
+\begin{example}[Bianchi Fixed-Point Solution and Saturation Throughput]
+Consider an IEEE 802.11b network of $n = 10$ saturated stations employing Basic Access with parameters $W_0 = 32$, $m = 5$ ($CW_{\max} = 1023$), slot time $\sigma = 20~\mu\text{s}$, data rate $R_{\text{data}} = 11\text{ Mbps}$, basic rate $R_{\text{basic}} = 2\text{ Mbps}$, packet payload $L = 1000\text{ bytes} = 8000\text{ bits}$, $\text{SIFS} = 10~\mu\text{s}$, $\text{DIFS} = 50~\mu\text{s}$, and $\text{ACK} = 304~\mu\text{s}$.
+The successful transmission and collision durations evaluate to:
+\begin{align}
+    T_s &= 192~\mu\text{s} + \frac{8000}{11} + 10~\mu\text{s} + 304~\mu\text{s} + 50~\mu\text{s} \approx 1283~\mu\text{s}, \label{eq:ts_eval} \\
+    T_c &= 192~\mu\text{s} + \frac{8000}{11} + 50~\mu\text{s} \approx 969~\mu\text{s}. \label{eq:tc_eval}
+\end{align}
+Solving the fixed-point system in Equations~\eqref{eq:bianchi_tau} and \eqref{eq:bianchi_p_tau} yields:
+\begin{equation}
+    \tau \approx 0.0583, \qquad p \approx 0.4182.
+    \label{eq:bianchi_fixed_point_result}
+\end{equation}
+The channel transmission probability and conditional success probability are:
+\begin{align}
+    P_{tr} &= 1 - (1 - 0.0583)^{10} \approx 0.4539, \label{eq:ptr_eval} \\
+    P_s &= \frac{10 \times 0.0583 \times (1 - 0.0583)^9}{0.4539} \approx 0.7454. \label{eq:ps_eval}
+\end{align}
+Substituting into Equation~\eqref{eq:saturation_throughput}, the saturation throughput is:
+\begin{equation}
+    S = \frac{0.4539 \times 0.7454 \times 8000}{(1 - 0.4539)(20) + 0.4539 \times 0.7454 \times 1283 + 0.4539 \times (1 - 0.7454) \times 969} \approx 4.86\text{ Mbps}.
+    \label{eq:throughput_eval_result}
+\end{equation}
+The protocol delivers approximately $4.86\text{ Mbps}$ out of the raw $11\text{ Mbps}$ channel capacity, with the remainder consumed by collision overhead, backoff slots, preambles, and ACK handshakes.
+\end{example}
 
 \subsection{Unsaturated Traffic Conditions and Queue State Modeling}
-In practical networks, client buffers are frequently empty (unsaturated traffic conditions). The saturated model is generalized by coupling the discrete-time backoff Markov chain with a single-server queueing model. 
+\label{subsec:unsaturated_dcf}
 
-When a station successfully transmits or drops a packet and its queue is empty, it transitions to an idle state with probability $1 - q$, where $q$ is the probability that at least one packet is present in the buffer at the beginning of a slot. The transmission probability under unsaturated conditions scales proportionally with queue occupancy:
+In practical wireless deployments, stations are rarely continuously saturated; packet arrivals are intermittent, and station queues frequently empty. To model unsaturated traffic, Bianchi's framework is coupled with a single-server queueing model (such as an $M/M/1$ or $M/G/1$ queue) at each station.
+
+Let $q$ denote the stationary probability that at least one packet is queued in the station buffer at the start of a slot. When a station successfully delivers a packet and finds its buffer empty, it transitions to an idle state with probability $1 - q$. The unsaturated station transmission probability $\tau_{\text{unsat}}$ scales with buffer occupancy:
 \begin{equation}
-    \tau_{unsat} = q \cdot \tau_{sat}
+    \tau_{\text{unsat}} = q \cdot \tau_{\text{sat}},
+    \label{eq:tau_unsat}
 \end{equation}
-Analytical results demonstrate that below a critical arrival rate $\lambda_c$, the network operates in a stable, low-contention regime where collisions are minimal. As arrival rates exceed $\lambda_c$, packet queues saturate, causing the network to transition abruptly into the contention-limited saturated regime.
+where $\tau_{\text{sat}}$ is the saturation transmission probability derived in Equation~\eqref{eq:bianchi_tau}.
+
+Below a critical packet arrival rate $\lambda_c$, the network operates in an unsaturated, delay-stable regime where collision probabilities are negligible ($p \ll 1$) and throughput matches the aggregate offered traffic. However, as the packet arrival rate crosses $\lambda_c$, queues build up, $q \to 1$, and the network transitions into the contention-saturated regime where throughput plateaus.
 
 \subsection{Packet Delay and Delay Jitter Analysis}
-For real-time multimedia services, access delay and packet delay variance (jitter) are critical Quality of Service metrics. Let $D$ be the random variable denoting the access delay from the instant a frame reaches the head of the queue until its successful reception.
+\label{subsec:delay_jitter_dcf}
 
-The access delay consists of the accumulated backoff intervals and transmission attempts across successive backoff stages:
-\begin{equation}
-    D = \sum_{j=0}^{k} \left( \sum_{l=1}^{B_j} T_{slot, l} + T_{attempt, j} \right)
-\end{equation}
-where $k$ is the number of retransmissions experienced, $B_j$ is the uniform random backoff counter at stage $j$, and $T_{slot}$ is the random duration of a backoff slot.
+For real-time applications such as Voice over IP (VoIP) and streaming video, packet access delay and delay jitter (variance) are decisive performance metrics. Let $D$ denote the random variable representing the \textbf{access delay} of a successfully transmitted frame, defined as the time interval from the moment the packet reaches the head of the queue until the receipt of its positive ACK.
 
-The delay jitter, defined as the standard deviation or variance of the frame access delay, is derived from the second moment of service time:
+The total access delay consists of the accumulated backoff intervals and transmission attempts across all $k$ contention stages:
 \begin{equation}
-    \mathrm{Var}[D] = \mathbb{E}[D^2] - (\mathbb{E}[D])^2
+    D = \sum_{j=0}^k \left( \sum_{l=1}^{B_j} T_{\text{slot}, l} + T_{\text{attempt}, j} \right),
+    \label{eq:access_delay_def}
 \end{equation}
-Closed-form expressions for $\mathrm{Var}[D]$ confirm that while increasing the initial contention window $W_0$ reduces collision probability, it increases delay jitter, revealing a fundamental tradeoff between collision mitigation and bounded latency variance.
+where $k$ is the random number of failed attempts prior to success, $B_j \sim \mathcal{U}[0, W_j - 1]$ is the uniform backoff counter at stage $j$, and $T_{\text{slot}}$ is the random duration of a backoff slot (which is $\sigma$ if idle, $T_s$ if occupied by another node's successful transmission, or $T_c$ if a collision occurs).
+
+The average access delay is given by:
+\begin{equation}
+    \mathbb{E}[D] = \mathbb{E}[N_{\text{slots}}] \cdot \mathbb{E}[T_{\text{slot}}] + \mathbb{E}[N_{\text{attempts}}] \cdot T_s,
+    \label{eq:mean_access_delay}
+\end{equation}
+where $\mathbb{E}[N_{\text{slots}}]$ is the expected number of backoff slot decrements. The \textbf{delay jitter}, defined as the standard deviation of access delay, is:
+\begin{equation}
+    \text{Jitter} = \sqrt{\operatorname{Var}(D)} = \sqrt{\mathbb{E}[D^2] - (\mathbb{E}[D])^2}.
+    \label{eq:jitter_def}
+\end{equation}
+Analytical computations reveal that although increasing the minimum contention window $W_0$ reduces the collision probability $p$, it broadens the spread of backoff durations, significantly elevating delay jitter. This introduces a fundamental tradeoff between collision mitigation and latency determinism.
 
 \section{Quality of Service and IEEE 802.11e EDCA}
-The legacy IEEE 802.11 standard treats all traffic categories identically. To guarantee differentiated Quality of Service for voice, video, and best-effort applications, IEEE 802.11e introduced the \textbf{Enhanced Distributed Channel Access (EDCA)} mechanism within the Hybrid Coordination Function (HCF).
+\label{sec:edca_modeling}
+
+Legacy IEEE 802.11 DCF operates as a best-effort protocol, treating all packets identically regardless of their latency sensitivity. To support multimedia applications with strict delay constraints, the IEEE 802.11e amendment introduced the \textbf{Enhanced Distributed Channel Access} (EDCA) mechanism within the Hybrid Coordination Function (HCF) \cite{ieee80211e_2005}.
 
 \subsection{Access Categories and Parameter Differentiation}
-In an EDCA station, the MAC layer maintains four parallel queues corresponding to four Access Categories (ACs):
-\begin{enumerate}
-    \item \textbf{AC\_VO (Voice):} Highest priority, designed for conversational real-time traffic.
-    \item \textbf{AC\_VI (Video):} High priority, prioritized for streaming multimedia.
-    \item \textbf{AC\_BE (Best Effort):} Medium priority, standard data traffic (e.g., HTTP, FTP).
-    \item \textbf{AC\_BK (Background):} Lowest priority, bulk data and background print traffic.
-\end{enumerate}
+\label{subsec:edca_acs}
 
-Service differentiation is achieved through specific parameter sets per AC:
-\begin{itemize}
-    \item \textbf{Arbitration Inter-Frame Space (AIFS):} The duration the medium must remain idle before backoff commences:
-    \begin{equation}
-        AIFS[AC] = SIFS + AIFSN[AC] \times \sigma
-    \end{equation}
-    \item \textbf{Contention Window Bounds ($CW_{min}[AC], CW_{max}[AC]$):} High-priority ACs utilize significantly smaller contention windows to secure statistical access priority.
-    \item \textbf{Transmission Opportunity (TXOP):} The maximum duration a station is granted channel ownership to burst multiple frames separated by SIFS upon winning contention.
-\end{itemize}
+EDCA replaces the single MAC transmission queue with four parallel FIFO queues within each station, designated as \textbf{Access Categories} (ACs):
+\begin{enumerate}
+    \item \textbf{AC\_VO (Voice):} Assigned highest priority; tailored for low-latency conversational audio.
+    \item \textbf{AC\_VI (Video):} High priority; tailored for prioritized video streaming and interactive gaming.
+    \item \textbf{AC\_BE (Best Effort):} Medium priority; serves standard web browsing and transactional traffic.
+    \item \textbf{AC\_BK (Background):} Lowest priority; accommodates bulk file transfers and background downloads.
+\end{enumerate}
 
 \begin{table}[htbp]
 \centering
-\caption{IEEE 802.11e Default EDCA Parameter Set}
+\caption{IEEE 802.11e Default EDCA Contention Parameters}
 \label{tab:edca_params}
-\begin{tabular}{|c|c|c|c|c|r|}
-\hline
-\textbf{Priority} & \textbf{AC} & \textbf{$CW_{min}$} & \textbf{$CW_{max}$} & \textbf{AIFSN} & \textbf{Max TXOP} \\
-\hline
-0 (Highest) & AC\_VO & 7  & 15 & 2 & 1.504 ms \\
-\hline
-1 & AC\_VI & 15 & 31 & 2 & 3.008 ms \\
-\hline
-2 & AC\_BE & 31 & 1023 & 3 & 0 \\
-\hline
-3 (Lowest) & AC\_BK & 31 & 1023 & 7 & 0 \\
-\hline
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Priority} & \textbf{Access Category} & \textbf{$CW_{\min}$} & \textbf{$CW_{\max}$} & \textbf{AIFSN} & \textbf{Max TXOP} \\
+\midrule
+0 (Highest) & AC\_VO (Voice)       & 7  & 15   & 2 & 1.504~ms \\
+1           & AC\_VI (Video)       & 15 & 31   & 2 & 3.008~ms \\
+2           & AC\_BE (Best Effort) & 31 & 1023 & 3 & 0        \\
+3 (Lowest)  & AC\_BK (Background)  & 31 & 1023 & 7 & 0        \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Internal and External Collision Resolution}
-In EDCA, two distinct collision mechanisms occur:
+Service differentiation is achieved through four independent channel access parameters, listed in Table~\ref{tab:edca_params}:
 \begin{itemize}
-    \item \textbf{Internal (Virtual) Collisions:} Occur when two or more internal AC queues within the same physical station decrement their backoff counters to zero simultaneously. The internal scheduler resolves this collision by granting the transmission opportunity to the highest-priority AC, while the lower-priority ACs double their contention windows and re-enter backoff as if an external collision occurred.
-    \item \textbf{External Collisions:} Occur when two different stations transmit on the wireless medium simultaneously.
+    \item \textbf{Arbitration Inter-Frame Space (AIFS):} The mandatory idle listening duration before backoff commences for Access Category $\alpha$:
+    \begin{equation}
+        \mathrm{AIFS}_\alpha = \text{SIFS} + \mathrm{AIFSN}_\alpha \times \sigma,
+        \label{eq:aifs_formula}
+    \end{equation}
+    where $\mathrm{AIFSN}_\alpha$ is the Arbitration Inter-Frame Space Number. Smaller $\mathrm{AIFSN}$ gives higher-priority traffic earlier access to the channel after busy periods.
+    \item \textbf{Contention Window Range ($CW_{\min}[\alpha], CW_{\max}[\alpha]$):} High-priority ACs employ smaller contention window bounds, allowing them to draw smaller random backoff counters.
+    \item \textbf{Transmission Opportunity (TXOP):} The maximum airtime duration granted to an AC upon winning contention. During a TXOP, the station may transmit a burst of multiple frames separated only by SIFS intervals without re-contending for the medium.
+\end{itemize}
+
+\subsection{Internal (Virtual) and External Collision Resolution}
+\label{subsec:virtual_collisions}
+
+Because an EDCA station hosts four parallel AC engines contending for the shared channel, two distinct collision types arise, as shown in Figure~\ref{fig:sitaram_edca_queues}:
+\begin{itemize}
+    \item \textbf{Internal (Virtual) Collision:} Occurs when two or more internal AC queues within the same physical station decrement their backoff counters to zero in the same slot. An internal collision handler intercepts the conflict and grants channel transmission rights to the highest-priority contending AC. The losing, lower-priority ACs treat this event exactly like a physical channel collision, doubling their contention windows and re-entering backoff.
+    \item \textbf{External Collision:} Occurs when two or more distinct physical stations transmit over the wireless medium concurrently.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -951,97 +1138,137 @@ In EDCA, two distinct collision mechanisms occur:
 \end{figure}
 
 \subsection{Analytical Modeling of EDCA with Virtual Collisions and Finite Retrials}
-Following the analytical framework developed by Sitaram et al.~\cite{sitaram80211e}, we model the four Access Categories $\alpha \in \{0, 1, 2, 3\}$ ($\mathrm{AC}_0$: Voice, $\mathrm{AC}_1$: Video, $\mathrm{AC}_2$: Best Effort, $\mathrm{AC}_3$: Background) operating under saturated traffic conditions. The model incorporates:
-\begin{enumerate}
-    \item \textbf{Internal (Virtual) Collisions:} Simultaneous countdown expiry among local queues within the station. The internal scheduler grants channel access to the highest-priority contending AC (lowest index $\alpha$), while lower-priority ACs double their contention windows and retry as if an external collision occurred.
-    \item \textbf{Differentiated Access Parameters:} Each AC is parameterized by contention window bounds $[W_0^\alpha, W_{m_\alpha}^\alpha]$, retry limit $f_\alpha$, arbitration space $\mathrm{AIFS}_\alpha = \mathrm{SIFS} + \mathrm{AIFSN}_\alpha \times \sigma$, and transmission opportunity bursting $L_\alpha = \lfloor \frac{\mathrm{TXOP}_\alpha}{\text{packet length}} \rfloor$ frames ($L_0, L_1 \ge 1$; $L_2 = L_3 = 1$).
-    \item \textbf{External Collisions:} Concurrent transmissions across $n$ independent stations sharing the wireless medium.
-\end{enumerate}
+\label{subsec:sitaram_edca_model}
+
+Following the analytical model formulated by Sitaram et al.~\cite{sitaram80211e}, each Access Category $\alpha \in \{0, 1, 2, 3\}$ ($\mathrm{AC}_0$: Voice, $\mathrm{AC}_1$: Video, $\mathrm{AC}_2$: Best Effort, $\mathrm{AC}_3$: Background) operating under saturated traffic is modeled with finite retrial limits and TXOP frame bursting. Let:
+\begin{itemize}
+    \item $W_0^\alpha = CW_{\min}[\alpha] + 1$ and $W_{m_\alpha}^\alpha = CW_{\max}[\alpha] + 1$ be the window bounds;
+    \item $m_\alpha$ be the number of window-doubling stages;
+    \item $f_\alpha$ be the maximum retry stages at $CW_{\max}$;
+    \item $L_\alpha = \lfloor \mathrm{TXOP}_\alpha / T_{\text{frame}} \rfloor$ be the burst transmission factor ($L_0, L_1 \ge 1$; $L_2 = L_3 = 1$).
+\end{itemize}
 
 \subsubsection{Conditional Collision Probabilities}
-The internal collision probability $P_{I\alpha}$ experienced by $\mathrm{AC}_\alpha$ is governed by the transmission events of strictly higher-priority ACs in the same node:
+\label{subsubsec:edca_collision_probs}
+
+The internal virtual collision probability $P_{I\alpha}$ experienced by $\mathrm{AC}_\alpha$ is governed strictly by the simultaneous countdown completions of higher-priority ACs within the same station:
 \begin{align}
-    P_{I0} &= 0, \\
-    P_{I1} &= \tau_0, \\
-    P_{I2} &= 1 - (1 - \tau_0)(1 - \tau_1), \\
-    P_{I3} &= 1 - (1 - \tau_0)(1 - \tau_1)(1 - \tau_2).
+    P_{I0} &= 0, \label{eq:pi0} \\
+    P_{I1} &= \tau_0, \label{eq:pi1} \\
+    P_{I2} &= 1 - (1 - \tau_0)(1 - \tau_1), \label{eq:pi2} \\
+    P_{I3} &= 1 - (1 - \tau_0)(1 - \tau_1)(1 - \tau_2), \label{eq:pi3}
 \end{align}
-Letting $P_{ex} = 1 - (1 - \tau)^{n-1}$ denote the external collision probability from the remaining $n-1$ contending stations (where $\tau = 1 - \prod_{\alpha=0}^3 (1 - \tau_\alpha)$ is the aggregate transmission probability of a station in a generic slot), the total conditional collision probability for $\mathrm{AC}_\alpha$ is:
+where $\tau_\alpha$ is the transmission probability of $\mathrm{AC}_\alpha$ in a generic slot.
+
+Let $\tau = 1 - \prod_{\alpha=0}^3 (1 - \tau_\alpha)$ denote the aggregate transmission probability of a station. The external collision probability from the remaining $n - 1$ contending stations is:
+\begin{equation}
+    P_{ex} = 1 - (1 - \tau)^{n - 1}.
+    \label{eq:pex_formula}
+\end{equation}
+The total conditional collision probability $P_\alpha$ for $\mathrm{AC}_\alpha$ combines both internal and external events:
 \begin{equation}
     P_\alpha = P_{I\alpha} + (1 - P_{I\alpha}) P_{ex}.
+    \label{eq:total_p_alpha}
 \end{equation}
-
-The conditional success probability $P_{S\alpha}$ given that a transmission occurs on the channel is:
+The conditional probability $P_{S\alpha}$ that an arbitrary channel transmission belongs to $\mathrm{AC}_\alpha$ and succeeds is:
 \begin{align}
-    P_{S0} &= \frac{n \tau_0 (1 - \tau)^{n-1}}{1 - (1 - \tau)^n}, \\
-    P_{S1} &= \frac{n \tau_1 (1 - \tau_0)(1 - \tau)^{n-1}}{1 - (1 - \tau)^n}, \\
-    P_{S2} &= \frac{n \tau_2 (1 - \tau_0)(1 - \tau_1)(1 - \tau)^{n-1}}{1 - (1 - \tau)^n}, \\
-    P_{S3} &= \frac{n \tau_3 (1 - \tau_0)(1 - \tau_1)(1 - \tau_2)(1 - \tau)^{n-1}}{1 - (1 - \tau)^n}.
+    P_{S0} &= \frac{n \tau_0 (1 - \tau)^{n - 1}}{1 - (1 - \tau)^n}, \label{eq:ps0} \\
+    P_{S1} &= \frac{n \tau_1 (1 - \tau_0)(1 - \tau)^{n - 1}}{1 - (1 - \tau)^n}, \label{eq:ps1} \\
+    P_{S2} &= \frac{n \tau_2 (1 - \tau_0)(1 - \tau_1)(1 - \tau)^{n - 1}}{1 - (1 - \tau)^n}, \label{eq:ps2} \\
+    P_{S3} &= \frac{n \tau_3 (1 - \tau_0)(1 - \tau_1)(1 - \tau_2)(1 - \tau)^{n - 1}}{1 - (1 - \tau)^n}. \label{eq:ps3}
 \end{align}
 
 \subsubsection{Station Transmission Probability $\tau_\alpha$}
-For each $\mathrm{AC}_\alpha$, the discrete-time Markov chain transition structure with $m_\alpha$ window doubling stages, $f_\alpha$ maximum window retry stages, and $L_\alpha$ burst transmission states yields the stationary probability of the initial state $b_{0,0}^\alpha$:
+\label{subsubsec:edca_tau}
+
+The 2D Markov chain stationary distribution yields the probability of the initial idle state $b_{0,0}^\alpha$:
 \begin{equation}
     b_{0,0}^\alpha = \left[ L_\alpha W_0^\alpha + \frac{1 - (2P_\alpha)^{m_\alpha+1}}{1 - 2P_\alpha}\frac{W_0^\alpha}{2} + \frac{1 - P_\alpha^{m_\alpha+1}}{1 - P_\alpha}\frac{1}{2} + P_\alpha^{m_\alpha+1}\frac{W_{m_\alpha}^\alpha}{2}\frac{1 - P_\alpha^{f_\alpha}}{1 - P_\alpha} \right]^{-1}.
+    \label{eq:edca_b00}
 \end{equation}
-The transmission probability of $\mathrm{AC}_\alpha$ in a generic slot is then:
+Summing over all transmission states, the transmission probability of $\mathrm{AC}_\alpha$ is:
 \begin{equation}
     \tau_\alpha = \frac{1 - P_\alpha^{m_\alpha + f_\alpha + 1}}{1 - P_\alpha} b_{0,0}^\alpha.
+    \label{eq:edca_tau}
 \end{equation}
-The simultaneous non-linear system of equations is solved numerically to obtain the unique operating point $(\tau_\alpha, P_\alpha)$.
+Equations~\eqref{eq:total_p_alpha} and \eqref{eq:edca_tau} define a system of eight non-linear coupled equations that determine the unique equilibrium operating point $(\tau_\alpha, P_\alpha)$ for all $\alpha \in \{0, 1, 2, 3\}$.
 
-\subsubsection{Average Frame Transmission Delay and Jitter}
-The average frame transmission delay $E[D_\alpha]$ for $\mathrm{AC}_\alpha$ is given by:
-\begin{equation}
-    E[D_\alpha] = \frac{E[N_\alpha] \cdot E[T_\alpha]}{L_\alpha},
-\end{equation}
-where $E[N_\alpha]$ is the expected number of backoff slot decrements required for successful frame delivery:
-\begin{equation}
-    E[N_\alpha] = \left[ \frac{1 - (2P_\alpha)^{m_\alpha+1}}{1 - 2P_\alpha}\frac{W_0^\alpha}{2} + \frac{1}{2}\frac{1 - P_\alpha^{m_\alpha+1}}{1 - P_\alpha} + \frac{W_{m_\alpha}^\alpha}{2} P_\alpha^{m_\alpha+1}\frac{1 - P_\alpha^{f_\alpha}}{1 - P_\alpha} \right] \frac{1 - P_\alpha}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}},
-\end{equation}
-and $E[T_\alpha]$ is the expected duration of a generic slot transition:
-\begin{equation}
-    E[T_\alpha] = (1 - P_{tr})\sigma + P_{tr} \left[ (\mathrm{AIFS}_\alpha - \mathrm{AIFS}_{\min}) + \sum_{\beta=0}^3 P_{S\beta} T_s^\beta + \sum_{\beta=0}^3 (1 - P_{S\beta}) T_c^\beta \right].
-\end{equation}
-Here $P_{tr} = 1 - (1 - \tau)^n$, and $T_s^\beta, T_c^\beta$ are the durations of successful transmissions and collisions respectively.
+\subsubsection{Average Frame Transmission Delay and Delay Jitter}
+\label{subsubsec:edca_delay}
 
-The delay jitter $J_\alpha$, defined as the square root of delay variance $\mathrm{Var}[D_\alpha]$, evaluates in closed form to:
+The average frame transmission delay $\mathbb{E}[D_\alpha]$ for $\mathrm{AC}_\alpha$ is derived as:
 \begin{equation}
-    J_\alpha = \sqrt{\mathrm{Var}[D_\alpha]} = \frac{\sqrt{\mathrm{Var}[N_\alpha]} \cdot E[T_\alpha]}{L_\alpha},
+    \mathbb{E}[D_\alpha] = \frac{\mathbb{E}[N_\alpha] \cdot \mathbb{E}[T_\alpha]}{L_\alpha},
+    \label{eq:edca_delay}
 \end{equation}
-with:
+where $\mathbb{E}[N_\alpha]$ is the expected number of backoff slot decrements required to deliver a frame:
 \begin{equation}
-    \mathrm{Var}[N_\alpha] = \sum_{i=0}^{m_\alpha + f_\alpha} \left[ \frac{(W_i^\alpha)^2 - 1}{12} + \left( \frac{W_i^\alpha - 1}{2} \right)^2 \right] \frac{P_\alpha^i (1 - P_\alpha)}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}} - (E[N_\alpha])^2.
+    \mathbb{E}[N_\alpha] = \left[ \frac{1 - (2P_\alpha)^{m_\alpha+1}}{1 - 2P_\alpha}\frac{W_0^\alpha}{2} + \frac{1}{2}\frac{1 - P_\alpha^{m_\alpha+1}}{1 - P_\alpha} + \frac{W_{m_\alpha}^\alpha}{2} P_\alpha^{m_\alpha+1}\frac{1 - P_\alpha^{f_\alpha}}{1 - P_\alpha} \right] \frac{1 - P_\alpha}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}},
+    \label{eq:edca_en}
 \end{equation}
-Analytical computations demonstrate that smaller contention windows, reduced AIFSN, TXOP burst transmission, and prioritized virtual collision resolution jointly guarantee significantly lower delay and jitter for voice and video streams, insulating them from lower-priority best-effort traffic under saturated conditions~\cite{sitaram80211e}.
+and $\mathbb{E}[T_\alpha]$ is the average duration of a slot transition observed by $\mathrm{AC}_\alpha$:
+\begin{equation}
+    \mathbb{E}[T_\alpha] = (1 - P_{tr})\sigma + P_{tr} \left[ (\mathrm{AIFS}_\alpha - \mathrm{AIFS}_{\min}) + \sum_{\beta=0}^3 P_{S\beta} T_s^\beta + \sum_{\beta=0}^3 (1 - P_{S\beta}) T_c^\beta \right].
+    \label{eq:edca_et}
+\end{equation}
+Here $T_s^\beta$ and $T_c^\beta$ are the successful transmission and collision durations for traffic class $\beta$.
 
+The delay jitter $J_\alpha$, defined as the standard deviation of frame delay $\sqrt{\operatorname{Var}(D_\alpha)}$, evaluates to:
+\begin{equation}
+    J_\alpha = \frac{\sqrt{\operatorname{Var}(N_\alpha)} \cdot \mathbb{E}[T_\alpha]}{L_\alpha},
+    \label{eq:edca_jitter}
+\end{equation}
+with slot variance:
+\begin{equation}
+    \operatorname{Var}(N_\alpha) = \sum_{i=0}^{m_\alpha + f_\alpha} \left[ \frac{(W_i^\alpha)^2 - 1}{12} + \left( \frac{W_i^\alpha - 1}{2} \right)^2 \right] \frac{P_\alpha^i (1 - P_\alpha)}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}} - (\mathbb{E}[N_\alpha])^2.
+    \label{eq:edca_varn}
+\end{equation}
+
+\subsection{Example: Prioritized Access Categories and Internal Collision Resolution}
+\label{subsec:edca_example}
+
+\begin{example}[Voice and Best-Effort Performance Differentiation in EDCA]
+Consider an IEEE 802.11e network supporting high-priority Voice ($\mathrm{AC}_0$) with $W_0^0 = 8, m_0 = 1, \mathrm{AIFSN}_0 = 2$ and Best Effort ($\mathrm{AC}_2$) with $W_0^2 = 32, m_2 = 5, \mathrm{AIFSN}_2 = 3$. Because $\mathrm{AC}_0$ has highest priority, its internal collision probability is zero ($P_{I0} = 0$).
+
+When both queues finish backoff in the same slot, the internal collision resolver intercepts the conflict:
+\begin{itemize}
+    \item $\mathrm{AC}_0$ immediately transmits on the wireless medium without delay.
+    \item $\mathrm{AC}_2$ is blocked internally ($P_{I2} = \tau_0 + (1 - \tau_0)\tau_1$), doubles its contention window to $W_1^2 = 64$, and re-enters backoff.
+\end{itemize}
+Because $\mathbb{E}[N_0] \approx W_0^0 / 2 = 4$ slots while $\mathbb{E}[N_2] \approx W_0^2 / 2 = 16$ slots, and $\mathrm{AC}_0$ transmits frame bursts under its $1.504\text{ ms}$ TXOP, the resulting access delay $\mathbb{E}[D_0]$ is over four times smaller than $\mathbb{E}[D_2]$, ensuring strictly bounded latency for conversational voice streams~\cite{sitaram80211e}.
+\end{example}
 
 \section{IEEE 802.11ad 60 GHz Directional MAC Architecture}
-The availability of massive unlicensed spectrum in the 60 GHz millimeter-wave band enabled the IEEE 802.11ad standard to achieve multi-gigabit data rates (exceeding 1 Gbps).
+\label{sec:dot11ad_mac}
+
+The exponential growth of high-bandwidth applications, such as uncompressed ultra-high-definition (UHD) video streaming, wireless virtual reality, and rapid multi-gigabit file transfers, motivated the development of the IEEE 802.11ad standard operating in the unlicensed 60~GHz millimeter-wave band \cite{ieee80211ad_2012}.
 
 \subsection{Millimeter-Wave Channel Characteristics}
-Communication at 60 GHz offers multi-gigahertz channels but encounters severe propagation challenges:
+\label{subsec:mmwave_characteristics}
+
+While the 60~GHz band provides massive spectrum allocations (up to 9~GHz of contiguous bandwidth), propagation in this regime differs fundamentally from sub-6~GHz WLANs:
 \begin{itemize}
-    \item \textbf{Oxygen Absorption Peak:} Oxygen molecules absorb RF energy prominently at 60 GHz, introducing severe path loss (approximately 16 dB/km).
-    \item \textbf{Blockage Vulnerability:} The small millimeter wavelength ($\lambda \approx 5$ mm) prevents penetration through walls and human bodies, confining links to line-of-sight (LOS) indoor environments.
-    \item \textbf{Directional Antenna Arrays:} To overcome attenuation, 60 GHz devices employ highly directional phased-array beamforming antennas.
+    \item \textbf{High Free-Space Path Loss:} According to the Friis transmission equation, free-space path loss scales with frequency squared ($f^2$). At 60~GHz, path loss is approximately $28\text{ dB}$ higher than at 2.4~GHz for an equivalent distance.
+    \item \textbf{Oxygen Absorption Peak:} Oxygen molecules ($\text{O}_2$) exhibit a prominent resonant absorption peak around 60~GHz, attenuating RF energy by approximately $16\text{ dB/km}$.
+    \item \textbf{Severe Blockage:} Millimeter waves ($\lambda \approx 5\text{ mm}$) cannot penetrate concrete walls, solid furniture, or human bodies. Human movement across the line-of-sight (LOS) path can induce rapid shadow fades of $20\text{--}35\text{ dB}$, severing the communication link.
+    \item \textbf{Directional Phased-Array Beamforming:} To overcome severe path attenuation, 60~GHz devices deploy steerable antenna arrays that synthesize sharp, high-gain directional beams, transforming the medium from an isotropic broadcast environment into a directional spatial-reuse network.
 \end{itemize}
 
 \subsection{PBSS Architecture and Beacon Interval Structure}
-IEEE 802.11ad adopts a \textbf{Personal Basic Service Set (PBSS)} architecture, coordinated by a PBSS Central Point (PCP) or Access Point (AP). Channel access is organized into periodic \textbf{Beacon Intervals (BIs)}. The PCP/AP coordinates channel access through beacon frames, generating schedules and communicating them to nodes using beacon and announcement frames.
+\label{subsec:pbss_bi}
 
-The BI is divided into two main sub-intervals:
+IEEE 802.11ad defines the \textbf{Personal Basic Service Set} (PBSS), coordinated by a PBSS Central Point (PCP) or Access Point (AP). Time is organized into repeating \textbf{Beacon Intervals} (BIs), structured into two major intervals as illustrated in Figure~\ref{fig:hemanth_beacon_interval}:
 \begin{enumerate}
-    \item \textbf{Beacon Header Interval (BHI):} Consists of three access periods:
+    \item \textbf{Beacon Header Interval (BHI):} Dedicated to network control, beam training, and scheduling:
     \begin{itemize}
-        \item \textbf{Beacon Transmission Interval (BTI):} The PCP/AP transmits directional DMG beacon frames to establish network synchronization across multiple antenna sectors.
-        \item \textbf{Association Beamforming Training (A-BFT):} Client stations perform beamforming training with the PCP/AP.
-        \item \textbf{Announcement Transmission Interval (ATI):} A request-response based management access period between the PCP/AP and associated nodes. During the ATI, the PCP/AP polls nodes. Associated nodes requiring service periods respond with a Service Period Request (SPR). Based on these requests and QoS requirements, the PCP/AP allocates SPs in subsequent frames, tracking outstanding requests.
+        \item \textbf{Beacon Transmission Interval (BTI):} The PCP/AP sweeps directional DMG beacon frames across distinct spatial sectors to broadcast timing synchronization and network identity.
+        \item \textbf{Association Beamforming Training (A-BFT):} Client stations train antenna sector configurations with the PCP/AP using bidirectional sounding packets.
+        \item \textbf{Announcement Transmission Interval (ATI):} A scheduled, request-response management window where the PCP/AP polls client stations. Nodes submit Service Period Requests (SPRs), and the PCP/AP distributes reservation schedules for subsequent intervals.
     \end{itemize}
-    \item \textbf{Data Transmission Interval (DTI):}
+    \item \textbf{Data Transmission Interval (DTI):} Dedicated to payload exchange:
     \begin{itemize}
-        \item \textbf{Contention-Based Access Periods (CBAP):} Contention access using slotted CSMA/CA.
-        \item \textbf{Service Periods (SPs):} Dedicated, scheduled time slots allocated exclusively to specific transmitter-receiver pairs for QoS data exchange and power management.
+        \item \textbf{Contention-Based Access Periods (CBAP):} Contention-based access using directional CSMA/CA.
+        \item \textbf{Service Periods (SPs):} Dedicated, conflict-free time slots scheduled by the PCP/AP exclusively for specific transmitter-receiver pairs to enable high-throughput QoS streaming.
     \end{itemize}
 \end{enumerate}
 
@@ -1052,49 +1279,90 @@ The BI is divided into two main sub-intervals:
     \label{fig:hemanth_beacon_interval}
 \end{figure}
 
-\subsection{Queuing Modeling of Scheduled Service Periods (PGQS)}
-Analytical studies by Hemanth and Venkatesh~\cite{hemanth2014iet, hemanth2019tett} model the scheduled Service Periods (SPs) of the IEEE 802.11ad hybrid MAC as a special case of a \textbf{Periodically Gated Queueing System (PGQS)} with Bernoulli scheduling. During non-SP intervals (which include BTI, A-BFT, ATI, and CBAPs or other nodes' SPs), the queue is gated (in vacation), accumulating Poisson arrivals with rate $\lambda$. When the dedicated SP opens, queued packets are served sequentially with packet transmission time $L$.
+\subsection{Queueing Modeling of Scheduled Service Periods (PGQS)}
+\label{subsec:pgqs_model}
+
+Hemanth and Venkatesh~\cite{hemanth2014iet, hemanth2019tett} formulated an exact analytical queueing model of the IEEE 802.11ad scheduled Service Periods by mapping them to a \textbf{Periodically Gated Queueing System} (PGQS) with Bernoulli scheduling.
+
+During non-SP intervals (the BHI, CBAPs, and SPs allocated to other stations), a station's queue is gated and placed on vacation. Packets arrive according to a Poisson process with rate $\lambda$. When the dedicated SP opens, the server delivers queued packets sequentially with deterministic service duration $L$.
 
 \subsubsection{PGF of Queue Length and Waiting Time}
-Let $X$ denote the duration of the vacation period between successive SP visits. In a stable PGQS with Bernoulli scheduling parameter $q$, the probability generating function (PGF) of the queue length $Q_a(z)$ at an arbitrary epoch during the vacation is related to the queue length distributions at vacation start and end epochs:
+\label{subsubsec:pgqs_pgf}
+
+Let $X$ denote the duration of the vacation period between successive SP visits. In a stable PGQS with Bernoulli scheduling parameter $q$, the probability generating function (PGF) of the queue length $Q_a(z)$ at an arbitrary epoch during vacation is:
 \begin{equation}
-    Q_a(z) = \frac{1 - V(z)}{\lambda E[X](1 - z)} Q_v(z),
+    Q_a(z) = \frac{1 - V(z)}{\lambda \mathbb{E}[X](1 - z)} Q_v(z),
+    \label{eq:qa_pgf}
 \end{equation}
-where $V(z) = X^*(\lambda(1 - z))$ is the PGF of arrivals during vacation duration $X$, and $Q_v(z)$ is the PGF of customer queue lengths at vacation-ending epochs~\cite{hemanth2019tett}.
+where $V(z) = X^*(\lambda(1 - z))$ is the PGF of arrival counts during vacation $X$, and $Q_v(z)$ is the PGF of queue length at vacation completion epochs~\cite{hemanth2019tett}.
 
 Applying Brumelle's theorem, the factorial moments of queue length map directly to the moments of waiting time $W$:
+\begin{align}
+    \mathbb{E}[W] &= \frac{\mathbb{E}[Q_a]}{\lambda}, \label{eq:ew_formula} \\
+    \mathbb{E}[W^2] &= \frac{1}{\lambda^2} \left. \frac{\diff^2 Q_a(z)}{\diff z^2} \right|_{z=1^-}. \label{eq:ew2_formula}
+\end{align}
+The variance of waiting time in the PGQS stage is therefore:
 \begin{equation}
-    E[W] = \frac{E[Q_a]}{\lambda}, \qquad E[W^2] = \frac{1}{\lambda^2} \left. \frac{d^2 Q_a(z)}{dz^2} \right|_{z=1^-}.
-\end{equation}
-The variance of delay in the PGQS stage is therefore:
-\begin{equation}
-    \mathrm{Var}[W] = E[W^2] - (E[W])^2.
+    \operatorname{Var}(W) = \mathbb{E}[W^2] - (\mathbb{E}[W])^2.
+    \label{eq:varw_formula}
 \end{equation}
 
 \subsubsection{Overall Delay and Delay Jitter (PDV)}
-A packet's end-to-end latency consists of the reservation and scheduling delay in PGQS ($W$) plus the transmission delay in the final Beacon Interval ($D_i$) where the tagged station occupies the $i$-th service period order:
-\begin{equation}
-    E[D_i] = (i - 1)\rho L + (N - i)L_s + L,
-\end{equation}
-where $\rho$ is the probability of SP reservation, $L_s$ is the sensing/IFS overhead, and $N$ is the number of associated stations. Averaging over all positions $i \in \{1, \dots, N\}$, the mean end-to-end delay is derived in closed form~\cite{hemanth2019tett}:
-\begin{equation}
-    E[\text{Delay}] = \frac{E[Q_a]}{\lambda} + \frac{N - 1}{2}\left[ \frac{\lambda(B + \alpha)L}{q - N\lambda L} + L_s \right] + L,
-\end{equation}
-where $B$ is the Beacon Interval duration, $\alpha$ is the gating overhead, and $q$ is the Bernoulli SP availability probability.
+\label{subsubsec:pgqs_pdv}
 
-Assuming stochastic independence between queueing vacation delays and intra-BI transmission scheduling, the packet delay variation (PDV or delay jitter) is:
+A packet's end-to-end latency comprises the reservation and scheduling delay in the PGQS stage ($W$) plus the intra-BI transmission delay ($D_i$) in the Beacon Interval where the station occupies the $i^{\text{th}}$ service period position:
 \begin{equation}
-    \mathrm{PDV} = \sqrt{\mathrm{Var}[W] + \mathrm{Var}[D_i]}.
+    \mathbb{E}[D_i] = (i - 1)\rho L + (N - i)L_s + L,
+    \label{eq:edi_formula}
+\end{equation}
+where $\rho$ is the probability of SP allocation, $L_s$ is the inter-SP sensing overhead, and $N$ is the number of associated stations. Averaging over all positions $i \in \{1, \dots, N\}$, the closed-form mean end-to-end delay evaluates to:
+\begin{equation}
+    \mathbb{E}[\text{Delay}] = \frac{\mathbb{E}[Q_a]}{\lambda} + \frac{N - 1}{2}\left[ \frac{\lambda(B + \alpha)L}{q - N\lambda L} + L_s \right] + L,
+    \label{eq:mean_total_delay}
+\end{equation}
+where $B$ is the Beacon Interval duration, $\alpha$ is the gating overhead, and $q$ is the Bernoulli SP availability parameter.
+
+Assuming statistical independence between queueing vacation delays and intra-BI scheduling, the Packet Delay Variation (PDV, or delay jitter) is:
+\begin{equation}
+    \text{PDV} = \sqrt{\operatorname{Var}(W) + \operatorname{Var}(D_i)}.
+    \label{eq:pdv_formula}
 \end{equation}
 
 \subsubsection{Stability Condition and Admission Control}
-The closed-form delay expression reveals that the system remains stable as long as the arrival rate is strictly below the critical threshold:
-\begin{equation}
-    \lambda^* = \frac{q}{N L}.
-\end{equation}
-As $\lambda \to \lambda^*$, queue lengths grow asymptotically and packet delay becomes unbounded. This critical arrival rate provides a rigorous closed-form criterion for admission control and dynamic SP duration allocation in IEEE 802.11ad millimeter-wave networks~\cite{hemanth2014iet, hemanth2019tett}.
+\label{subsubsec:pgqs_stability}
 
-In this chapter we reviewed the basic of the medium access mechanics in IEEE 802.11 standard, the Bianchi's Markov chain model, its extension to analyse unsaturated traffic conditions etc. We then lokked at how IEEE 802.11e offers serivce differentiation. Finally we looked at the hybrid channel access mechanism of IEEE 802.11ad standard.
+The closed-form latency expression in Equation~\eqref{eq:mean_total_delay} demonstrates that the queue remains stable if and only if the packet arrival rate satisfies:
+\begin{equation}
+    \lambda < \lambda^* = \frac{q}{N L}.
+    \label{eq:stability_threshold}
+\end{equation}
+As $\lambda \to \lambda^*$, the denominator $(q - N\lambda L) \to 0$, causing queue lengths and delay to diverge asymptotically to infinity. The threshold $\lambda^*$ establishes a strict closed-form criterion for admission control and dynamic SP duration dimensioning in IEEE 802.11ad networks.
+
+\subsection{Example: Admission Control and Stability Threshold in 60 GHz Directional WLAN}
+\label{subsec:dot11ad_example}
+
+\begin{example}[Critical Arrival Rate and Stability Region in IEEE 802.11ad]
+Consider an IEEE 802.11ad PBSS coordinating $N = 8$ client stations. Each station transmits uncompressed video frames requiring a service slot duration $L = 0.5\text{ ms}$, with a Beacon Interval $B = 100\text{ ms}$ and a Bernoulli scheduling parameter $q = 0.8$.
+The critical packet arrival rate per station is:
+\begin{equation}
+    \lambda^* = \frac{q}{N L} = \frac{0.8}{8 \times 0.5 \times 10^{-3}\text{ s}} = \frac{0.8}{0.004} = 200\text{ packets/second}.
+    \label{eq:stability_eval_example}
+\end{equation}
+If the aggregate video packet arrival rate from a station is $\lambda = 160\text{ packets/s}$ (utilization $\rho = \lambda / \lambda^* = 0.8$), the denominator in Equation~\eqref{eq:mean_total_delay} is $q - NL\lambda = 0.8 - (0.004 \times 160) = 0.16 > 0$, maintaining finite queue lengths and bounded latency. However, if a ninth station requests admission with identical traffic demands, the aggregate demand would exceed $q / L$, causing the admission controller to reject the flow to protect QoS guarantees~\cite{hemanth2019tett}.
+\end{example}
+
+\section{Chapter Summary}
+\label{sec:wlan_summary}
+
+In this chapter, we have comprehensively reviewed the medium access control architectures and analytical modeling frameworks of the IEEE 802.11 standard family:
+\begin{itemize}
+    \item We examined the physical principles governing wireless channels, showing why CSMA/CD is unviable, how CSMA/CA achieves collision avoidance via physical and virtual carrier sensing, and how the RTS/CTS handshake resolves hidden terminal collisions.
+    \item We developed Bianchi's 2D discrete-time Markov chain model for saturated DCF performance evaluation, established the fixed-point non-linear system $(\tau, p)$, derived saturation throughput $S$, and investigated unsaturated traffic dynamics and delay jitter variance.
+    \item We explored QoS differentiation in IEEE 802.11e EDCA across four prioritized Access Categories, analyzing Sitaram et al.'s analytical model incorporating internal virtual collisions, external contention, finite retry limits, and TXOP burst transmissions.
+    \item Finally, we studied the directional 60~GHz millimeter-wave MAC architecture of IEEE 802.11ad, detailing the Beacon Interval structure and Hemanth and Venkatesh's Periodically Gated Queueing System (PGQS) model for characterizing scheduled service periods, end-to-end latency, delay jitter, and admission control stability limits.
+\end{itemize}
+
+While standard IEEE 802.11 protocols are premised on the classical collision channel model---where concurrent transmissions are mutually destructive---next-generation wireless networks leverage physical-layer advancements that allow multiple packets to be decoded simultaneously. In Chapter~\ref{sec:chapter_mpr}, we transition to \textbf{Multi-Packet Reception (MPR)} and analyze its profound impact on random-access MAC protocol design.
 
 \chapter{Physical Layer Enhancements: Multi-Packet Reception (MPR) MAC}
 Traditional wireless Medium Access Control protocols are premised on the physical-layer abstraction of the \textbf{collision channel}. In a collision channel, simultaneous transmissions by two or more nodes result in complete mutual interference, yielding a destructive collision and ternary feedback $(0, 1, e)$ denoting idle, success, or error. However, modern physical-layer technologies---including Multi-User Detection (MUD), Direct-Sequence Code Division Multiple Access (DS-CDMA), Multi-User MIMO (MU-MIMO), and Successive Interference Cancellation (SIC)---fundamentally dismantle this bottleneck by enabling a receiver to decode multiple overlapping packets simultaneously. This capability is designated as \textbf{Multi-Packet Reception (MPR)}.
