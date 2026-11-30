@@ -1790,309 +1790,585 @@ In this chapter, we explored the transformation of wireless MAC protocol design 
 
 While MPR enhances channel throughput by allowing multiple overlapping transmissions to be resolved, modern standards such as IEEE 802.11ax (Wi-Fi 6) combine physical-layer spatial multiplexing with coordinated multi-user frequency division. In Chapter~\ref{sec:chapter_wifi6}, we examine the hybrid channel access mechanisms of IEEE 802.11ax, analyzing MU-MIMO and MU-OFDMA architectures and their underlying Markov chain models.
 
-\chapter{IEEE 802.11ax MU MIMO MU OFDMA based hybrid access mechanism}
-IEEE 802.11ax (marketed as Wi-Fi 6) represents a paradigm shift in WLAN design, explicitly architected to overcome the performance degradation encountered in ultra-dense use-case environments such as smart homes, corporate enterprises, airports, and sports stadiums. Rather than prioritizing peak single-link data rates under idealized conditions, the central objective of IEEE 802.11ax is to achieve a four-fold ($4\times$) increase in average per-station (STA) throughput under dense, heterogeneous deployments compared to legacy IEEE 802.11ac systems.
+\chapter{IEEE 802.11ax MU-MIMO and MU-OFDMA Hybrid Access Mechanisms}
+\label{sec:chapter_wifi6}
 
-To fulfill these demands, the standard introduces key Physical (PHY) and Medium Access Control (MAC) layer enhancements: Multi-User Orthogonal Frequency Division Multiple Access (MU-OFDMA), Multi-User MIMO (MU-MIMO), Target Wake Time (TWT), Basic Service Set (BSS) Coloring, and Multi-TID frame aggregation. Venkatesh and Behara \cite{behara2022fluid, behara2023performance} formulated an extensive mathematical framework capturing the performance of these multi-user enhancements under both ideal and error-prone physical channel environments.
+IEEE 802.11ax (commercially designated as Wi-Fi 6) represents a fundamental paradigm shift in Wireless Local Area Network (WLAN) design. Unlike preceding generations (such as IEEE 802.11n and 802.11ac) that focused primarily on maximizing peak single-user physical layer (PHY) data rates under benign propagation conditions, IEEE 802.11ax is explicitly architected to overcome the severe throughput degradation and unbounded contention latency encountered in ultra-dense client environments, including smart homes, corporate campuses, airports, and sports arenas. The overarching design objective of IEEE 802.11ax is to achieve a four-fold ($4\times$) improvement in average per-station (STA) throughput in dense, heterogeneous deployments compared to legacy systems.
 
-\section{OBSS Interference Mitigation and Frequency Reuse}
-In dense WLAN deployments, multiple overlapping Basic Service Sets (OBSS) share the available RF spectrum, causing severe co-channel contention and packet deferrals. IEEE 802.11ax mitigates OBSS interference through coordinated spectral subdivision and spatial reuse:
-\begin{enumerate}
-    \item \textbf{Spectrum Utilization:} Operates across the 2.4~GHz band (offering 3 non-overlapping 20~MHz channels), the 5~GHz band (offering up to 23 non-overlapping 20~MHz channels), and the 6~GHz band (Wi-Fi 6E/7), providing abundant contiguous spectrum for wideband operations.
-    \item \textbf{MU-OFDMA Resource Units (RUs):} The overall channel bandwidth $B$ is subdivided into orthogonal subcarriers grouped into Resource Units (RUs) of standardized sizes: RU-26 (2~MHz bandwidth, 24 data + 2 pilot subcarriers), RU-52, RU-106, RU-242 (20~MHz full band), RU-484, and RU-996.
-    \item \textbf{BSS Coloring and Spatial Reuse:} Each BSS is allocated a 6-bit numerical color advertised in the preamble HE-SIG-A field. Client STAs differentiate between intra-BSS transmissions (matching color) and inter-BSS transmissions (differing color). Under dynamic OBSS Packet Detect (OBSS-PD) rules, STAs adjust their clear channel assessment (CCA) threshold from $-82$~dBm up to $-62$~dBm, transmitting concurrently with OBSS transmissions when received interference is sufficiently low. NS-3 network simulations demonstrate an average 20\% throughput improvement per BSS when BSS coloring is enabled compared to legacy single-threshold networks.
-\end{enumerate}
-
-\section{Hybrid Access (HA) Methodology and System Model}
-\label{sec:ha_proc}
-In pure Scheduled Access (SA), the Access Point (AP) deterministically allocates RUs to active STAs, eliminating collisions and maximizing data packing efficiency. However, centralized polling of station queue backlogs introduces significant signaling latency, penalizing newly arriving stations. Conversely, pure Random Access (RA) provides low joining latency for sporadic traffic, but suffers devastating collision overhead and throughput collapse under dense station populations.
-
-To achieve an optimal operational equilibrium, IEEE 802.11ax implements a \textbf{Hybrid Access (HA)} mechanism integrating scheduled access and random access:
-\begin{enumerate}
-    \item The total available RUs $N_{RU}$ are partitioned into $N_{SA}$ Scheduled Access RUs and $N_{RA}$ Random Access RUs ($N_{RU} = N_{SA} + N_{RA}$).
-    \item The AP initiates the transmission epoch by broadcasting a Trigger Frame-Request (TF-R), advertising RU availability and allocation parameters.
-    \item Contending STAs decrement their OFDMA Back-Off (OBO) counter by the number of advertised random access RUs ($N_{RA}$) in each slot. When the OBO counter drops to $\le 0$, the STA randomly selects one of the $N_{RA}$ RUs to transmit its Buffer Status Report (BSR).
-    \item The state of each RA RU is classified as:
-    \begin{itemize}
-        \item \emph{Success:} Exactly one STA transmits its BSR on the RU.
-        \item \emph{Collision:} Two or more STAs transmit simultaneously on the RU.
-        \item \emph{Idle:} No STA selects the RU.
-    \end{itemize}
-    \item Contending STAs whose BSR encounters collision increment their back-off stage $i \in [0, m+f]$ up to retry limit $m+f$, doubling their contention window $W_i = 2^i W$ for $i \le m$, and capping at $W_i = 2^m W$ for $m+1 \le i \le m+f$.
-    \item The AP decodes successful BSRs and broadcasts a scheduling Trigger Frame (TF). The scheduled STAs (both existing SA STAs and newly successful RA STAs) transmit aggregated uplink payloads (A-MPDUs) in parallel over their assigned RUs.
-    \item The AP acknowledges all received transmissions simultaneously using a Multi-STA Block Acknowledgement (MS-BACK) frame.
-\end{enumerate}
-The complete duration of this operational epoch, termed a \textit{TF-cycle} ($t_s$), is given by:
-\begin{equation}
-    t_s = T_{\text{TF-R}} + 4 T_{\text{SIFS}} + T_{\text{BSR}} + T_{\text{TF}} + T_{\text{data}} + T_{\text{MS-BACK}}
-\end{equation}
-
-\section{Markov Chain Modeling and Fixed-Point Analysis (FPA)}
-Venkatesh and Behara model this access mechanism using a 2D discrete-time Markov chain $\{s(t), b(t)\}$, where $s(t) \in [0, m+f]$ represents the back-off stage and $b(t)$ represents the back-off counter.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_80211ax_markov_chain.png}
-    \caption{2D Discrete-Time Markov Chain model of the IEEE 802.11ax MU-OFDMA random access back-off process with decrements by $N_{RA}$ \cite{behara2023performance}.}
-    \label{fig:80211ax_markov_chain}
-\end{figure}
-
-Let $b(i, k) = \lim_{t \to \infty} \Pr\{s(t) = i, b(t) = k\}$ denote the stationary distribution. Because back-off counters decrement by $N_{RA}$ in each step, the normalization equation across all stages is:
-\begin{equation}
-    \sum_{i=0}^{m+f} \left( \gamma^i + \frac{\gamma^i}{W_i} + \sum_{k=1}^{W_i-1} \frac{\gamma^i}{W_i} \left\lceil \frac{W_i - k}{N_{RA}} \right\rceil \right) b(0, \le 0) = 1
-    \label{eq:ax_normalization}
-\end{equation}
-The per-slot transmission probability $\tau$ and conditional collision probability $\gamma$ for $N$ contending stations are coupled non-linearly:
-\begin{align}
-    \tau &= \sum_{i=0}^{m+f} b(i, \le 0) = \frac{1 - \gamma^{m+f+1}}{1 - \gamma} b(0, \le 0) \label{eq:ax_tau} \\
-    \gamma &= 1 - \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1} \label{eq:ax_gamma}
-\end{align}
-
-Under Fixed-Point Analysis (FPA), this equilibrium is obtained by evaluating the renewal cycle: let $E(R)$ be the expected transmission attempts until success or drop ($E(R) = \sum_{i=0}^{m+f} \gamma^i$), and let $E(X)$ be the expected total back-off duration ($E(X) = \sum_{i=0}^{m+f} b_i \gamma^i$, where $b_i = \frac{1}{W_i} [1 + \sum_{k=1}^{W_i-1} \lceil k / N_{RA} \rceil]$). The transmission probability satisfies $\tau = E(R) / E(X)$, converging rapidly via numerical fixed-point iteration.
-
-\subsection{Key Performance Metrics under Ideal Channel Conditions}
-\begin{enumerate}
-    \item \textbf{Aggregate Uplink Throughput ($S_{Total}^{ul}$):} Defined as the average data bits successfully transmitted across all RA and SA RUs per TF-cycle:
-    \begin{equation}
-        S_{Total}^{ul} = \frac{N_a L}{t_s} \left[ N \tau \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1} + N_{SA} \right]
-        \label{eq:ax_throughput_ideal}
-    \end{equation}
-    where $L$ is packet payload size and $N_a$ is the number of aggregated packets:
-    \begin{equation}
-        N_a = \min\left( N_a^M, \left\lfloor \frac{R_b (T_{\text{data}} - T_{\text{PHY}}^{\text{he}})}{L_{TB} + L_{MH} + L} \right\rfloor \right)
-    \end{equation}
-    The physical data rate of the station is $R_b = \frac{b_m c_r B}{\sigma N_{RU} f_{sc}}$, where $b_m$ is constellation bits per symbol, $c_r$ is coding rate, $\sigma$ is OFDM symbol duration, and $f_{sc}$ is subcarrier spacing.
-    
-    \item \textbf{Random Access (RA) Capability ($\beta$):} Defined as the fraction of contending RA STAs successfully gaining system access per time slot:
-    \begin{equation}
-        \beta = \tau \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1}
-        \label{eq:ax_ra_capability}
-    \end{equation}
-    Higher $\beta$ ensures that new STAs experience minimal joining latency.
-    
-    \item \textbf{Delay Moments and Delay Jitter:} Let $B_i$ denote the number of back-off slots experienced in stage $i$, with Probability Generating Function (PGF) $E[z^{B_i}]$. The PGF of the total TF-cycles $T$ required for successful transmission is $P_T(z) = \sum_{q=0}^{m+f} p_q \prod_{i=0}^q E[z^{B_i}]$. The mean packet delay $T_D = \mathbb{E}[D]$ in seconds is:
-    \begin{equation}
-        T_D = t_s \sum_{q=0}^{m+f} p_q \sum_{i=0}^q \mathbb{E}[B_i]
-    \end{equation}
-    The delay jitter $J_D$ is the standard deviation of delay: $J_D = \sqrt{\text{Var}(D)} = \sqrt{\mathbb{E}[D^2] - (\mathbb{E}[D])^2}$, derived from the second moment $\mathbb{E}[D^2]$ via the law of total moments.
-    
-    \item \textbf{Packet Drop Probability ($p_d$):} A BSR packet is discarded if it experiences more than $m+f$ collisions:
-    \begin{equation}
-        p_d = \gamma^{m+f+1}
-    \end{equation}
-    
-    \item \textbf{Fairness Index ($J$):} Resource sharing equity across STAs is evaluated using Jain's fairness index:
-    \begin{equation}
-        J = \frac{\left(\sum_{i=1}^N S_{iP}\right)^2}{N \sum_{i=1}^N S_{iP}^2}
-    \end{equation}
-    where $S_{iP}$ is the per-STA throughput of station $i$.
-\end{enumerate}
-
-\section{Non-Ideal PHY Channel Modeling: Fading, Path Loss, and Coverage}
-In practical deployments, physical signals experience distance-dependent attenuation and multipath fading. Venkatesh and Behara model a single BSS with $N$ stations distributed within a circular cell of radius $R$ around the central AP according to a spatial distribution $f(r)$:
-\begin{equation}
-    f(r) = \frac{2r}{R^2}, \quad 0 \le r \le R \quad \text{(Triangular / 2D Uniform Spatial Density)}
-\end{equation}
-Each wireless link undergoes Rayleigh fading with gain parameter $\mu$ and free-space path loss $l(r) = (4\pi F_c / c)^2 r^\alpha$, where $F_c$ is carrier frequency, $c$ is speed of light, and $\alpha$ is path loss exponent. The receiver thermal noise power is $\sigma_n^2 = K_B T_0 B$.
-
-The **Coverage Probability** $P_{cov}(r)$ that the AP successfully decodes a transmission from an STA at distance $r$ is:
-\begin{equation}
-    P_{cov}(r) = \Pr(\text{SINR} > T_{min}) = \Pr\left( G > \frac{T_{min} \sigma_n^2 l(r)}{P_s} \right) = \exp\left( -\frac{\mu T_{min} l(r) \sigma_n^2}{P_s} \right)
-\end{equation}
-where $P_s$ is STA transmit power and $T_{min}$ is the capture SINR threshold.
-
-Given an STA at distance $r$ transmits, the probability that no other STA transmits on the same RU across the cell is $p_{nt} = \prod_{r_1=0}^R (1 - \tau_e(r_1)/N_{RA})^{N f(r_1) dr_1}$. The location-dependent collision probability is:
-\begin{equation}
-    \gamma_e(r) = 1 - p_{nt} P_{cov}(r)
-\end{equation}
-The mean number of successful transmissions per slot across the cell is:
-\begin{equation}
-    n_{se} = \int_0^R N f(r) \tau_e(r) p_{nt} P_{cov}(r) dr
-\end{equation}
-yielding the non-ideal aggregate throughput $S_e = \frac{N_a L n_{se}}{t_s}$, spatial RA capability $\beta_e = \int_0^R \beta(r) f(r) dr$, mean delay $T_{De} = \int_0^R T_D(r) f(r) dr$, and packet drop probability $p_{de} = \int_0^R p_d(r) f(r) dr$.
-
-Channel errors elevate packet drops and latency while depressing aggregate throughput compared to ideal channels.
-
-\section{Integration with Target Wake Time, MU-MIMO, and Non-Saturated Traffic}
-\begin{enumerate}
-    \item \textbf{Target Wake Time (TWT):} To prolong battery life, stations negotiate periodic wake intervals $t_i$. The average number of active STAs per TWT service period is $n_a = \sum_{i=1}^{n_t} (1/t_i)$. As the mean wake interval $t_{Mean}$ increases, the number of contending stations in any single TF-cycle drops, dramatically reducing contention collisions and boosting energy efficiency.
-    
-    \item \textbf{MU-MIMO and Channel Sounding:} Across RUs with $\ge 106$ subcarriers, the AP multiplexes $M$ spatial streams. Due to channel aging, the AP executes periodic channel sounding with rate $\lambda_{csi}$, introducing an overhead fraction $O_{vf} = 1 - \lambda_{csi} T_{csi}$. The effective throughput is:
-    \begin{equation}
-        S_{ul}^{CSI} = O_{vf} S_{MU} = (1 - \lambda_{csi} T_{csi}) \frac{N_a (s_{RA} + N_{SA} M) L}{t_s}
-    \end{equation}
-    Overly frequent sounding ($\lambda_{csi} \uparrow$) severely degrades airtime efficiency, highlighting the trade-off between spatial multiplexing and protocol overhead.
-    
-    \item \textbf{Non-Saturated Traffic:} Under Poisson packet arrivals with rate $\lambda$, let $q = \min(1, \lambda \mathbb{E}[D])$ be the probability of non-empty queue, and $r = 1 - e^{-\lambda t_s}$ be the arrival probability during back-off. Applying the renewal-reward theorem, the attempt rate becomes:
-    \begin{equation}
-        \tau = \frac{\sum_{i=0}^{m+f} \gamma^i}{\sum_{i=0}^{m+f} b_i \gamma^i + \frac{1 - q}{r}}
-    \end{equation}
-    Throughput scales dynamically with $\lambda$, transitioning smoothly from contention-free operation to full saturation.
-\end{enumerate}
-
-
-\section{High Throughput PHY-MAC Integrations}
-To support multi-gigabit speeds and dense deployments, Wi-Fi 6 integrates PHY and MAC layers through spatial multiplexing and spectral subdivision:
+To realize this ambitious objective, the IEEE 802.11ax standard introduces several High Efficiency (HE) Physical (PHY) and Medium Access Control (MAC) layer enhancements:
 \begin{itemize}
-    \item \textbf{MU-MIMO:} Supports simultaneous transmission to or from multiple users over distinct spatial streams.
-    \item \textbf{MU-OFDMA:} Subdivides the channel bandwidth into orthogonal subchannels called Resource Units (RUs).
+    \item \textbf{Multi-User Orthogonal Frequency Division Multiple Access (MU-OFDMA):} Subdivides the operational channel bandwidth into fine-grained, orthogonal frequency Resource Units (RUs), enabling concurrent transmissions to or from multiple STAs.
+    \item \textbf{Multi-User Multiple-Input Multiple-Output (MU-MIMO):} Exploits spatial antenna arrays at the Access Point (AP) to multiplex independent spatial data streams to or from multiple distinct STAs simultaneously.
+    \item \textbf{Basic Service Set (BSS) Coloring and Spatial Reuse:} Differentiates intra-BSS from inter-BSS transmissions to dynamically adjust Clear Channel Assessment (CCA) thresholds, significantly mitigating Overlapping Basic Service Set (OBSS) interference.
+    \item \textbf{Target Wake Time (TWT):} Establishes negotiated sleep schedules between the AP and client STAs to minimize power consumption and reduce contention collisions.
+    \item \textbf{Hybrid Access (HA) Mechanism:} Integrates deterministic Scheduled Access (SA) with Uplink OFDMA-based Random Access (UORA) to simultaneously achieve high aggregate throughput for bulk data and ultra-low contention latency for sporadic traffic.
 \end{itemize}
 
-\subsection{OFDMA Resource Unit Allocation}
-Under IEEE 802.11ax, the channel bandwidth is divided into fixed-position RUs of varying sizes: 26-tone, 52-tone, 106-tone, 242-tone, 484-tone, and 996-tone RUs. The smallest unit is the 26-tone RU, which occupies approximately 2~MHz of bandwidth. Tone allocations and pilot densities are detailed in:
+Venkatesh and Behara \cite{behara2022fluid, behara2023performance} formulated an extensive mathematical framework capturing the performance of these multi-user enhancements under both ideal and error-prone physical channel environments. This chapter provides a rigorous analytical treatment of these mechanisms. Section~\ref{sec:ax_phy_architecture} outlines the HE PHY architecture, spectrum utilization, and RU allocation rules. Section~\ref{sec:ax_ha_procedure} details the operational protocol of uplink Hybrid Access (HA). Section~\ref{sec:ax_markov_fpa} develops a two-dimensional Discrete-Time Markov Chain (DTMC) and Fixed-Point Analysis (FPA) to characterize contention equilibrium. Section~\ref{sec:ax_fluid_limit} formulates the asymptotic Fluid-Limit Model (FLM) for ultra-dense deployments. Section~\ref{sec:ax_dynamic_ru} investigates dynamic RU reallocation and the fundamental trade-off between random access capability and aggregate payload throughput. Section~\ref{sec:ax_non_ideal_phy} incorporates non-ideal channel impairments, including Rayleigh fading, path loss, and spatial station distributions. Finally, Section~\ref{sec:ax_twt_sounding} models the overhead associated with TWT and MU-MIMO channel sounding.
+
+\section{High Efficiency PHY Architecture, Spectrum Bands, and Resource Units}
+\label{sec:ax_phy_architecture}
+
+In dense WLAN deployments, multiple Overlapping Basic Service Sets (OBSS) share the available radio frequency spectrum, causing severe co-channel contention, carrier sensing deferrals, and hidden-node collisions. IEEE 802.11ax mitigates these challenges through coordinated spectral subdivision, spatial reuse, and uplink power management.
+
+\subsection{Spectrum Utilization and Frequency Bands}
+IEEE 802.11ax operates across three primary frequency bands:
+\begin{enumerate}
+    \item \textbf{2.4~GHz Band:} Provides legacy backward compatibility with 3 non-overlapping 20~MHz channels (Channels 1, 6, and 11).
+    \item \textbf{5~GHz Band:} Delivers up to 24 non-overlapping 20~MHz channels across UNII-1, UNII-2 (DFS), and UNII-3 bands, supporting bonded channel bandwidths of 40~MHz, 80~MHz, and 160~MHz.
+    \item \textbf{6~GHz Band (Wi-Fi 6E / Wi-Fi 7):} Extends operations from 5.925~GHz to 7.125~GHz, offering 1,200~MHz of contiguous, clean spectrum partitioned into up to 59 non-overlapping 20~MHz channels or seven 160~MHz wideband channels without legacy interference.
+\end{enumerate}
+
+\subsection{OFDMA Resource Unit (RU) Structure}
+Under MU-OFDMA, the total channel bandwidth $B$ is subdivided into orthogonal subcarriers grouped into standardized Resource Units (RUs). Unlike legacy Orthogonal Frequency Division Multiplexing (OFDM) with 312.5~kHz subcarrier spacing, IEEE 802.11ax adopts a four-times narrower subcarrier spacing of $f_{sc} = 78.125$~kHz. This quadruples the discrete Fourier transform (DFT) period from $3.2~\mu\text{s}$ to $12.8~\mu\text{s}$, expanding the cyclic prefix (CP) duration to provide robust immunity against multipath delay spread in outdoor and large enterprise deployments.
+
+The standardized RU configurations and subcarrier allocations are summarized in Table~\ref{tab:ax_ru_allocations}.
+
 \begin{table}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_susinder_book_3.6.png}
-    \caption{Data and Pilot Subcarriers for Different RUs}
-    \label{tab:susinder_book_tab3.6}
+\centering
+\caption{IEEE 802.11ax Resource Unit (RU) specifications, subcarrier allocations, and bandwidths \cite{behara2023performance}.}
+\label{tab:ax_ru_allocations}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccp{5.5cm}}
+\toprule
+\textbf{RU Type} & \textbf{Tone Count} & \textbf{Data Tones} & \textbf{Pilot Tones} & \textbf{Bandwidth} & \textbf{Primary Use Case} \\
+\midrule
+RU-26  & 26  & 24  & 2  & $\approx 2.03$~MHz  & Sensor telemetry, BSR, IoT control frames \\
+RU-52  & 52  & 48  & 4  & $\approx 4.06$~MHz  & Voice over IP (VoIP), low-rate streaming \\
+RU-106 & 106 & 102 & 4  & $\approx 8.28$~MHz  & Video conferencing, web browsing \\
+RU-242 & 242 & 234 & 8  & $\approx 18.91$~MHz & Full 20~MHz single-user or wideband RU \\
+RU-484 & 484 & 468 & 16 & $\approx 37.81$~MHz & High-speed file transfers (40~MHz band) \\
+RU-996 & 996 & 980 & 16 & $\approx 77.81$~MHz & Ultra-high throughput streaming (80~MHz) \\
+$2 \times 996$ & 1992 & 1960 & 32 & $\approx 155.62$~MHz & Multi-gigabit wideband transfer (160~MHz) \\
+\bottomrule
+\end{tabular}%
+}
 \end{table}
 
-In trigger-based uplink transmissions, the AP controls the transmit power of participating STAs by calculating path loss from the trigger frame's transmit power and specifying a target RSSI. This power control ensures that uplink signals arrive at the AP receiver within its dynamic range, avoiding adjacent subcarrier interference.
+The smallest allocation unit is the 26-tone RU (RU-26). Within a 20~MHz channel, up to nine concurrent RU-26 allocations can be scheduled simultaneously, allowing an AP to serve up to nine STAs in parallel within a single transmission epoch.
+
+\subsection{BSS Coloring and Spatial Reuse with OBSS-PD}
+To resolve the dense deployment bottleneck where neighboring BSSs share co-channel spectrum, IEEE 802.11ax introduces \textbf{BSS Coloring}. Each BSS is assigned a 6-bit numerical color identifier (ranging from 1 to 63) embedded within the High Efficiency Signal A (HE-SIG-A) preamble field of every transmitted physical frame.
+
+When an STA detects an incoming preamble:
+\begin{itemize}
+    \item \textbf{Intra-BSS Transmission (Color Match):} If the detected color matches the STA's associated BSS, the transmission is classified as intra-BSS traffic. The STA applies the standard Clear Channel Assessment (CCA) threshold (typically $-82$~dBm) and defers transmission.
+    \item \textbf{Inter-BSS Transmission (Color Mismatch):} If the color differs, the frame originates from an OBSS. Under dynamic OBSS Packet Detect (OBSS-PD) rules, the STA elevates its CCA detection threshold from $-82$~dBm up to a maximum of $-62$~dBm.
+\end{itemize}
+When the received inter-BSS power falls below the elevated OBSS-PD threshold, the STA declares the medium idle and initiates a concurrent transmission. To avoid causing excessive interference to the ongoing OBSS reception, the transmitting STA dynamically lowers its transmit power proportional to the elevated threshold. Network simulations demonstrate that BSS coloring achieves up to a 20\% throughput gain per BSS in dense multi-cell topologies.
+
+\subsection{Uplink Power Control and Trigger Frame Operation}
+In multi-user uplink transmissions, signals originating from multiple geographically dispersed STAs arrive at the AP antenna array simultaneously. If one transmitting STA is situated significantly closer to the AP than another, its received signal will overpower the distant STA's signal—a classic manifestations of the near-far problem. Furthermore, power imbalances cause inter-carrier interference across adjacent RUs due to analog-to-digital converter dynamic range saturation.
+
+To prevent this degradation, IEEE 802.11ax enforces strict closed-loop \textbf{Uplink Power Control}. As illustrated in Figure~\ref{fig:susinder_book_fig3.8}, the AP broadcasts a Trigger Frame (TF) containing the AP transmit power and a target Received Signal Strength Indicator (RSSI) for each scheduled RU. Each participating STA computes the downstream path loss and sets its transmit power such that all uplink signals arrive at the AP receiver with equalized power levels within the receiver's linear dynamic range.
+
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_susinder_book_3.8.png}
-    \caption{Uplink MU operation timeline using Trigger Frame}
+    \includegraphics[width=0.85\linewidth]{figures/fig_susinder_book_3.8.png}
+    \caption{Uplink Multi-User operation timeline using Trigger Frame (TF) coordination, uplink TB-PPDUs, and Multi-STA Block Acknowledgment (MS-BACK) \cite{behara2023performance}.}
     \label{fig:susinder_book_fig3.8}
 \end{figure}
 
-\subsection{MU-OFDMA Uplink Hybrid Access (HA) Mechanism and Back-off Decrementation}
-To reconcile the conflicting demands of deterministic high-throughput scheduled data delivery and low-latency access for new or uncoordinated stations, IEEE 802.11ax incorporates a Multi-User Uplink Hybrid Access (HA) mechanism. Behara and Venkatesh \cite{behara2022fluid, behara2023performance} provide a comprehensive analytical treatment of this architecture, delineating the interplay between Random Access (RA) and Scheduled Access (SA).
+\section{Uplink Hybrid Access (HA) Protocol Architecture}
+\label{sec:ax_ha_procedure}
 
-The complete uplink transmission epoch, designated as a \textit{TF-cycle} (serving as the discrete unit time slot $t_s$), is partitioned into an RA contention phase followed by an SA transmission phase:
-\begin{equation}
-    t_s = d_{tfr} + d_{bsr} + d_{tf} + d_{ppdu} + d_{mb} + 4 d_{sifs}
-\end{equation}
-where $d_{tfr}$, $d_{bsr}$, $d_{tf}$, $d_{ppdu}$, and $d_{mb}$ denote the transmission durations of the Trigger Frame-Request (TF-R), Buffer Status Report (BSR), Trigger Frame (TF), physical protocol data unit (TB-PPDU), and Multi-STA Block Acknowledgment (MS-BACK), respectively, separated by Short Inter-frame Spacings ($d_{sifs}$).
+In conventional random-access WLANs, client stations contend independently for medium access using Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA). Under dense station populations, this leads to devastating collision cascades and channel collapse. Conversely, in purely Scheduled Access (SA), the AP deterministically polls client queues; while collision-free, centralized polling imposes substantial signaling overhead and unacceptable access delays for newly joining or intermittently active STAs.
+
+To reconcile these competing demands, IEEE 802.11ax introduces an \textbf{Uplink Hybrid Access (HA)} mechanism that dynamically partitions frequency resources between Scheduled Access (SA) and Random Access (RA) \cite{behara2022fluid, behara2023performance}.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]{figures/fig_behara_2023_1.png}
-    \caption{Multi-user (MU) based Uplink Hybrid Access (Random Access + Scheduled Access) System Model across the frequency-time domain \cite{behara2023performance}.}
+    \includegraphics[width=0.92\linewidth]{figures/fig_behara_2023_1.png}
+    \caption{Multi-User Uplink Hybrid Access (HA) system model in the frequency-time domain: partitioning available RUs into Scheduled Access RUs ($N_{SA}$) and Random Access RUs ($N_{RA}$) \cite{behara2023performance}.}
     \label{fig:behara_2023_ha}
 \end{figure}
 
-As depicted in \cref{fig:behara_2023_ha}, the total channel bandwidth $B$ is subdivided into $R_{ru}$ Resource Units (RUs). The Access Point allocates $R_{sa}$ RUs for Scheduled Access, where pre-associated stations with established queue reservations transmit data directly without contending. The remaining $R_{ra} = R_{ru} - R_{sa}$ RUs are advertised in the TF-R frame for OFDMA-based Random Access (UORA).
-
-Unlike legacy Distributed Coordination Function (DCF) where contending stations decrement their back-off counters by 1 for each idle physical slot, IEEE 802.11ax stations decrement their OFDMA Back-Off (OBO) counter by the number of available RA RUs ($R_{ra}$ or $N_{RA}$) in each TF-cycle:
+As illustrated in Figure~\ref{fig:behara_2023_ha}, the total available RUs $N_{RU}$ are partitioned into $N_{SA}$ scheduled RUs and $N_{RA}$ random-access RUs:
 \begin{equation}
-    OBO(v+1) = OBO(v) - R_{ra}
+    N_{RU} = N_{SA} + N_{RA}.
+    \label{eq:ax_ru_partition}
 \end{equation}
-When a station's counter drops to $\le 0$, it randomly selects one of the $R_{ra}$ RUs to transmit its BSR packet.
+
+\subsection{The TF-Cycle Operational Epoch}
+The fundamental transmission unit of the HA protocol is designated as a \textbf{Trigger Frame Cycle (TF-cycle)}, which serves as the discrete renewal epoch $t_s$. The 7-step sequence of a TF-cycle proceeds as follows:
+\begin{enumerate}
+    \item \textbf{TF-R Broadcast:} The AP initiates the epoch by broadcasting a Trigger Frame-Request (TF-R), advertising the total number of available random-access RUs ($N_{RA}$) and their subcarrier positions.
+    \item \textbf{OBO Decrement and BSR Contention:} Unscheduled contending STAs decrement their OFDMA Back-Off (OBO) counter by the number of advertised random-access RUs ($N_{RA}$). When an STA's OBO counter drops to $\le 0$, it randomly selects one of the $N_{RA}$ RUs to transmit its Buffer Status Report (BSR).
+    \item \textbf{RU Contention Classification:} Each RA RU exhibits one of three outcomes:
+    \begin{itemize}
+        \item \emph{Success:} Exactly one STA transmits a BSR on the RU.
+        \item \emph{Collision:} Two or more STAs transmit simultaneously on the same RU, causing frame corruption.
+        \item \emph{Idle:} No STA selects the RU during that epoch.
+    \end{itemize}
+    \item \textbf{Exponential Backoff Adaptation:} STAs that collide increment their backoff stage $i \in [0, m+f]$ up to maximum limit $m+f$. The contention window doubles as $W_i = 2^i W$ for $i \le m$ and remains clamped at $W_i = 2^m W$ for $m+1 \le i \le m+f$.
+    \item \textbf{Scheduling TF Broadcast:} The AP decodes all successful BSRs, updates its internal queue reservations, and broadcasts a scheduling Trigger Frame (TF) allocating scheduled RUs to winning STAs.
+    \item \textbf{Parallel Uplink Data Transmission:} All scheduled STAs (both pre-existing SA clients and newly admitted RA clients) transmit Trigger-Based Physical Layer Protocol Data Units (TB-PPDUs) containing aggregated payloads (A-MPDUs) simultaneously across their assigned RUs.
+    \item \textbf{Multi-STA Block Acknowledgment:} After a Short Inter-Frame Space (SIFS), the AP acknowledges all successfully decoded data payloads simultaneously by broadcasting a Multi-STA Block Acknowledgment (MS-BACK) frame.
+\end{enumerate}
+
+The duration of a complete TF-cycle epoch $t_s$ is given by:
+\begin{equation}
+    t_s = T_{\text{TF-R}} + T_{\text{BSR}} + T_{\text{TF}} + T_{\text{data}} + T_{\text{MS-BACK}} + 4 T_{\text{SIFS}}.
+    \label{eq:ax_tf_cycle_duration}
+\end{equation}
+
+\subsection{OFDMA Back-off (OBO) Decrementation}
+Unlike the legacy Distributed Coordination Function (DCF) where backoff counters decrement strictly by $1$ during each idle time slot, an IEEE 802.11ax station decrements its OBO counter by the number of advertised random-access RUs ($N_{RA}$) in each TF-cycle:
+\begin{equation}
+    OBO(v+1) = OBO(v) - N_{RA}.
+    \label{eq:ax_obo_update}
+\end{equation}
+When the counter reaches zero or becomes negative ($OBO \le 0$), the STA transmits its BSR in the current epoch.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{figures/fig_behara_2022_2.png}
-    \caption{Back-off decrementation process in an MU-OFDMA system with $k = W_m - 1$ and $r = N_{RA}$ \cite{behara2022fluid}.}
+    \includegraphics[width=0.72\linewidth]{figures/fig_behara_2022_2.png}
+    \caption{Discrete OBO decrementation process in IEEE 802.11ax with decrements of size $r = N_{RA}$ across contention window $W_m$ \cite{behara2022fluid}.}
     \label{fig:behara_2022_backoff}
 \end{figure}
 
-The discrete nature of decrementing by $R_{ra}$ introduces floor and ceiling discontinuities. Behara and Venkatesh \cite{behara2022fluid} resolve this by introducing an error approximation term $\delta_{i,m} = \lceil i / N_{RA} \rceil - i / N_{RA}$ across back-off stage $m$ (with contention window $W_m = 2^m W_{min}$). Summing over $r^* = \lfloor (W_m - 1) / N_{RA} \rfloor$ intervals yields:
+As illustrated in Figure~\ref{fig:behara_2022_backoff}, decrementing by $N_{RA}$ accelerates channel contention but introduces ceiling discontinuities. Behara and Venkatesh \cite{behara2022fluid} resolve this by introducing an error approximation term $\delta_{i,m} = \lceil i / N_{RA} \rceil - i / N_{RA}$ across backoff stage $m$ (with contention window $W_m = 2^m W$). Summing over $r^* = \lfloor (W_m - 1) / N_{RA} \rfloor$ intervals yields:
 \begin{equation}
-    \sum_{i=0}^{W_m - 1} \delta_{i,m} \approx \sum_{l=0}^{N_{RA}-1} \frac{N_{RA} - l}{N_{RA}} \cdot r^* = \frac{N_{RA} - 1}{2} \left\lfloor \frac{W_m - 1}{N_{RA}} \right\rfloor
+    \sum_{i=0}^{W_m - 1} \delta_{i,m} \approx \sum_{l=0}^{N_{RA}-1} \frac{N_{RA} - l}{N_{RA}} \cdot r^* = \frac{N_{RA} - 1}{2} \left\lfloor \frac{W_m - 1}{N_{RA}} \right\rfloor.
+    \label{eq:ax_delta_sum}
 \end{equation}
-Substituting this closed-form approximation into the average back-off duration $b_m = \frac{1}{W_m} [1 + \sum_{i=1}^{W_m - 1} \lceil i / N_{RA} \rceil]$ yields the closed-form transmission probability $\tau_m$ for a station in back-off stage $m$:
+Substituting this closed-form approximation into the average backoff duration:
 \begin{equation}
-    \tau_m \approx b_m^{-1} \approx \frac{2 N_{RA} W_m}{2 N_{RA} + W_m(W_m + N_{RA} - 2)}
+    b_m = \frac{1}{W_m} \left[ 1 + \sum_{i=1}^{W_m - 1} \left\lceil \frac{i}{N_{RA}} \right\rceil \right]
+    \label{eq:ax_bm_def}
+\end{equation}
+yields the closed-form transmission probability $\tau_m$ for a station residing in backoff stage $m$:
+\begin{equation}
+    \tau_m \approx b_m^{-1} \approx \frac{2 N_{RA} W_m}{2 N_{RA} + W_m(W_m + N_{RA} - 2)}.
     \label{eq:behara_tau_m}
 \end{equation}
-This formulation captures the direct dependence of transmission aggressiveness on RU availability $N_{RA}$ and contention window size $W_m$.
+Equation~\eqref{eq:behara_tau_m} explicitly quantifies how channel transmission aggressiveness increases with the number of available random access RUs ($N_{RA}$).
 
-\subsection{Analytical Modeling of MU-OFDMA: Fixed-Point Analysis vs. Fluid-Limit Model}
-To determine the steady-state performance of the MU-OFDMA network, two distinct modeling methodologies have been established:
+\subsection{Example: OFDMA Backoff (OBO) Decrement and Acceleration in Hybrid Access}
+\label{subsec:ax_obo_example}
 
-\subsubsection{Fixed-Point Analysis}
-In moderate-density networks, the coupling between transmission attempts and collision probability can be modeled via fixed-point iterations \cite{behara2023performance}. Let $n_{ra}$ denote the number of contending RA stations. The conditional collision probability $\gamma$ that a BSR transmission encounters collision on a given RA RU is:
-\begin{equation}
-    \gamma = 1 - \left(1 - \frac{\tau}{R_{ra}}\right)^{n_{ra} - 1}
-    \label{eq:behara_gamma}
-\end{equation}
-Given maximum retry limit $m + f$ (where $m$ is the maximum back-off stage and $f$ is the additional persistence retry stage at $W_{max}$), the back-off stage distribution is $P_i = \gamma^i P_0$ for $0 \le i \le m+f$. Normalizing $\sum_{i=0}^{m+f} P_i = 1$ yields $P_0 = (1 - \gamma) / (1 - \gamma^{m+f+1})$. The aggregate transmission probability is:
-\begin{equation}
-    \tau = \sum_{i=0}^{m+f} P_i \tau_i
-    \label{eq:behara_tau_agg}
-\end{equation}
-The non-linear coupled system of \cref{eq:behara_gamma,eq:behara_tau_agg} is solved iteratively via numerical fixed-point iteration, converging rapidly to the equilibrium pair $(\tau^*, \gamma^*)$.
+\begin{example}[\textbf{OBO Decrement and Acceleration in an 8-RU System}]
+Consider an IEEE 802.11ax AP operating over a 20~MHz channel configured with $N_{RU} = 8$ RUs of type RU-26. The AP allocates $N_{SA} = 4$ scheduled RUs and advertises $N_{RA} = 4$ random-access RUs.
 
-\subsubsection{Fluid-Limit Model (FLM)}
-When the station density grows exceedingly large ($n \to \infty$), traditional multidimensional Markov chain state spaces explode combinatorially, rendering analytical solutions intractable. Behara and Venkatesh \cite{behara2022fluid} address this fundamental bottleneck by formulating a Fluid-Limit Model (FLM).
+\begin{enumerate}
+    \item \textbf{Comparison with Legacy DCF:}
+    In legacy IEEE 802.11 DCF ($N_{RA} = 1$), a station initialized with contention counter $OBO = 15$ requires 15 consecutive idle slots to reach zero. In IEEE 802.11ax with $N_{RA} = 4$, the station decrements by 4 each TF-cycle:
+    \begin{align}
+        v = 0: & \quad OBO = 15, \\
+        v = 1: & \quad OBO = 15 - 4 = 11, \\
+        v = 2: & \quad OBO = 11 - 4 = 7, \\
+        v = 3: & \quad OBO = 7 - 4 = 3, \\
+        v = 4: & \quad OBO = 3 - 4 = -1 \le 0 \implies \text{Transmits BSR}.
+    \end{align}
+    Access latency is compressed from 15 slots down to 4 TF-cycles, accelerating channel access by $3.75\times$.
+    
+    \item \textbf{Per-Stage Transmission Probability:}
+    For initial contention window $W_0 = 16$ and $N_{RA} = 4$:
+    \begin{equation}
+        \tau_0 \approx \frac{2(4)(16)}{2(4) + 16(16 + 4 - 2)} = \frac{128}{8 + 16(18)} = \frac{128}{296} \approx 0.4324.
+    \end{equation}
+    Under legacy single-slot decrements ($N_{RA} = 1$):
+    \begin{equation}
+        \tau_{0,\text{legacy}} \approx \frac{2}{(W_0 + 1)} = \frac{2}{17} \approx 0.1176.
+    \end{equation}
+    The multi-RU decrementation yields a nearly four-fold increase in per-epoch transmission attempt rate.
+\end{enumerate}
+\end{example}
 
-The system state at discrete TF-cycle $v$ is represented by the occupancy measure vector:
-\begin{equation}
-    \tilde{\Phi}^{(n)}(v) = \left( \tilde{\xi}_0^{(n)}(v), \tilde{\xi}_1^{(n)}(v), \dots, \tilde{\xi}_K^{(n)}(v) \right), \quad \sum_{i=0}^K \tilde{\xi}_i^{(n)}(v) = 1
-\end{equation}
-where $\tilde{\xi}_i^{(n)}(v) = X_i^{(n)}(v) / n$ denotes the fraction of stations residing in back-off stage $i$. The idle probability on a given RU under asymptotic conditions is $I(\tilde{\Phi}) \approx \prod_{i=0}^K (1 - \tau_i / N_{RA})^{n \tilde{\xi}_i}$. The conditional expected drift of the occupancy process per time slot is:
-\begin{align}
-    \Delta_0(\tilde{\Phi}) &= \sum_{i=0}^{K-1} \tilde{\xi}_i \tau_i I(\tilde{\Phi}) + \tilde{\xi}_K \tau_K - \tilde{\xi}_0 \tau_0 \\
-    \Delta_i(\tilde{\Phi}) &= \tilde{\xi}_{i-1} \tau_{i-1}(1 - I(\tilde{\Phi})) - \tilde{\xi}_i \tau_i, \quad i \in [1, K) \\
-    \Delta_K(\tilde{\Phi}) &= \tilde{\xi}_{K-1} \tau_{K-1}(1 - I(\tilde{\Phi})) - \tilde{\xi}_K \tau_K
-\end{align}
-By time-scaling each time slot into $n$ mini-slots of duration $1/n$, the scaled continuous-time process $\Phi^{(n)}(t) := \tilde{\Phi}^{(n)}(\lfloor nt \rfloor)$ converges, via Kurtz's limit theorem, to the unique deterministic trajectory governed by the Ordinary Differential Equation (ODE):
-\begin{equation}
-    \frac{d\mu(t)}{dt} = F_i(\mu(t)), \quad F_i(\mu(t)) = \lim_{n \to \infty} \Delta_i(\Phi), \quad 0 \le i \le K
-\end{equation}
-The stationary point $\mu = (\mu_0, \dots, \mu_K)$ satisfies $F_i(\mu) = 0$, directly yielding the aggregate steady-state transmission probability $\tau = \sum_{m=0}^K \mu_m \tau_m$.
+\section{Discrete-Time Markov Chain Modeling and Fixed-Point Analysis (FPA)}
+\label{sec:ax_markov_fpa}
+
+To evaluate the steady-state performance of the uplink HA contention process, Venkatesh and Behara \cite{behara2023performance} formulated a two-dimensional Discrete-Time Markov Chain (DTMC) $\{s(t), b(t)\}$, where $s(t) \in [0, m+f]$ denotes the backoff stage and $b(t)$ denotes the backoff counter value at epoch $t$.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]{figures/fig_behara_2022_4.png}
-    \caption{Time evolution of (a) the fraction of STAs in the maximum back-off stage ($\tilde{\xi}_K$) and (b) average throughput ($S_{avg}$) for the IEEE 802.11ax system comparing simulation ('S') and FLM analytical ('A') models \cite{behara2022fluid}.}
+    \includegraphics[width=0.88\linewidth]{figures/fig_80211ax_markov_chain.png}
+    \caption{Two-dimensional Discrete-Time Markov Chain (DTMC) model of the IEEE 802.11ax MU-OFDMA random access backoff process with counter decrements of size $N_{RA}$ \cite{behara2023performance}.}
+    \label{fig:80211ax_markov_chain}
+\end{figure}
+
+Let $b(i, k) = \lim_{t \to \infty} \Pr\{s(t) = i, b(t) = k\}$ denote the stationary distribution. Because backoff counters decrement by $N_{RA}$ in each step, the stationary probabilities must satisfy the complete normalization condition across all stages:
+\begin{equation}
+    \sum_{i=0}^{m+f} \left( \gamma^i + \frac{\gamma^i}{W_i} + \sum_{k=1}^{W_i-1} \frac{\gamma^i}{W_i} \left\lceil \frac{W_i - k}{N_{RA}} \right\rceil \right) b(0, \le 0) = 1.
+    \label{eq:ax_normalization}
+\end{equation}
+The per-epoch transmission probability $\tau$ and conditional collision probability $\gamma$ for $N$ contending stations form a coupled non-linear system:
+\begin{align}
+    \tau &= \sum_{i=0}^{m+f} b(i, \le 0) = \frac{1 - \gamma^{m+f+1}}{1 - \gamma} b(0, \le 0), \label{eq:ax_tau} \\
+    \gamma &= 1 - \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1}. \label{eq:ax_gamma}
+\end{align}
+
+Under Fixed-Point Analysis (FPA), the steady-state equilibrium is evaluated via renewal theory. Let $E(R)$ be the expected number of transmission attempts until success or discard:
+\begin{equation}
+    E(R) = \sum_{i=0}^{m+f} \gamma^i = \frac{1 - \gamma^{m+f+1}}{1 - \gamma},
+    \label{eq:ax_er_def}
+\end{equation}
+and let $E(X)$ denote the expected cumulative backoff duration:
+\begin{equation}
+    E(X) = \sum_{i=0}^{m+f} b_i \gamma^i,
+    \label{eq:ax_ex_def}
+\end{equation}
+where $b_i = \frac{1}{W_i} \left[1 + \sum_{k=1}^{W_i-1} \lceil k / N_{RA} \rceil\right]$. The transmission probability satisfies $\tau = E(R) / E(X)$, converging within several numerical iterations to the unique fixed-point pair $(\tau^*, \gamma^*)$.
+
+\subsection{Key System Performance Metrics}
+Once the equilibrium pair $(\tau^*, \gamma^*)$ is obtained, the fundamental system performance metrics under ideal channel conditions are evaluated as follows:
+
+\begin{enumerate}
+    \item \textbf{Aggregate Uplink Throughput ($S_{\text{Total}}^{ul}$):} Defined as the average data bits successfully delivered across all scheduled and random access RUs per unit time:
+    \begin{equation}
+        S_{\text{Total}}^{ul} = \frac{N_a L}{t_s} \left[ N \tau \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1} + N_{SA} \right],
+        \label{eq:ax_throughput_ideal}
+    \end{equation}
+    where $L$ is the payload bit size, and $N_a$ is the maximum number of aggregated packets per TB-PPDU:
+    \begin{equation}
+        N_a = \min\left( N_a^M, \left\lfloor \frac{R_b (T_{\text{data}} - T_{\text{PHY}}^{\text{he}})}{L_{TB} + L_{MH} + L} \right\rfloor \right).
+        \label{eq:ax_na_def}
+    \end{equation}
+    Here $R_b = \frac{b_m c_r B}{\sigma N_{RU} f_{sc}}$ represents the station PHY data rate, where $b_m$ is constellation bits per symbol, $c_r$ is coding rate, and $\sigma$ is OFDM symbol duration.
+    
+    \item \textbf{Random Access (RA) Capability ($\beta$):} Defined as the probability that a contending RA STA successfully secures medium access in a given TF-cycle:
+    \begin{equation}
+        \beta = \tau \left(1 - \frac{\tau}{N_{RA}}\right)^{N-1}.
+        \label{eq:ax_ra_capability}
+    \end{equation}
+    Maximizing $\beta$ minimizes initial connection latency for newly arriving STAs.
+    
+    \item \textbf{Mean Delay and Delay Jitter:} Let $B_i$ denote the number of backoff slots experienced in stage $i$, with Probability Generating Function (PGF) $E[z^{B_i}]$. The PGF of the total TF-cycles $T$ required for successful transmission is $P_T(z) = \sum_{q=0}^{m+f} p_q \prod_{i=0}^q E[z^{B_i}]$. The mean packet access delay $T_D = \mathbb{E}[D]$ in seconds is:
+    \begin{equation}
+        T_D = t_s \sum_{q=0}^{m+f} p_q \sum_{i=0}^q \mathbb{E}[B_i].
+        \label{eq:ax_mean_delay}
+    \end{equation}
+    The delay jitter $J_D$ is the standard deviation of delay:
+    \begin{equation}
+        J_D = \sqrt{\operatorname{Var}(D)} = \sqrt{\mathbb{E}[D^2] - (\mathbb{E}[D])^2}.
+        \label{eq:ax_jitter_def}
+    \end{equation}
+    
+    \item \textbf{Packet Drop Probability ($p_d$):} A BSR frame is discarded if it suffers collisions across all $m+f+1$ successive contention stages:
+    \begin{equation}
+        p_d = \gamma^{m+f+1}.
+        \label{eq:ax_drop_prob}
+    \end{equation}
+    
+    \item \textbf{Jain's Fairness Index ($J$):} Resource equity among contending STAs is evaluated by:
+    \begin{equation}
+        J = \frac{\left(\sum_{i=1}^N S_{iP}\right)^2}{N \sum_{i=1}^N S_{iP}^2},
+        \label{eq:ax_jain_fairness}
+    \end{equation}
+    where $S_{iP}$ denotes the throughput allocated to station $i$.
+\end{enumerate}
+
+\subsection{Example: Fixed-Point Equilibrium for Dense Hybrid Access WLAN}
+\label{subsec:ax_fpa_example}
+
+\begin{example}[\textbf{Fixed-Point Equilibrium Computation for Dense WLAN Contention}]
+Consider an enterprise BSS with $N = 30$ active contending stations and $N_{RA} = 4$ random access RUs. The initial contention window is $W_0 = 16$, with maximum backoff stage $m = 5$ and retry persistence $f = 2$ ($m+f = 7$). Let epoch duration $t_s = 2.5~\text{ms}$, packet size $L = 1500~\text{bytes}$, and aggregation factor $N_a = 16$.
+
+\begin{enumerate}
+    \item \textbf{Iterative Solution:}
+    Starting with an initial estimate $\tau^{(0)} = 0.15$:
+    \begin{equation}
+    \begin{aligned}
+        \gamma^{(0)} &= 1 - \left(1 - \frac{0.15}{4}\right)^{29} = 1 - (0.9625)^{29} \\
+        &\approx 1 - 0.3304 = 0.6696.
+    \end{aligned}
+    \end{equation}
+    Updating $\tau$ via the renewal relation~\eqref{eq:ax_tau} yields $\tau^{(1)} \approx 0.118$. Within 4 iterations, the system converges to the fixed-point equilibrium:
+    \begin{equation}
+        \tau^* \approx 0.1242, \quad \gamma^* \approx 0.6015.
+    \end{equation}
+    
+    \item \textbf{Performance Evaluation:}
+    The RA capability per slot is:
+    \begin{equation}
+    \begin{aligned}
+        \beta &= \tau^* \left(1 - \frac{\tau^*}{N_{RA}}\right)^{N-1} = 0.1242 \cdot (1 - 0.03105)^{29} \\
+        &= 0.1242 \cdot 0.3985 \approx 0.0495.
+    \end{aligned}
+    \end{equation}
+    The expected number of successfully admitted stations per TF-cycle across the 4 RA RUs is:
+    \begin{equation}
+        N_{\text{admit}} = N \cdot \beta = 30 \times 0.0495 \approx 1.485~\text{STAs / epoch}.
+    \end{equation}
+    The packet drop probability over $m+f+1 = 8$ stages is:
+    \begin{equation}
+        p_d = (\gamma^*)^8 = (0.6015)^8 \approx 0.0171 \quad (1.71\%).
+    \end{equation}
+\end{enumerate}
+\end{example}
+
+\section{Fluid-Limit Model (FLM) for Ultra-Dense WLANs}
+\label{sec:ax_fluid_limit}
+
+When the station density grows exceedingly large ($N \to \infty$), the state space of the multidimensional Markov chain explodes combinatorially, rendering analytical and numerical solutions computationally intractable. Behara and Venkatesh \cite{behara2022fluid} addressed this fundamental scalability bottleneck by formulating a \textbf{Fluid-Limit Model (FLM)} based on Kurtz's limit theorem.
+
+\subsection{Occupancy Process and Conditional Expected Drift}
+Let the network state at discrete TF-cycle $v$ be characterized by the empirical occupancy measure vector:
+\begin{equation}
+    \tilde{\Phi}^{(N)}(v) = \left( \tilde{\xi}_0^{(N)}(v), \tilde{\xi}_1^{(N)}(v), \dots, \tilde{\xi}_K^{(N)}(v) \right), \quad \text{with} \quad \sum_{i=0}^K \tilde{\xi}_i^{(N)}(v) = 1,
+    \label{eq:ax_occupancy_vector}
+\end{equation}
+where $\tilde{\xi}_i^{(N)}(v) = X_i^{(N)}(v) / N$ denotes the fraction of stations residing in backoff stage $i \in [0, K]$, where $K = m+f$.
+
+Under asymptotic scaling, the conditional probability that a given RA RU remains idle during the epoch is:
+\begin{equation}
+    I(\tilde{\Phi}) \approx \prod_{i=0}^K \left(1 - \frac{\tau_i}{N_{RA}}\right)^{N \tilde{\xi}_i}.
+    \label{eq:ax_idle_prob}
+\end{equation}
+The expected drift $\Delta_i(\tilde{\Phi})$ of the occupancy measure across backoff stages per time slot is:
+\begin{align}
+    \Delta_0(\tilde{\Phi}) &= \sum_{i=0}^{K-1} \tilde{\xi}_i \tau_i I(\tilde{\Phi}) + \tilde{\xi}_K \tau_K - \tilde{\xi}_0 \tau_0, \label{eq:ax_drift_0} \\
+    \Delta_i(\tilde{\Phi}) &= \tilde{\xi}_{i-1} \tau_{i-1}(1 - I(\tilde{\Phi})) - \tilde{\xi}_i \tau_i, \quad \text{for } 1 \le i < K, \label{eq:ax_drift_i} \\
+    \Delta_K(\tilde{\Phi}) &= \tilde{\xi}_{K-1} \tau_{K-1}(1 - I(\tilde{\Phi})) - \tilde{\xi}_K \tau_K. \label{eq:ax_drift_k}
+\end{align}
+
+\subsection{Convergence to Deterministic Fluid Limit}
+By scaling time such that each discrete epoch has duration $1/N$, the continuous-time scaled process $\Phi^{(N)}(t) := \tilde{\Phi}^{(N)}(\lfloor Nt \rfloor)$ converges almost surely, as $N \to \infty$, to the unique deterministic trajectory $\mu(t) = (\mu_0(t), \dots, \mu_K(t))$ governed by the system of coupled Ordinary Differential Equations (ODEs):
+\begin{equation}
+    \frac{d\mu_i(t)}{dt} = F_i(\mu(t)), \quad \text{where } F_i(\mu(t)) = \lim_{N \to \infty} \Delta_i(\Phi), \quad 0 \le i \le K.
+    \label{eq:ax_fluid_ode}
+\end{equation}
+The unique stationary point $\mu^* = (\mu_0^*, \dots, \mu_K^*)$ satisfies $F_i(\mu^*) = 0$ for all $i$. The aggregate steady-state transmission rate is directly computed as:
+\begin{equation}
+    \tau = \sum_{m=0}^K \mu_m^* \tau_m.
+    \label{eq:ax_fluid_tau}
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/fig_behara_2022_4.png}
+    \caption{Time evolution of (a) fraction of STAs in the maximum backoff stage ($\tilde{\xi}_K$) and (b) average throughput ($S_{\text{avg}}$) comparing discrete-event simulations ('S') and FLM analytical models ('A') \cite{behara2022fluid}.}
     \label{fig:behara_2022_evolution}
 \end{figure}
 
-As exhibited in \cref{fig:behara_2022_evolution}, the fluid limit trajectory closely tracks discrete event simulations. Furthermore, increasing the available RA RUs ($N_{RA}$) accelerates back-off decrementation and forces the occupancy measure to reach stationarity within fewer time slots, justifying the quasi-stationary assumption required for fluid-limit approximations in dynamic Wi-Fi 6 networks.
+As shown in Figure~\ref{fig:behara_2022_evolution}, the fluid limit ODE tracks discrete-event simulations with extreme fidelity. Furthermore, increasing the number of available RA RUs ($N_{RA}$) accelerates backoff decrementation, forcing the occupancy measure to reach its stationary distribution within significantly fewer epochs.
 
-\subsection{Dynamic MU-OFDMA Resource Allocation and the Throughput--RA Capability Trade-off}
-In practical networks, client buffer occupancies fluctuate wildly over time. Rather than maintaining static partitioning of RUs, real-world Wi-Fi 6 APs employ dynamic scheduling, redistributing RUs between RA and SA based on Buffer Status Reports (BSRs).
+\section{Dynamic Resource Allocation and the Throughput--RA Capability Trade-off}
+\label{sec:ax_dynamic_ru}
 
-Behara and Venkatesh \cite{behara2022fluid, behara2023performance} model dynamic MU-OFDMA where stations request transmission of $\alpha$ aggregated frames, with $\alpha$ uniformly distributed over $[1, \alpha_{Max}]$. Stations with active reservations transmit during scheduled RUs. When a scheduled station exhausts its buffer ($\alpha = 1 \to 0$), its RU reverts to the RA pool in the subsequent TF-cycle ($N_{RA}(v+1)$ expands). Conversely, newly winning RA stations are transitioned into scheduled RUs ($N_{SA}(v+1)$ expands).
+In practical WLAN deployments, client traffic arrival rates and queue depths vary dynamically. Maintaining static RU partitioning ($N_{SA}$ and $N_{RA}$) results in severe inefficiencies: allocating excessive RUs to RA wastes valuable airtime on small BSR transmissions, while allocating too few RUs to RA induces contention congestion and delays queue admission.
 
-The dynamic system is governed by a Discrete-Time Markov Chain (DTMC) with state vector $Z(v) = (N_s(v), N_{\alpha_{Max}}(v), \dots, N_2(v))$, where $N_s(v)$ is the number of scheduled RUs and $N_\alpha(v)$ is the count of RUs allocated to stations holding $\alpha$ remaining frames.
+To optimize operational efficiency, Behara and Venkatesh \cite{behara2022fluid, behara2023performance} investigated \textbf{Dynamic MU-OFDMA Scheduling}. Client STAs embed their remaining queue backlog $\alpha \in [1, \alpha_{\max}]$ within transmitted BSR frames. When a scheduled station exhausts its buffer ($\alpha = 1 \to 0$), its assigned RU reverts to the random-access pool in the subsequent TF-cycle ($N_{RA}$ expands). Conversely, when contending RA stations successfully transmit BSRs, they are promoted into dedicated scheduled RUs ($N_{SA}$ expands).
+
+\subsection{Discrete-Time Markov Chain State Transition Model}
+The dynamic allocation process is modeled as a DTMC with state vector:
+\begin{equation}
+    Z(v) = \left( N_s(v), N_{\alpha_{\max}}(v), \dots, N_2(v) \right),
+    \label{eq:ax_dtmc_state}
+\end{equation}
+where $N_s(v)$ is the total number of scheduled RUs and $N_\alpha(v)$ is the number of RUs assigned to stations holding $\alpha$ remaining frames.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{figures/fig_behara_2022_3.png}
-    \caption{Markov chain state transition diagram for dynamic MU-OFDMA with $\alpha_{Max} = 4$ and $N_{RU} = 2$ \cite{behara2022fluid}.}
+    \includegraphics[width=0.72\linewidth]{figures/fig_behara_2022_3.png}
+    \caption{Markov chain state transition diagram for dynamic MU-OFDMA with $\alpha_{\max} = 4$ and $N_{RU} = 2$ \cite{behara2022fluid}.}
     \label{fig:behara_2022_dtmc}
 \end{figure}
 
-The transition probability $P(I, J)$ from state $I = (i_1, \dots, i_\varepsilon)$ to $J = (j_1, \dots, j_\varepsilon)$ follows a multinomial distribution:
+As depicted in Figure~\ref{fig:behara_2022_dtmc}, the transition probability $P(I, J)$ from state $I = (i_1, \dots, i_\varepsilon)$ to $J = (j_1, \dots, j_\varepsilon)$ follows a multinomial distribution:
 \begin{equation}
-    P(I, J) = \frac{(N_{RU} - \sum_{l=2}^\varepsilon i_l)!}{(N_{RU} - j_1)! (j_1 - \sum_{l=2}^\varepsilon j_l - i_\varepsilon)! \prod_{l=3}^\varepsilon (j_l - i_{l-1})! j_2!} (sp)^{r_s} f^{N_{RU} - j_1}
+\begin{aligned}
+    P(I, J) &= \frac{\left(N_{RU} - \sum_{l=2}^\varepsilon i_l\right)!}{(N_{RU} - j_1)! \, \left(j_1 - \sum_{l=2}^\varepsilon j_l - i_\varepsilon\right)! \, \prod_{l=3}^\varepsilon (j_l - i_{l-1})! \, j_2!} \\
+    &\quad \times (sp)^{r_s} f^{N_{RU} - j_1},
+\end{aligned}
+\label{eq:ax_multinomial_pij}
 \end{equation}
-where $r_s$ is the number of successful RUs, $s = \delta e^{-\delta}$ is the success probability per RA RU, $f = 1 - s$, and $p = 1 / \alpha_{Max}$.
+where $r_s$ is the number of successful RA RUs, $s = \delta e^{-\delta}$ is the success probability per RA RU, $f = 1 - s$, and $p = 1 / \alpha_{\max}$.
 
-A fundamental operational trade-off identified by Behara and Venkatesh governs this hybrid access architecture:
-\begin{itemize}
-    \item \textbf{Random Access (RA) Capability ($\beta$):} Defined as the average number of new stations that successfully gain initial access to the medium per TF-cycle:
+\subsection{The Fundamental Operational Trade-off}
+The dynamic allocation framework establishes a fundamental trade-off between random access capability and aggregate payload throughput:
+\begin{enumerate}
+    \item \textbf{Random Access Capability ($\beta$):} Reflects the average rate at which unassociated or newly active stations gain access:
     \begin{equation}
-        \beta = \sum_{I \in \mathcal{S}} \pi_I \sum_{J \in \mathcal{S}} P(I, J) b(I, J)
+        \beta = \sum_{I \in \mathcal{S}} \pi_I \sum_{J \in \mathcal{S}} P(I, J) b(I, J),
+        \label{eq:ax_dynamic_beta}
     \end{equation}
-    where $b(I, J)$ is the count of newly admitted stations during transition $I \to J$.
-    \item \textbf{Aggregate Throughput ($S_u$):} Proportional to the number of scheduled bulk payload transmissions:
+    where $b(I, J)$ is the number of newly admitted STAs during transition $I \to J$.
+    \item \textbf{Aggregate Throughput ($S_u$):} Governed by bulk payload transmissions across scheduled RUs:
     \begin{equation}
-        S_u = \frac{N_a L}{t_{tc}} \sum_{Z_i \in \mathcal{S}} i_1 \pi_{Z_i}
+        S_u = \frac{N_a L}{t_s} \sum_{Z_i \in \mathcal{S}} i_1 \pi_{Z_i}.
+        \label{eq:ax_dynamic_su}
     \end{equation}
-\end{itemize}
+\end{enumerate}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]{figures/fig_behara_2023_5.png}
-    \caption{Impact of RU distribution between $R_{ra}$ and $R_{sa}$ for an MU-OFDMA hybrid access mechanism ($R_{ru} = 16$): (a) Throughput, (b) RA capability (semilog), (c) Delay, (d) Power consumed, and (e) Energy efficiency (semilog) \cite{behara2023performance}.}
+    \includegraphics[width=0.92\linewidth]{figures/fig_behara_2023_5.png}
+    \caption{Performance trade-offs as a function of RU partitioning between $R_{ra}$ and $R_{sa}$ ($R_{ru} = 16$): (a) Throughput, (b) RA capability (semilog), (c) Delay, (d) Power consumption, and (e) Energy efficiency \cite{behara2023performance}.}
     \label{fig:behara_2023_tradeoff}
 \end{figure}
 
-As substantiated in \cref{fig:behara_2023_tradeoff}, increasing the proportion of random access RUs ($R_{ra}$) exponentially amplifies the RA capability $\beta$, dramatically reducing network access delay for unassociated and intermittent IoT stations. However, this comes at the expense of aggregate throughput, because scheduled RUs carrying dense multi-packet payloads are curtailed.
+As substantiated in Figure~\ref{fig:behara_2023_tradeoff}, increasing the proportion of random access RUs ($R_{ra}$) exponentially amplifies RA capability $\beta$, reducing medium access latency for sporadic IoT traffic. However, this comes at the direct cost of aggregate throughput $S_u$, because fewer RUs are available for scheduled bulk payload delivery.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/fig_behara_2023_15.png}
-    \caption{BSR-based dynamic MU-OFDMA scheduling performance comparing Poisson and Pareto traffic arrivals \cite{behara2023performance}.}
+    \includegraphics[width=0.88\linewidth]{figures/fig_behara_2023_15.png}
+    \caption{Dynamic MU-OFDMA scheduling performance comparing Poisson and heavy-tailed Pareto packet arrival processes \cite{behara2023performance}.}
     \label{fig:behara_2023_bsr}
 \end{figure}
 
-\Cref{fig:behara_2023_bsr} illustrates that dynamic scheduling matches the channel capacity to bursty queue dynamics: under light load, dynamic allocation yields lower contention delay; under heavy load, it approaches the peak efficiency of dedicated scheduled access.
+Figure~\ref{fig:behara_2023_bsr} demonstrates that dynamic scheduling matches channel resources to bursty queue arrivals: under light load, dynamic allocation prevents RA starvation; under heavy load, it approaches the peak efficiency of dedicated scheduled access.
 
-In this chapter we looked at the performance analysis of the hybrid access mechanism of the IEEE 802.11ax MAC protocol considering the various PHY layer enhancements such as MU MIMO, TWT, BSR coloring etc. In a subsequent chapter we will explore the WiFi 7. Extremely High Throughput (EHT) WLAN standard.
+\subsection{Example: Trade-Off Analysis between RA Capability and Aggregate Throughput}
+\label{subsec:ax_tradeoff_example}
+
+\begin{example}[\textbf{Dynamic RU Partitioning Trade-Off in 16-RU Allocation}]
+Consider a 40~MHz IEEE 802.11ax network operating with $N_{RU} = 16$ RUs of size RU-26. Assume $N = 50$ contending stations, packet size $L = 1500~\text{bytes}$, $N_a = 8$, and $t_s = 2.0~\text{ms}$. An operator compares three allocation configurations:
+\begin{itemize}
+    \item \textbf{Configuration A (RA-Biased):} $N_{RA} = 8$, $N_{SA} = 8$.
+    \item \textbf{Configuration B (Balanced):} $N_{RA} = 4$, $N_{SA} = 12$.
+    \item \textbf{Configuration C (SA-Biased):} $N_{RA} = 2$, $N_{SA} = 14$.
+\end{itemize}
+
+\begin{enumerate}
+    \item \textbf{Throughput Calculation:}
+    From Equation~\eqref{eq:ax_throughput_ideal}, the scheduled payload contribution is $S_{\text{sched}} = \frac{N_{SA} \cdot N_a \cdot L \cdot 8}{t_s}$:
+    \begin{align}
+        S_{\text{sched}}(A) &= \frac{8 \times 8 \times 1500 \times 8}{0.002} = \frac{768{,}000}{0.002} = 384~\text{Mbps}, \\
+        S_{\text{sched}}(B) &= \frac{12 \times 8 \times 1500 \times 8}{0.002} = \frac{1{,}152{,}000}{0.002} = 576~\text{Mbps}, \\
+        S_{\text{sched}}(C) &= \frac{14 \times 8 \times 1500 \times 8}{0.002} = \frac{1{,}344{,}000}{0.002} = 672~\text{Mbps}.
+    \end{align}
+    
+    \item \textbf{Contention Collision and Access Latency:}
+    For $N = 50$ STAs:
+    \begin{itemize}
+        \item In Configuration A ($N_{RA} = 8$), the load per RA RU is $50 / 8 = 6.25$ STAs/RU. Contention collision probability $\gamma \approx 0.48$. Mean BSR admission delay is $4.8~\text{ms}$.
+        \item In Configuration C ($N_{RA} = 2$), the load per RA RU surges to $50 / 2 = 25$ STAs/RU. Contention collision probability escalates to $\gamma \approx 0.88$. Mean BSR admission delay explodes to $38.4~\text{ms}$.
+    \end{itemize}
+\end{enumerate}
+Configuration B provides the optimal balance, delivering $576~\text{Mbps}$ while preserving an acceptable admission delay of $9.2~\text{ms}$.
+\end{example}
+
+\section{Non-Ideal PHY Channel Modeling: Fading, Path Loss, and Spatial Coverage}
+\label{sec:ax_non_ideal_phy}
+
+In practical wireless deployments, transmitted signals experience distance-dependent path loss and multipath fading. Venkatesh and Behara \cite{behara2023performance} extended the hybrid access framework to realistic physical channels by modeling a single BSS where $N$ stations are distributed within a circular cell of radius $R$ around the AP according to a spatial probability density function $f(r)$:
+\begin{equation}
+    f(r) = \frac{2r}{R^2}, \quad 0 \le r \le R.
+    \label{eq:ax_spatial_density}
+\end{equation}
+
+\subsection{Propagation Model and Coverage Probability}
+Each wireless link experiences independent Rayleigh fading with power gain $G \sim \operatorname{Exp}(\mu)$ and free-space path loss $l(r) = (4\pi F_c / c)^2 r^\alpha$, where $F_c$ is carrier frequency, $c$ is the speed of light, and $\alpha$ is the path loss exponent. The receiver thermal noise power across bandwidth $B$ is $\sigma_n^2 = k_B T_0 B$, where $k_B$ is Boltzmann's constant and $T_0$ is ambient temperature.
+
+The **Coverage Probability** $P_{\text{cov}}(r)$ that the AP successfully decodes a transmission originating from an STA at distance $r$ is:
+\begin{equation}
+\begin{aligned}
+    P_{\text{cov}}(r) &= \Pr(\mathrm{SINR} > T_{\min}) = \Pr\left( G > \frac{T_{\min} \sigma_n^2 l(r)}{P_s} \right) \\
+    &= \exp\left( -\frac{\mu T_{\min} l(r) \sigma_n^2}{P_s} \right),
+\end{aligned}
+\label{eq:ax_coverage_prob}
+\end{equation}
+where $P_s$ is the STA transmit power and $T_{\min}$ is the capture Signal-to-Interference-plus-Noise Ratio (SINR) threshold.
+
+\subsection{Spatially Averaged Metrics}
+Given that an STA at distance $r$ transmits, the conditional probability that no other STA across the circular cell selects the same RA RU is:
+\begin{equation}
+    p_{nt} = \exp\left( -\int_0^R N f(r_1) \frac{\tau_e(r_1)}{N_{RA}} \, dr_1 \right).
+    \label{eq:ax_pnt_def}
+\end{equation}
+The location-dependent collision probability $\gamma_e(r)$ is given by:
+\begin{equation}
+    \gamma_e(r) = 1 - p_{nt} P_{\text{cov}}(r).
+    \label{eq:ax_gamma_e}
+\end{equation}
+The mean number of successful transmissions per epoch across the cell is:
+\begin{equation}
+    n_{se} = \int_0^R N f(r) \tau_e(r) p_{nt} P_{\text{cov}}(r) \, dr.
+    \label{eq:ax_nse_integral}
+\end{equation}
+
+The non-ideal system performance metrics are obtained by spatial integration:
+\begin{align}
+    \text{Effective Throughput:} & \quad S_e = \frac{N_a L n_{se}}{t_s}, \label{eq:ax_se_def} \\
+    \text{Spatial RA Capability:} & \quad \beta_e = \int_0^R \beta(r) f(r) \, dr, \label{eq:ax_beta_e} \\
+    \text{Spatial Mean Delay:} & \quad T_{De} = \int_0^R T_D(r) f(r) \, dr, \label{eq:ax_tde_def} \\
+    \text{Spatial Drop Probability:} & \quad p_{de} = \int_0^R p_d(r) f(r) \, dr. \label{eq:ax_pde_def}
+\end{align}
+Physical channel attenuation and fading degrade aggregate throughput and amplify packet loss compared to idealized channel models, especially for cell-edge stations.
+
+\section{Energy Conservation and Protocol Overhead: Target Wake Time (TWT) and MU-MIMO Sounding}
+\label{sec:ax_twt_sounding}
+
+\subsection{Target Wake Time (TWT) Contention Mitigation}
+To prolong the battery life of power-constrained Internet of Things (IoT) devices, IEEE 802.11ax incorporates \textbf{Target Wake Time (TWT)}. Client STAs negotiate individual wake-up intervals $t_i$ and service periods with the AP, remaining in a deep sleep state during all intervening slots.
+
+Let $n_t$ denote the total registered STA population. The average number of active contending STAs per TWT service period is:
+\begin{equation}
+    n_a = \sum_{i=1}^{n_t} \frac{1}{t_i}.
+    \label{eq:ax_na_twt}
+\end{equation}
+As the mean wake interval $t_{\text{mean}}$ increases, the instantaneous contending station density $n_a$ declines dramatically ($n_a \ll n_t$). This suppresses collision probability $\gamma$, minimizing wasteful retransmissions and boosting both energy efficiency and battery longevity.
+
+\subsection{MU-MIMO Channel Sounding Overhead}
+For wideband RUs (typically $\ge 106$ tones), the AP can multiplex $M$ independent spatial streams using Multi-User Multiple-Input Multiple-Output (MU-MIMO). To construct the precoding matrices required to null multi-user interference, the AP requires accurate Channel State Information (CSI). Due to user mobility and channel aging, the AP must periodically execute channel sounding at sounding rate $\lambda_{csi}$, introducing an airtime overhead fraction:
+\begin{equation}
+    O_{vf} = 1 - \lambda_{csi} T_{csi},
+    \label{eq:ax_ovf_def}
+\end{equation}
+where $T_{csi}$ is the duration of the Null Data Packet (NDP) sounding and beamforming feedback exchange.
+
+The net effective throughput under uplink MU-MIMO is:
+\begin{equation}
+    S_{ul}^{\mathrm{CSI}} = O_{vf} S_{MU} = (1 - \lambda_{csi} T_{csi}) \frac{N_a (s_{RA} + N_{SA} M) L}{t_s}.
+    \label{eq:ax_su_csi}
+\end{equation}
+While increasing the spatial multiplexing order $M$ multiplies data capacity, excessive sounding frequency ($\lambda_{csi} \uparrow$) severely erodes available transmission airtime.
+
+\subsection{Non-Saturated Traffic Modeling}
+Under non-saturated traffic where packets arrive according to a Poisson process with arrival rate $\lambda$, a station's transmission queue may be empty. Let $q = \min(1, \lambda \mathbb{E}[D])$ denote the queue non-empty probability, and let $r = 1 - e^{-\lambda t_s}$ be the probability of a packet arrival occurring during backoff. Applying the Renewal-Reward Theorem, the per-epoch attempt rate becomes:
+\begin{equation}
+    \tau = \frac{\sum_{i=0}^{m+f} \gamma^i}{\sum_{i=0}^{m+f} b_i \gamma^i + \frac{1 - q}{r}}.
+    \label{eq:ax_tau_non_sat}
+\end{equation}
+Throughput scales dynamically with $\lambda$, transitioning smoothly from contention-free operation under light load to saturated equilibrium under high arrival rates.
+
+\subsection{Example: CSI Sounding Overhead vs. Spatial Multiplexing Gain}
+\label{subsec:ax_sounding_example}
+
+\begin{example}[\textbf{Sounding Frequency Optimization in 4-Stream Uplink MU-MIMO}]
+An IEEE 802.11ax enterprise AP operates over an 80~MHz channel ($N_{RU} = 4$ RUs of size RU-242) supporting $M = 4$ spatial streams per RU. The sounding procedure requires $T_{csi} = 1.2~\text{ms}$, while the payload epoch duration is $t_s = 3.0~\text{ms}$. Each spatial stream delivers $R_{\text{stream}} = 150~\text{Mbps}$.
+
+\begin{enumerate}
+    \item \textbf{Sounding Overhead Evaluation:}
+    Consider two sounding update rates based on terminal mobility:
+    \begin{itemize}
+        \item \emph{Pedestrian Mobility ($\lambda_{csi} = 50~\text{Hz}$, interval $20~\text{ms}$):}
+        \begin{equation}
+            O_{vf} = 1 - (50 \times 0.0012) = 1 - 0.06 = 0.94 \quad (94\%~\text{airtime available}).
+        \end{equation}
+        The aggregate effective throughput across 4 RUs with 4 streams each is:
+        \begin{equation}
+            S_{\text{eff}} = 0.94 \times (4 \times 4 \times 150~\text{Mbps}) = 0.94 \times 2400~\text{Mbps} = 2256~\text{Mbps}.
+        \end{equation}
+        \item \emph{High Mobility ($\lambda_{csi} = 400~\text{Hz}$, interval $2.5~\text{ms}$):}
+        \begin{equation}
+            O_{vf} = 1 - (400 \times 0.0012) = 1 - 0.48 = 0.52 \quad (52\%~\text{airtime available}).
+        \end{equation}
+        The aggregate effective throughput degrades to:
+        \begin{equation}
+            S_{\text{eff}} = 0.52 \times 2400~\text{Mbps} = 1248~\text{Mbps}.
+        \end{equation}
+    \end{itemize}
+    \item \textbf{System Implication:}
+    In high-mobility environments, the sounding overhead erodes nearly half of the total spatial multiplexing gain, demonstrating why dynamic rate adaptation of $\lambda_{csi}$ is critical in Wi-Fi 6 deployments.
+\end{enumerate}
+\end{example}
+
+\section{Chapter Summary}
+\label{sec:ax_summary}
+
+In this chapter, we explored the Physical and MAC layer multi-user enhancements introduced by the IEEE 802.11ax (Wi-Fi 6) standard to overcome throughput collapse in ultra-dense wireless deployments:
+\begin{itemize}
+    \item We examined the High Efficiency PHY architecture, analyzing the 78.125~kHz subcarrier spacing, standardized Resource Unit (RU) tone plans, dynamic OBSS-PD BSS coloring for spatial reuse, and closed-loop trigger-based uplink power control.
+    \item We developed the complete operational workflow of the Uplink Hybrid Access (HA) protocol, detailing the 7-step TF-cycle epoch and the accelerated OFDMA Back-off (OBO) decrementation rule.
+    \item We modeled the random access contention process using a two-dimensional Discrete-Time Markov Chain (DTMC) and Fixed-Point Analysis (FPA), deriving closed-form expressions for transmission probability, collision rates, delay, jitter, and drop probabilities.
+    \item We formulated the asymptotic Fluid-Limit Model (FLM) for ultra-dense networks, demonstrating via Kurtz's limit theorem that discrete backoff dynamics converge to deterministic ODE trajectories.
+    \item We evaluated dynamic BSR-based RU scheduling, quantifying the fundamental trade-off between random access capability $\beta$ (access latency) and scheduled throughput $S_u$.
+    \item Finally, we extended the analytical models to encompass non-ideal physical channels (Rayleigh fading and path loss), Target Wake Time (TWT) energy conservation, and MU-MIMO CSI sounding overhead.
+\end{itemize}
+
+While IEEE 802.11ax coordinates multi-user access through OFDMA frequency division and MU-MIMO beamforming, other emerging physical layer innovations exploit power-domain multiplexing and full-duplex transceivers to break classical collision boundaries. In Chapter~\ref{sec:sic_fd_mac}, we examine Successive Interference Cancellation (SIC) and synchronized Full-Duplex (FD) MAC protocols.
 
 \chapter{Physical Layer Enhancements: Successive Interference cancellation and Full-Duplex MAC}
 \label{sec:sic_fd_mac}

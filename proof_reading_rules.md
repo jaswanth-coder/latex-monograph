@@ -63,7 +63,14 @@ All visual and mathematical elements must strictly respect the page margins (`\l
 
 ---
 
-## 7. Build Verification & Repository Hygiene
+## 7. Consistent and Proper Abbreviation Usage
+- **First Mention Rule:** When a technical term or acronym is introduced for the first time in a chapter or major section, state the full phrase followed by the abbreviation in parentheses (e.g., *Multi-User Multiple-Input Multiple-Output (MU-MIMO)*, *Orthogonal Frequency Division Multiple Access (OFDMA)*, *Resource Unit (RU)*, *High Efficiency (HE)*).
+- **Subsequent Mentions:** Use only the established abbreviation consistently throughout the remainder of the chapter (e.g., use `MU-MIMO`, `OFDMA`, `RU`, `UORA`). Avoid re-expanding or introducing informal variants.
+- **Acronym Accuracy:** Ensure the expansion matches formal IEEE / networking standards conventions (e.g., *Basic Service Set (BSS)*, *Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA)*, *Clear Channel Assessment (CCA)*).
+
+---
+
+## 8. Build Verification & Repository Hygiene
 - Compile using `pdflatex` through multiple passes to ensure table of contents, citations, and cross-references resolve with 0 errors.
 - Check `main.log` to confirm no severe `Overfull \hbox` remains in the processed chapters.
 - Commit clean, descriptive messages to Git and push updates to GitHub.
