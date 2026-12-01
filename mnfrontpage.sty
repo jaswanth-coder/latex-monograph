@@ -204,11 +204,11 @@
             {BLwLejR-mandelbrot-set-wallpaper}
     }
     
-    \put(0 mm, 100 mm)
+    \put(0 mm, 92 mm)
     {
         \begin{tikzpicture}
             \fill[black, opacity = 0.50]
-                (0mm, 0mm) rectangle (\paperwidth, 122mm);
+                (0mm, 0mm) rectangle (\paperwidth, 130mm);
         \end{tikzpicture}
     }
     
@@ -230,24 +230,19 @@
     {
         \newlength{\MNFPtitlelength}
         
-        \ifthenelse{ \equal{\MNFP@Dept}{mn} }
-        {
-            \def \MNFP@titlepos {41.5 mm}
-            \setlength{\MNFPtitlelength}
-                {\paperwidth - 22 mm - \MNFP@titlepos - \MNFP@indent} 
-        }
-        {
-            \def \MNFP@titlepos {42.4 mm}
-            \setlength{\MNFPtitlelength}
-                {\paperwidth - 19 mm - \MNFP@titlepos - \MNFP@indent} 
-        }
+        \def \MNFP@titlepos {30 mm}
+        \setlength{\MNFPtitlelength}
+            {\paperwidth - 60 mm - \MNFP@indent}
         
         \put(\MNFP@titlepos + \MNFP@indent, 141.5 mm)
         {
             \vbox to 7.15cm 
             {
                 \hsize = \MNFPtitlelength
-                \raggedright
+                \setlength{\parindent}{0pt}%
+                \hyphenpenalty = 10000
+                \exhyphenpenalty = 10000
+                \emergencystretch = 2em
                 
                 % Redefinition of standard \LaTeX command because
                 % the font package 'bera' mangles it!
@@ -278,11 +273,11 @@
                 
                 \vfill                       
                 
-                \color{white}
-                \fontfamily{\MNFP@font}
-                \MNFP@titlesize
-                \selectfont 
-                \bfseries 
+                \noindent{\color{white}%
+                \fontfamily{\MNFP@font}%
+                \MNFP@titlesize%
+                \selectfont%
+                \bfseries%
                 \@title
                 
                 \newlength{\MNFP@titlelength}
@@ -301,7 +296,7 @@
                     \def \MNFP@skip{1.5 em}
                 }
                 
-                \vskip 0.5ex
+                \par\vskip 0.5ex
                 
                 \normalfont
                 \fontfamily{\MNFP@font}
@@ -311,17 +306,18 @@
                 
                 \vskip \MNFP@skip
                 
-                {
-                    \bfseries
+                \noindent
+                {\bfseries
                     \ifdefined\authors
                         \authors
                     \else
                         \@author
                     \fi
                 }
-                \\[0.1ex] 
-                \MNFP@kind
-                
+                \par\vskip 0.6ex
+                \noindent\MNFP@kind
+                \par
+                }
                 \vfill
             }
         }
@@ -367,6 +363,40 @@
     \thispagestyle{empty}
     \null
     \newpage
+}
+
+%% Back cover with custom background and closing thought:
+\newcommand{\mnbackcover}
+{
+    \clearpage
+    \thispagestyle{empty}
+    \AddToShipoutPictureBG*
+    {
+        \put(0 bp, 0 bp)
+        {
+            \includegraphics[trim = 74bp 0bp 74bp 0bp, clip, width = \paperwidth, height = \paperheight]
+                {{"xFMxyV3-mandelbrot-set-wallpaper (2)"}.pdf}
+        }
+    }
+    \AddToShipoutPictureFG*
+    {
+        \put(0.5\paperwidth, 26 mm)
+        {
+            \makebox(0, 0)[b]
+            {
+                \begin{tikzpicture}
+                    \node[fill = black, fill opacity = 0.52, text opacity = 1, rounded corners = 4pt, inner sep = 10pt, align = center, text width = \paperwidth - 52mm]
+                    {
+                        \color{white}\normalfont\itshape\fontsize{13.5}{19pt}\selectfont
+                        ``Randomness is not the absence of order;\\
+                        it is order we have not yet zoomed out far enough to see.''
+                    };
+                \end{tikzpicture}
+            }
+        }
+    }
+    \null
+    \clearpage
 }
 
 \endinput
