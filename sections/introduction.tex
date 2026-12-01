@@ -644,9 +644,10 @@ The counting process $\{N(t) : t \ge 0\}$ defined by:
 \end{equation}
 is called a \textbf{renewal process}. By the Strong Law for Renewal Processes, the long-run event rate satisfies:
 \begin{equation}
-    \lim_{t \to \infty} \frac{N(t)}{t} = \frac{1}{\mathbb{E}[X]} = \mu \quad \text{almost surely (with probability 1)}.
+    \lim_{t \to \infty} \frac{N(t)}{t} = \frac{1}{\mathbb{E}[X]} = \mu \quad \text{almost surely (with probability 1)},
     \label{eq:strong_law_renewal}
 \end{equation}
+where $\mu = 1/\mathbb{E}[X]$ denotes the mean renewal rate and $\mathbb{E}[X]$ is the expected inter-renewal duration.
 
 \subsection{Renewal-Reward Process}
 \label{subsec:renewal_reward}
@@ -799,9 +800,10 @@ Consider a typical receiver located at the origin. If transmitters in $\Phi \set
 \end{equation}
 The Laplace transform of the interference, $\mathcal{L}_I(s) = \mathbb{E}[e^{-sI}]$, can be evaluated in closed form using the PGFL:
 \begin{equation}
-    \mathcal{L}_I(s) = \exp\left(-\pi \lambda s^{2/\alpha} \Gamma(1 - 2/\alpha) \mathbb{E}[h^{2/\alpha}]\right).
+    \mathcal{L}_I(s) = \exp\left(-\pi \lambda s^{2/\alpha} \Gamma(1 - 2/\alpha) \mathbb{E}[h^{2/\alpha}]\right),
     \label{eq:interference_laplace}
 \end{equation}
+where $s > 0$ is the Laplace transform variable, $\lambda$ is the spatial transmitter density, $h$ denotes a generic Rayleigh fading power gain, and $\Gamma(\cdot)$ is the standard Gamma function.
 
 \section{Chapter Summary}
 \label{sec:math_prelim_summary}
@@ -1204,11 +1206,11 @@ The 2D Markov chain stationary distribution yields the probability of the initia
 \begin{equation}
 \begin{aligned}
     b_{0,0}^\alpha = \Biggl[ L_\alpha W_0^\alpha &+ \frac{1 - (2P_\alpha)^{m_\alpha+1}}{1 - 2P_\alpha}\frac{W_0^\alpha}{2} + \frac{1 - P_\alpha^{m_\alpha+1}}{1 - P_\alpha}\frac{1}{2} \\
-    &+ P_\alpha^{m_\alpha+1}\frac{W_{m_\alpha}^\alpha}{2}\frac{1 - P_\alpha^{f_\alpha}}{1 - P_\alpha} \Biggr]^{-1}.
+    &+ P_\alpha^{m_\alpha+1}\frac{W_{m_\alpha}^\alpha}{2}\frac{1 - P_\alpha^{f_\alpha}}{1 - P_\alpha} \Biggr]^{-1},
 \end{aligned}
 \label{eq:edca_b00}
 \end{equation}
-Summing over all transmission states, the transmission probability of $\mathrm{AC}_\alpha$ is:
+where $L_\alpha$ is the TXOP frame burst limit, $W_0^\alpha$ and $W_{m_\alpha}^\alpha$ are the minimum and maximum contention windows, $m_\alpha$ is the maximum backoff stage, $f_\alpha$ is the post-backoff retry limit, and $P_\alpha$ is the total collision probability for $\mathrm{AC}_\alpha$. Summing over all transmission states, the transmission probability of $\mathrm{AC}_\alpha$ is:
 \begin{equation}
     \tau_\alpha = \frac{1 - P_\alpha^{m_\alpha + f_\alpha + 1}}{1 - P_\alpha} b_{0,0}^\alpha.
     \label{eq:edca_tau}
@@ -1239,7 +1241,7 @@ and $\mathbb{E}[T_\alpha]$ is the average duration of a slot transition observed
 \end{aligned}
 \label{eq:edca_et}
 \end{equation}
-Here $T_s^\beta$ and $T_c^\beta$ are the successful transmission and collision durations for traffic class $\beta$.
+Here, $P_{tr}$ is the probability that at least one station transmits in a slot, $\sigma$ is the idle physical slot duration, $P_{S\beta}$ is the probability of a successful transmission by class $\beta$, and $T_s^\beta$ and $T_c^\beta$ are the successful transmission and collision durations for traffic class $\beta$.
 
 The delay jitter $J_\alpha$, defined as the standard deviation of frame delay $\sqrt{\operatorname{Var}(D_\alpha)}$, evaluates to:
 \begin{equation}
@@ -1248,9 +1250,10 @@ The delay jitter $J_\alpha$, defined as the standard deviation of frame delay $\
 \end{equation}
 with slot variance:
 \begin{equation}
-    \operatorname{Var}(N_\alpha) = \sum_{i=0}^{m_\alpha + f_\alpha} \left[ \frac{(W_i^\alpha)^2 - 1}{12} + \left( \frac{W_i^\alpha - 1}{2} \right)^2 \right] \frac{P_\alpha^i (1 - P_\alpha)}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}} - (\mathbb{E}[N_\alpha])^2.
+    \operatorname{Var}(N_\alpha) = \sum_{i=0}^{m_\alpha + f_\alpha} \left[ \frac{(W_i^\alpha)^2 - 1}{12} + \left( \frac{W_i^\alpha - 1}{2} \right)^2 \right] \frac{P_\alpha^i (1 - P_\alpha)}{1 - P_\alpha^{m_\alpha + f_\alpha + 1}} - (\mathbb{E}[N_\alpha])^2,
     \label{eq:edca_varn}
 \end{equation}
+where $W_i^\alpha$ is the contention window size at backoff stage $i$ for $\mathrm{AC}_\alpha$.
 
 \subsection{Example: Prioritized Access Categories and Internal Collision Resolution}
 \label{subsec:edca_example}
@@ -1348,7 +1351,7 @@ where $\rho$ is the probability of SP allocation, $L_s$ is the inter-SP sensing 
     \mathbb{E}[\text{Delay}] = \frac{\mathbb{E}[Q_a]}{\lambda} + \frac{N - 1}{2}\left[ \frac{\lambda(B + \alpha)L}{q - N\lambda L} + L_s \right] + L,
     \label{eq:mean_total_delay}
 \end{equation}
-where $B$ is the Beacon Interval duration, $\alpha$ is the gating overhead, and $q$ is the Bernoulli SP availability parameter.
+where $\mathbb{E}[Q_a]$ is the expected queue backlog upon packet arrival, $\lambda$ is the Poisson packet arrival rate, $B$ is the Beacon Interval duration, $\alpha$ is the gating overhead, and $q$ is the Bernoulli SP availability parameter.
 
 Assuming statistical independence between queueing vacation delays and intra-BI scheduling, the Packet Delay Variation (PDV, or delay jitter) is:
 \begin{equation}
@@ -1693,7 +1696,7 @@ The protocol performance is evaluated through a coupled analytical framework com
         \label{fig:balan_2017_fig3}
     \end{figure}
     
-    Let $q(i, j)$ denote the probability that $j$ idle stations initiate transmission in a slot given current channel state $i$:
+    Let $q(i, j)$ denote the probability that $j$ idle stations (out of $N - i$ idle stations in a network of $N$ total stations) initiate transmission in a slot given current channel state $i$, where $\tau(i)$ is the state-dependent per-slot transmission probability:
     \begin{equation}
         q(i, j) = \binom{N - i}{j} \tau(i)^j (1 - \tau(i))^{N - i - j}.
         \label{eq:q_ij_def}
@@ -1703,13 +1706,13 @@ The protocol performance is evaluated through a coupled analytical framework com
         r(i, j) = \binom{i}{j} \left(\frac{1}{L}\right)^j \left(1 - \frac{1}{L}\right)^{i - j}.
         \label{eq:r_ij_def}
     \end{equation}
-    The one-step transition probabilities of the channel state chain are:
+    The one-step transition probabilities of the channel state chain (governed by operational concurrency threshold $K_t$) are:
     \begin{align}
         p_{i, i+m} &= \sum_{j=0}^{\min(i, N-i)} q(i, m+j) r(i, j), & i \le K_t, \label{eq:p_i_plus_m} \\
         p_{i, i-m} &= \sum_{j=0}^{\min(i, N-i)} r(i, m+j) q(i, j), & i \le K_t, \label{eq:p_i_minus_m} \\
         p_{i, i-m} &= r(i, m), & i > K_t. \label{eq:p_i_minus_m_over}
     \end{align}
-    Solving the stationary equation $\boldsymbol{\pi} = \boldsymbol{\pi} \mathbf{P}$ yields the channel occupancy distribution $\pi_i$.
+    Solving the stationary equation $\boldsymbol{\pi} = \boldsymbol{\pi} \mathbf{P}$ (where $\mathbf{P} = [p_{i,j}]$ is the transition probability matrix) yields the channel occupancy distribution $\pi_i$.
 \end{enumerate}
 
 The slot collision probability $p_c$ and channel busy probability $p_b$ are:
@@ -1717,12 +1720,12 @@ The slot collision probability $p_c$ and channel busy probability $p_b$ are:
     p_c &= \frac{\sum_{i=0}^K \sum_{j=K+1}^N \pi_i p_{i,j}}{\sum_{i=0}^K \pi_i}, \label{eq:pc_formula} \\
     p_b &= \sum_{i=K_t}^N \pi_i. \label{eq:pb_formula}
 \end{align}
-The conditional packet collision probability is $p = 1 - (1 - p_c)^L$. The saturation throughput is then:
+The conditional packet collision probability is $p = 1 - (1 - p_c)^L$, where $L$ is the mean packet duration in slots. The saturation throughput is then:
 \begin{equation}
     S = \frac{N \tau (1 - p)}{\sigma},
     \label{eq:adaptive_dcf_throughput}
 \end{equation}
-where $\sigma$ is the mean slot duration.
+where $\tau = \sum_{i=0}^{K_t} \pi_i \tau(i)$ is the average per-slot transmission probability, $N$ is the total station count, and $\sigma$ is the mean slot duration.
 
 \subsection{Example: Dynamic Counter Decrement and Channel Utilization in 4-MPR}
 \label{subsec:mpr_dcf_example}
@@ -1998,7 +2001,7 @@ To evaluate the steady-state performance of the uplink HA contention process, Ve
     \label{fig:80211ax_markov_chain}
 \end{figure}
 
-Let $b(i, k) = \lim_{t \to \infty} \Pr\{s(t) = i, b(t) = k\}$ denote the stationary distribution. Because backoff counters decrement by $N_{RA}$ in each step, the stationary probabilities must satisfy the complete normalization condition across all stages:
+Let $b(i, k) = \lim_{t \to \infty} \Pr\{s(t) = i, b(t) = k\}$ denote the stationary distribution, where $W_i$ is the contention window size at backoff stage $i$, $\gamma$ is the conditional collision probability, and $b(0, \le 0)$ is the stationary probability of residing in stage $0$ with counter $\le 0$. Because backoff counters decrement by $N_{RA}$ in each step, the stationary probabilities must satisfy the complete normalization condition across all stages:
 \begin{equation}
     \sum_{i=0}^{m+f} \left( \gamma^i + \frac{\gamma^i}{W_i} + \sum_{k=1}^{W_i-1} \frac{\gamma^i}{W_i} \left\lceil \frac{W_i - k}{N_{RA}} \right\rceil \right) b(0, \le 0) = 1.
     \label{eq:ax_normalization}
@@ -2184,7 +2187,7 @@ As depicted in Figure~\ref{fig:behara_2022_dtmc}, the transition probability $P(
 \end{aligned}
 \label{eq:ax_multinomial_pij}
 \end{equation}
-where $r_s$ is the number of successful RA RUs, $s = \delta e^{-\delta}$ is the success probability per RA RU, $f = 1 - s$, and $p = 1 / \alpha_{\max}$.
+where $r_s$ is the number of successful RA RUs, $\delta$ is the offered attempt rate per RA RU, $s = \delta e^{-\delta}$ is the success probability per RA RU, $f = 1 - s$ is the failure probability, and $p = 1 / \alpha_{\max}$ is the buffer exhaustion probability per epoch.
 
 \subsection{The Fundamental Operational Trade-off}
 The dynamic allocation framework establishes a fundamental trade-off between random access capability and aggregate payload throughput:
@@ -2194,12 +2197,13 @@ The dynamic allocation framework establishes a fundamental trade-off between ran
         \beta = \sum_{I \in \mathcal{S}} \pi_I \sum_{J \in \mathcal{S}} P(I, J) b(I, J),
         \label{eq:ax_dynamic_beta}
     \end{equation}
-    where $b(I, J)$ is the number of newly admitted STAs during transition $I \to J$.
+    where $\mathcal{S}$ is the Markov state space, $\pi_I$ is the steady-state probability of state $I$, and $b(I, J)$ is the number of newly admitted STAs during transition $I \to J$.
     \item \textbf{Aggregate Throughput ($S_u$):} Governed by bulk payload transmissions across scheduled RUs:
     \begin{equation}
-        S_u = \frac{N_a L}{t_s} \sum_{Z_i \in \mathcal{S}} i_1 \pi_{Z_i}.
+        S_u = \frac{N_a L}{t_s} \sum_{Z_i \in \mathcal{S}} i_1 \pi_{Z_i},
         \label{eq:ax_dynamic_su}
     \end{equation}
+    where $N_a$ is the packet aggregation factor, $L$ is the payload bit size, $t_s$ is the TF-cycle duration, $i_1$ denotes the count of scheduled RUs in state $Z_i$, and $\pi_{Z_i}$ is the stationary probability of state $Z_i$.
 \end{enumerate}
 
 \begin{figure}[htbp]
@@ -2273,7 +2277,7 @@ The \textbf{Coverage Probability} $P_{\text{cov}}(r)$ that the AP successfully d
 where $P_s$ is the STA transmit power and $T_{\min}$ is the capture Signal-to-Interference-plus-Noise Ratio (SINR) threshold.
 
 \subsection{Spatially Averaged Metrics}
-Given that an STA at distance $r$ transmits, the conditional probability that no other STA across the circular cell selects the same RA RU is:
+Given that an STA at distance $r$ transmits with location-dependent transmission probability $\tau_e(r)$, the conditional probability that no other STA across the circular cell of radius $R$ selects the same RA RU is:
 \begin{equation}
     p_{nt} = \exp\left( -\int_0^R N f(r_1) \frac{\tau_e(r_1)}{N_{RA}} \, dr_1 \right).
     \label{eq:ax_pnt_def}
@@ -2321,10 +2325,10 @@ where $T_{csi}$ is the duration of the Null Data Packet (NDP) sounding and beamf
 
 The net effective throughput under uplink MU-MIMO is:
 \begin{equation}
-    S_{ul}^{\mathrm{CSI}} = O_{vf} S_{MU} = (1 - \lambda_{csi} T_{csi}) \frac{N_a (s_{RA} + N_{SA} M) L}{t_s}.
+    S_{ul}^{\mathrm{CSI}} = O_{vf} S_{MU} = (1 - \lambda_{csi} T_{csi}) \frac{N_a (s_{RA} + N_{SA} M) L}{t_s},
     \label{eq:ax_su_csi}
 \end{equation}
-While increasing the spatial multiplexing order $M$ multiplies data capacity, excessive sounding frequency ($\lambda_{csi} \uparrow$) severely erodes available transmission airtime.
+where $S_{MU}$ is the raw MU-MIMO throughput without sounding overhead, $s_{RA}$ is the expected number of successful random-access RUs, $N_{SA}$ is the number of scheduled RUs, $N_a$ is the aggregation factor, $L$ is the payload size, and $t_s$ is the TF-cycle duration. While increasing the spatial multiplexing order $M$ multiplies data capacity, excessive sounding frequency ($\lambda_{csi} \uparrow$) severely erodes available transmission airtime.
 
 \subsection{Non-Saturated Traffic Modeling}
 Under non-saturated traffic where packets arrive according to a Poisson process with arrival rate $\lambda$, a station's transmission queue may be empty. Let $q = \min(1, \lambda \mathbb{E}[D])$ denote the queue non-empty probability, and let $r = 1 - e^{-\lambda t_s}$ be the probability of a packet arrival occurring during backoff. Applying the Renewal-Reward Theorem, the per-epoch attempt rate becomes:
@@ -2610,7 +2614,7 @@ Throughput $S$ represents the average number of successfully decoded packets per
 \end{equation}
 
 \subsubsection{Packet Transmission Delay ($D$)}
-Let $T_{\text{node}}$ represent a tagged node under renewal analysis. The probability that $T_{\text{node}}$ transmits alongside $M - 1$ other contending nodes in a slot is:
+Let $T_{\text{node}}$ represent a tagged node under renewal analysis in a network of $N$ nodes with per-slot transmission probability $p$. The probability that $T_{\text{node}}$ transmits alongside $M - 1$ other contending nodes in a slot is:
 \begin{equation}
     P(M - 1, T_{\text{node}} \mid N) = p \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
     \label{eq:sic_tagged_node_prob}
@@ -2625,7 +2629,7 @@ The unconditional probability $P_{\text{ST}}$ that the tagged node transmits in 
     P_{\text{ST}} = p \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
     \label{eq:sic_pst_formula}
 \end{equation}
-Because transmission attempts across slots form a sequence of independent Bernoulli trials with success parameter $P_{\text{ST}}$, the number of slots required for successful reception follows a geometric distribution with mean delay:
+Because transmission attempts across slots form a sequence of independent Bernoulli trials with success parameter $P_{\text{ST}}$, the number of slots $n$ required for successful reception follows a geometric distribution with mean delay:
 \begin{equation}
     D = \mathbb{E}[n] = \sum_{i=1}^\infty i (1 - P_{\text{ST}})^{i - 1} P_{\text{ST}} = \frac{1}{P_{\text{ST}}}.
     \label{eq:sic_delay_formula}
@@ -2637,7 +2641,7 @@ In energy-harvesting and battery-constrained IoT devices, energy is consumed alm
     P_A = \frac{P_{\text{ST}}}{p} = \sum_{M=1}^N \left[ \frac{1}{M} \sum_{k=1}^M \prod_{n=1}^k P_{n,M} \right] \binom{N - 1}{M - 1} p^{M - 1} (1 - p)^{N - M}.
     \label{eq:sic_pa_formula}
 \end{equation}
-The average number of transmission attempts $T$ required until successful packet delivery is:
+The average number of transmission attempts $T$ (where $t$ denotes the random number of attempts until successful packet delivery) is:
 \begin{equation}
     T = \mathbb{E}[t] = \frac{1}{P_A}.
     \label{eq:sic_attempts_formula}
@@ -2753,7 +2757,7 @@ When the $j$-th packet ($j \in \{M-k+2, \dots, M\}$) is canceled, residual signa
     \mathrm{SINR}_k = \frac{X_{(M-k+1)}}{\sum_{i=1}^{M-k} X_{(i)} + \sum_{j=M-k+2}^M \epsilon_j X_{(j)} + N_0}.
     \label{eq:sic_sinr_imperfect}
 \end{equation}
-The conditional decoding probability under imperfect SIC, $P_{k,M,\text{ImSIC}}$, is given by:
+The conditional decoding probability under imperfect SIC, $P_{k,M,\text{ImSIC}}$ (with stage-$k$ decoding SINR threshold $\theta_k$ and thermal noise power $N_0$), is given by:
 \begin{equation}
     P_{k,M,\text{ImSIC}} = \begin{cases}
         P\left( \frac{X_{(M)}}{\sum_{i=1}^{M-1} X_{(i)} + N_0} \ge \theta_1 \right), & k = 1, \\[1.5ex]

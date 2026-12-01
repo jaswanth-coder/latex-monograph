@@ -31,6 +31,7 @@ Whenever an example is introduced or mentioned:
 - **Number Every Displayed Equation:** Every standalone equation must be placed within a standard numbered environment (`\begin{equation}` or `\begin{align}`).
 - **Zero Unnumbered Equations:** Do not use `equation*`, `align*`, `\[ ... \]`, or `$$ ... $$` for display equations.
 - **Descriptive Labels:** Assign unique, descriptive labels (e.g., `\label{eq:chX_concept}`) to every equation to ensure seamless cross-referencing with `\eqref{...}` or `\cref{...}`.
+- **Variable & Parameter Definitions:** For every numbered equation, verify that every variable, parameter, subscript, and function appearing in the equation is explicitly defined or explained mathematically in the paragraph immediately preceding or following it (e.g., *"where $X$ denotes ..."*). Never leave a symbol undefined.
 - **Consistent Notation:** Use standard notation across all chapters ($\mathbb{E}[\cdot]$ for expectation, $\operatorname{Var}(\cdot)$ for variance, $\diff x$ for differentials, vector/matrix bolding).
 
 ---
