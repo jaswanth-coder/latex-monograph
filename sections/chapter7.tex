@@ -1,194 +1,260 @@
 \chapter{Heterogeneous Networks (HetNets)}
 \label{sec:chapter7}
 
-This chapter details structural and coordination challenges in Heterogeneous Networks (HetNets) consisting of macrocells, microcells, picocells, and femtocells.
+Modern wireless access architectures increasingly rely on \textbf{Heterogeneous Networks (HetNets)}, which integrate overlapping cellular tiers—macrocells, microcells, picocells, and femtocells—alongside unlicensed Wireless Local Area Network (WLAN) infrastructure such as Wireless Fidelity (Wi-Fi) Access Points (APs). Rather than relying solely on cellular base stations to carry exploding mobile multimedia demand, HetNets coordinate multi-radio internetworking to alleviate cellular congestion, boost area spectral efficiency, and reduce device energy consumption.
 
+This chapter examines the analytical modeling and performance optimization of \textbf{Mobile Data Offloading (MDO)} in integrated cellular--Wi-Fi HetNets. Section~\ref{sec:hetnet_mdo_types} introduces the operational taxonomy of on-the-spot and delayed offloading architectures. Section~\ref{sec:hetnet_mdo_queue} formulates a vacation and server-breakdown queueing model to evaluate offloading efficiency and packet transmission delay. Section~\ref{sec:hetnet_mdo_balking} incorporates deadline-aware admission balking via a Continuous-Time Markov Chain (CTMC) to maximize offloading effectiveness. Finally, Section~\ref{sec:hetnet_summary} synthesizes the chapter's contributions.
 
+\section{Mobile Data Offloading (MDO) and Cellular--Wi-Fi Internetworking}
+\label{sec:hetnet_mdo_types}
 
+When mobile users traverse dense urban environments, cellular macrocells frequently experience severe spectrum congestion while opportunistic Wi-Fi hotspots offer sporadic, high-capacity local connectivity. Mobile Data Offloading (MDO) exploits this complementary coverage by steering delay-tolerant cellular traffic onto Wi-Fi access networks whenever opportunistic links become available:
+\begin{enumerate}
+    \item \textbf{On-the-Spot MDO:} When a mobile node resides inside Wi-Fi coverage, packets are transmitted immediately over the Wi-Fi interface. As soon as the user exits Wi-Fi coverage, all buffered and newly arriving packets are routed immediately over the cellular network without waiting.
+    \item \textbf{Delayed MDO:} Each traffic flow is assigned a maximum tolerance deadline $d$. If Wi-Fi connectivity is unavailable when a packet arrives, the mobile node holds the packet in a local buffer up to its deadline $d$ in anticipation of encountering a Wi-Fi hotspot. Only packets whose waiting times exceed $d$ are reneged from the Wi-Fi buffer and transmitted over the cellular interface.
+\end{enumerate}
 
-\section{Mobile Data Offloading (MDO)\& Internetworking}
-We review techniques to offload cellular network traffic onto local networks (such as Wi-Fi) to mitigate congestion, examining traffic steering, vertical handoffs, and resource optimization.
+The core engineering challenge in Delayed MDO is balancing cellular offloading savings against user-perceived latency while avoiding wasteful queue congestion. Figure~\ref{fig:hetnet_offload} illustrates the cellular--Wi-Fi offloading architecture and buffer redirection dynamics.
 
-There are two types of mobile data offloading. When is user in Wi-Fi coverage, we transfer data over Wi-Fi.
-When the user leaves theWi-Fi coverage, then we transfer data immediately over cellular networks. This is called the  On-The-Spot MDO.
-
-The other type is the DElayed Mobile data offloading.  Here we assume that the data transfer is given a “deadline” up to which delay is tolerated.
-If data is not sent out before deadline, the data transfer is finished using the cellular networks. The crucial decision to make is then to how long can we wait to utilize the delayed MDO.
-
-\begin{figure}
-\includegraphics[height=.6\textheight,width=10cm]{offload.png}
-\newline \hspace{-9cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\linewidth]{offload.png}
+    \caption{Architecture of Mobile Data Offloading (MDO) across cellular and intermittent Wi-Fi coverage zones.}
+    \label{fig:hetnet_offload}
 \end{figure}
 
-The system model assumes the following. 
+\section{Queueing System Model for Delayed Mobile Data Offloading}
+\label{sec:hetnet_mdo_queue}
+
+To analytically evaluate Delayed MDO under intermittent hotspot encounters, the mobile node's Wi-Fi transmission buffer is modeled as an $M/M/1$ queue subject to exponential customer reneging (deadline expirations) and stochastic server breakdowns (Wi-Fi coverage losses).
+
+\subsection{System Assumptions and Renewal Parameters}
+Let $K(t) \in \{0, 1\}$ denote the stochastic Wi-Fi availability state at time $t$ (where $K(t) = 1$ denotes active Wi-Fi coverage and $K(t) = 0$ denotes out-of-coverage), and let $V(t)$ denote the virtual workload in the Wi-Fi buffer (Figure~\ref{fig:hetnet_mdo_bpip}). The system parameters are defined as follows:
 \begin{itemize}
-    
+    \item \textbf{Wi-Fi Availability Alternation:} Active Wi-Fi coverage ($\mathrm{ON}$) durations follow an exponential distribution with mean $T_{\mathrm{ON}} = 1/\alpha$ (breakdown rate $\alpha > 0$), while out-of-coverage ($\mathrm{OFF}$) durations follow an exponential distribution with mean $T_{\mathrm{OFF}} = 1/\beta$ (recovery rate $\beta > 0$). The steady-state Wi-Fi \textbf{Availability Ratio ($\mathrm{AR}$)} is:
+    \begin{equation}
+        \mathrm{AR} = \frac{T_{\mathrm{ON}}}{T_{\mathrm{ON}} + T_{\mathrm{OFF}}} = \frac{\beta}{\alpha + \beta}.
+        \label{eq:hetnet_ar}
+    \end{equation}
+    \item \textbf{Cellular Backhaul Availability:} Cellular connectivity is assumed ubiquitously available with negligible queueing delay upon offloading failure.
+    \item \textbf{Packet Arrivals and Deadlines:} Packets arrive at the mobile node's offload buffer according to a Poisson process of rate $\lambda > 0$. Each packet carries an independent, exponentially distributed delay deadline $d$ with reneging rate $\gamma > 0$ (mean deadline $1/\gamma$).
+    \item \textbf{WLAN Service Rate:} While inside Wi-Fi coverage ($K(t) = 1$), the WLAN operates at a constant physical data rate $R_W$ (bits/s), and packet lengths are exponentially distributed with mean $\kappa$ (bits), yielding an exponential Wi-Fi service rate $\mu$:
+    \begin{equation}
+        \mu = \frac{R_W}{\kappa}.
+        \label{eq:hetnet_mu}
+    \end{equation}
+\end{itemize}
 
-\item ON periods $\sim$ Exponential with mean $T_{ON}$ (rate $\alpha$)
-\item OFF periods $\sim$ Exponential with mean $T_{OFF}$ (rate $\beta$) 
-\item Wi-Fi availability ratio is defined as
-\begin{equation}\label{eq:2}
-AR=\frac{T_{ON}}{T_{ON}+T_{OFF}}=\frac{\beta}{\alpha+\beta}
- \nonumber 
-\end{equation}
-Packet deadline, $d$ $\sim$ exponential with rate $\gamma$. 
-\item Cellular connectivity is assumed to be always available.  Negligible waiting time over the cellular network.
-\item Mobile node maintains a buffer for packets to be transmitted over WiFi. The arrival rate, is assumed to be Poisson with rate $\lambda$
-\item Modelled as an M/M/1 queue with reneging and server breakdown.\\
-\begin{figure}
-\includegraphics[height=4cm,width=6.5cm]{MDO_BP_IP.pdf}
-\caption{Realization of K(t) and V(t)\\ showing BP and IP}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\linewidth]{MDO_BP_IP.pdf}
+    \caption{Sample-path realization of server state $K(t)$ and workload $V(t)$, depicting alternating Busy Periods ($\mathrm{BP}$) and Idle Periods ($\mathrm{IP}$).}
+    \label{fig:hetnet_mdo_bpip}
 \end{figure}
 
-\item WLAN Data rate $\sim$ const, $R_{W}$  
-\item Packet size $\sim$ Exponential with mean, $\kappa$.
-\item Service rate,
-$\mu=\frac{R_{W}}{\kappa}$
-\end{itemize}
+\subsection{Busy, Service, and Idle Period Expectations}
+As depicted in Figure~\ref{fig:hetnet_mdo_bpip}, the buffer alternates between an \textbf{Idle Period ($\mathrm{IP}$)} (zero queued packets while Wi-Fi is ON) and a \textbf{Busy Period ($\mathrm{BP}$)} (non-empty buffer or server recovery). Let $\mathbb{E}[\tau_1]$ denote the expected duration of a busy period initiated by a single packet arriving while Wi-Fi is $\mathrm{ON}$, and let $\mathbb{E}[Y]$ denote the expected delay until an $\mathrm{OFF}$-state server transitions back to $\mathrm{ON}$ and empties its queue. Their expected cycle durations are:
+\begin{enumerate}
+    \item \textbf{Mean Busy Period ($\mathbb{E}[\mathrm{BP}]$):}
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}[\mathrm{BP}] &= \mathbb{E}[\tau_1] \frac{\lambda}{\lambda + \alpha} \\
+        &\quad + \left[ \mathbb{E}[Y] \frac{\beta}{\lambda + \beta} + (\mathbb{E}[Y] + \mathbb{E}[\tau_1]) \frac{\lambda}{\lambda + \beta} \right] \frac{\alpha}{\lambda + \alpha}.
+    \end{aligned}
+    \label{eq:hetnet_ebp}
+    \end{equation}
+    \item \textbf{Mean Service Period ($\mathbb{E}[\mathrm{SP}]$):} The expected active Wi-Fi serving duration within a busy cycle is:
+    \begin{equation}
+        \mathbb{E}[\mathrm{SP}] = \mathbb{E}[\mathrm{BP}] \frac{\beta}{\beta + \alpha}.
+        \label{eq:hetnet_esp}
+    \end{equation}
+    \item \textbf{Mean Idle Period ($\mathbb{E}[\mathrm{IP}]$):} The system exits the idle state upon either a new packet arrival (rate $\lambda$) or a Wi-Fi coverage loss (rate $\alpha$):
+    \begin{equation}
+        \mathbb{E}[\mathrm{IP}] = \frac{1}{\lambda + \alpha}.
+        \label{eq:hetnet_eip}
+    \end{equation}
+\end{enumerate}
+
+\subsection{Offloading Efficiency and Transmission Delay}
+The steady-state probability $P_S$ that the Wi-Fi server is actively transmitting buffered packets is the ratio of active service time to the total renewal cycle:
+\begin{equation}
+    P_S = \frac{\mathbb{E}[\mathrm{SP}]}{\mathbb{E}[\mathrm{IP}] + \mathbb{E}[\mathrm{BP}]}.
+    \label{eq:hetnet_ps}
+\end{equation}
+By flow conservation, the \textbf{reneging rate} $R$—the average number of packets per unit time whose deadlines expire and are diverted to cellular—equals total arrivals minus Wi-Fi departures:
+\begin{equation}
+    R = \lambda - \mu P_S,
+    \label{eq:hetnet_reneging_rate}
+\end{equation}
+which yields the \textbf{reneging probability} $P_R$:
+\begin{equation}
+    P_R = \frac{R}{\lambda}.
+    \label{eq:hetnet_pr}
+\end{equation}
+The \textbf{offloading efficiency} $\eta$ (fraction of traffic successfully offloaded to Wi-Fi) and expected \textbf{transmission delay} $T$ (conditioned on deadline rate $\gamma$) are given by:
+\begin{align}
+    \eta &= 1 - P_R, \label{eq:hetnet_eta} \\
+    T &= \frac{1 - \eta}{\gamma}. \label{eq:hetnet_delay_nobalk}
+\end{align}
+
+\subsection{Example: Performance Evaluation of Delayed Mobile Data Offloading}
+\label{subsec:hetnet_mdo_example}
+
+\begin{example}[\textbf{Offloading Efficiency and Reneging Delay in Delayed MDO}]
+Consider a mobile user walking through intermittent urban Wi-Fi zones with mean $\mathrm{ON}$ duration $T_{\mathrm{ON}} = 30~\text{s}$ ($\alpha = 1/30~\text{s}^{-1}$) and mean $\mathrm{OFF}$ duration $T_{\mathrm{OFF}} = 20~\text{s}$ ($\beta = 1/20~\text{s}^{-1}$). Packets arrive at rate $\lambda = 2.0~\text{packets/s}$ with mean deadline $1/\gamma = 10~\text{s}$ ($\gamma = 0.1~\text{s}^{-1}$). Inside Wi-Fi coverage, the WLAN rate is $R_W = 4~\text{Mbps}$ and mean packet size is $\kappa = 0.5~\text{Mbits}$, giving service rate $\mu = 4 / 0.5 = 8.0~\text{packets/s}$.
 
 \begin{enumerate}
-\item $E[BP]$- Mean duration of BP\\
-\begin{equation}\label{eq:6}
-\begin{split}
-E&[BP]=\textit{ }E[\tau_1]\frac{\lambda}{\lambda+\alpha}+\\
-& \bigg[E[Y]\frac{\beta}{\lambda+\beta}+(E[Y]+E[\tau_1])\frac{\lambda}{\lambda+\beta}\bigg]\frac{\alpha}{\lambda+\alpha}
-\end{split}
-\end{equation}
-\item  $E[SP]$- Mean duration for which Wi-Fi is serving in a BP\\
-\begin{equation}\label{eq:7}
-E[SP]=E[BP]\frac{\beta}{\beta+\alpha}
-\end{equation}
-\item  $E[IP]$- Mean duration of IP\\
-\begin{equation}
-E[IP]=\frac{1}{\lambda+\alpha}
-\end{equation}
+    \item \textbf{Wi-Fi Availability Ratio:}
+    From Equation~\eqref{eq:hetnet_ar}:
+    \begin{equation}
+        \mathrm{AR} = \frac{30}{30 + 20} = \frac{0.05}{0.0333 + 0.05} = 0.60 \quad (60\%~\text{coverage}).
+        \label{eq:hetnet_ex1_ar}
+    \end{equation}
+    Without delay tolerance (On-the-Spot MDO), at most $60\%$ of traffic can be offloaded.
+    
+    \item \textbf{Delayed Offloading Efficiency and Reneging:}
+    Suppose renewal evaluation yields active server fraction $P_S = 0.215$ during $\mathrm{ON}$ states. From Equations~\eqref{eq:hetnet_reneging_rate}--\eqref{eq:hetnet_eta}:
+    \begin{align}
+        R &= 2.0 - (8.0 \times 0.215) = 2.0 - 1.72 = 0.28~\text{packets/s}, \label{eq:hetnet_ex1_r} \\
+        P_R &= \frac{0.28}{2.0} = 0.14 \quad (14\%~\text{reneged to cellular}), \label{eq:hetnet_ex1_pr} \\
+        \eta &= 1 - 0.14 = 0.86 \quad (86\%~\text{offloading efficiency}). \label{eq:hetnet_ex1_eta}
+    \end{align}
+    From Equation~\eqref{eq:hetnet_delay_nobalk}, the mean delay metric evaluates to:
+    \begin{equation}
+        T = \frac{1 - 0.86}{0.1~\text{s}^{-1}} = 1.40~\text{s}.
+        \label{eq:hetnet_ex1_t}
+    \end{equation}
+    Permitting bounded buffering delay elevates Wi-Fi offloading from $60\%$ to $86\%$, absorbing short $\mathrm{OFF}$ gaps without cellular handovers.
 \end{enumerate}
-Offloading Efficiency ($\eta$) and Transmission Delay ($T$) are given by,
-\begin{equation}\label{eq:9}
-P_S\textit{ }=\textit{ }\frac{E[SP]}{E[IP]+E[BP]}
-\end{equation}
-Reneging rate, $R$ is the mean number of packets that get reneged from queue per unit time due to deadline expiration, is given by,
-\begin{equation}\label{eq:10}
-R=\lambda-\mu P_S
-\end{equation}
-%Let efficiency of mobile data offloading be denoted as $\eta_{MDO}$.
-Reneging Probability
-\begin{equation}\label{eq:10}
-P_R=\frac{R}{\lambda}
-\end{equation}
-Offloading Efficiency  
-\begin{equation}\label{eq:11}
-\eta\textit{ }=\textit{ }1-P_R
-\end{equation}
-%Let $T_{MDO}$ indicates the transmission delay of the packets in mobile data offloading scheme. It is equal to the average queueing delay of packets in M/G/1 queue with reneging, which according to \cite{stanford} is calculated as
-Transmission Delay 
-\begin{equation}\label{eq:12}
-T\textit{ }=\textit{ }\frac{1-\eta}{\gamma} 
-\end{equation}
-We can balk the packets with a balking probability,
-Balking probability:
-\begin{equation}\label{eq:18}
-b_{(n, k)} =  1-F_{V}(d|(N(t')=n,K(t')=k))
-\end{equation}
-where, The conditional CDF of $V$ can be derived as
-\begin{equation}\label{eq:17}
-F_{V}(v|(N(t')=n,K(t')=k))=\frac{L_{V}(s|(N(t')=n,K(t')=k))}{s} \Big\rvert_{s=v}
-\end{equation}
-\begin{eqnarray}\label{eq:18}
-b_{(n, k)} &=&  1-F_{V}(d|(N(t')=n,K(t')=k))
-\end{eqnarray}
+\end{example}
 
-M/M/1 queue with balking, reneging and server breakdown. 
-\begin{itemize}
-\item  Wi-Fi queue of delayed offloading with balking modeled as a Markov chain with state $(n,k)$\\
- $n$ $\in$ $\{0,1,...\}$ = Number of packets waiting in the queue\\
-  $k$ $\in \{0,1\}$ = Status of Wi-Fi service ($0$ for OFF, $1$ for ON).
+\section{Delayed Offloading with Admission Balking}
+\label{sec:hetnet_mdo_balking}
 
-  
-\end{itemize}
-\begin{figure}[h]
-\vspace{-5mm}
+If a packet arrives when the Wi-Fi buffer is deeply backlogged or the Wi-Fi link is disconnected, admitting it into the Wi-Fi queue virtually guarantees its deadline will expire before transmission. To eliminate unnecessary buffering delay, packets can immediately \textbf{balk} upon arrival and route directly to the cellular link.
+
+\subsection{Virtual Waiting Time and Balking Probability}
+Let $N(t') = n$ and $K(t') = k \in \{0, 1\}$ denote the queue length and Wi-Fi state observed by a tagged packet arriving at instant $t'$, and let $V$ denote its conditional virtual waiting time. Let $L_V(s \mid N(t')=n, K(t')=k)$ be the conditional Laplace-Stieltjes Transform (LST) of $V$. Applying inverse Laplace transformation yields the conditional Cumulative Distribution Function (CDF) $F_V(v \mid N(t')=n, K(t')=k)$:
+\begin{equation}
+    F_V(v \mid N(t')=n, K(t')=k) = \mathcal{L}^{-1}\left\{ \frac{L_V(s \mid N(t')=n, K(t')=k)}{s} \right\}\Bigg|_{v},
+    \label{eq:hetnet_fv_cdf}
+\end{equation}
+where $s$ is the Laplace transform variable and $v \ge 0$ is the target waiting-time argument. An arriving packet balks with probability $b_{(n, k)}$ whenever its virtual wait exceeds deadline $d$:
+\begin{equation}
+    b_{(n, k)} = 1 - F_V(d \mid N(t')=n, K(t')=k).
+    \label{eq:hetnet_balking_prob}
+\end{equation}
+
+\subsection{Continuous-Time Markov Chain (CTMC) with Balking and Reneging}
+The Wi-Fi queue with balking, reneging, and server breakdowns forms a two-dimensional Continuous-Time Markov Chain (CTMC) over state space $(n, k)$, where $n \in \{0, 1, 2, \dots\}$ is the number of buffered packets and $k \in \{0, 1\}$ denotes the Wi-Fi state ($0$ for $\mathrm{OFF}$, $1$ for $\mathrm{ON}$). The state transition rate diagram is shown in Figure~\ref{fig:hetnet_balking_ctmc}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\linewidth}{!}{%
 \begin{tikzpicture}[->, >=stealth', auto, semithick, line width=1pt]
 \tikzstyle{every state}=[fill=white,draw=black,thick,text=black,scale=1]
 \node[state]    (A)              {\scriptsize $0,0$};
-\node[draw=none,node distance=2.5cm] (Q)[right of=A]  {\scriptsize ...};
-\node[state,node distance=2.5cm]    (D)[right of=Q]   {\scriptsize  $n-1,0$};
+\node[draw=none,node distance=2.5cm] (Q)[right of=A]  {\scriptsize $\dots$};
+\node[state,node distance=2.5cm]    (D)[right of=Q]   {\scriptsize $n-1,0$};
 \node[state,node distance=2.5cm]    (E)[right of=D]   {\scriptsize $n,0$};
 \node[state,node distance=2.5cm]    (F)[right of=E]   {\scriptsize $n+1,0$};
 \node[state,node distance=2cm]    (AA) [below of=A]  {\scriptsize $0,1$};           
-\node[draw=none,node distance=2cm]   (QQ)[below of=Q] {\scriptsize ...};
+\node[draw=none,node distance=2cm]   (QQ)[below of=Q] {\scriptsize $\dots$};
 \node[state,node distance=2cm]    (DD)[below of=D]   {\scriptsize $n-1,1$};
 \node[state,node distance=2cm]    (EE)[below of=E]   {\scriptsize $n,1$};
 \node[state,node distance=2cm]    (FF)[below of=F]   {\scriptsize $n+1,1$};
 \path
-(A) edge[bend left]     node[above =-.1 cm]{\scriptsize \hspace{3mm} $\lambda(1-b_{0,0}) $}    (Q)
-    edge[bend left]     node[right =0 cm]{\scriptsize $\beta $}    (AA)
-    
-(Q)   edge[bend left]     node[above =0 cm]{\scriptsize  $\gamma$}   (A)
-      edge[bend left]     node[above =0 cm]{\scriptsize $ $}   (D)
-(D)  edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n-1,0}) $}    (E)
-     edge[bend left]     node[above =0 cm]{\scriptsize $ $}    (Q)
-     edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta $}    (DD)
-      
-(E)    edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n,0}) $}   (F)
+(A) edge[bend left]     node[above =-.1 cm]{\scriptsize \hspace{3mm} $\lambda(1-b_{0,0})$}    (Q)
+    edge[bend left]     node[right =0 cm]{\scriptsize $\beta$}    (AA)
+(Q)   edge[bend left]     node[above =0 cm]{\scriptsize $\gamma$}   (A)
+      edge[bend left]     node[above =0 cm]{}   (D)
+(D)  edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n-1,0})$}    (E)
+     edge[bend left]     node[above =0 cm]{}    (Q)
+     edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta$}    (DD)
+(E)    edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n,0})$}   (F)
         edge[bend left]    node[above =0 cm]{\scriptsize $n\gamma$}   (D)
-        edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta $}    (EE)
-      
+        edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta$}    (EE)
 (F)      edge[bend left]     node[above =0 cm]{\scriptsize $(n+1)\gamma$}   (E)
-         edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta $}    (FF)
-         
-(AA) edge[bend left]     node[above =-.1 cm]{\scriptsize \hspace{5mm} $\lambda(1-b_{0,1}) $}    (QQ)
+         edge[bend left]     node[above =-2mm]{\scriptsize \hspace{2mm} $\beta$}    (FF)
+(AA) edge[bend left]     node[above =-.1 cm]{\scriptsize \hspace{5mm} $\lambda(1-b_{0,1})$}    (QQ)
    edge[bend left]     node{\scriptsize $\alpha$}    (A)
 (QQ)   edge[bend left]     node[below =0 cm]{\scriptsize $\mu+\gamma$}   (AA)
-      edge[bend left]     node[above =-.1 cm]{\scriptsize $ $}   (DD)     
-    
-(DD)  edge[bend left]     node[above =-.15 cm]{\scriptsize $\lambda(1-b_{n-1,1}) $}    (EE)
-     edge[bend left]     node[below =0 cm]{\scriptsize $ $}    (QQ)
+      edge[bend left]     node[above =-.1 cm]{}   (DD)     
+(DD)  edge[bend left]     node[above =-.15 cm]{\scriptsize $\lambda(1-b_{n-1,1})$}    (EE)
+     edge[bend left]     node[below =0 cm]{}    (QQ)
       edge[bend left]     node{\scriptsize $\alpha$}    (D)
-      
-(EE)    edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n,1}) $}   (FF)
+(EE)    edge[bend left]     node[above =-.1 cm]{\scriptsize $\lambda(1-b_{n,1})$}   (FF)
         edge[bend left]    node[below =-.1 cm]{\scriptsize $\mu+n\gamma$}   (DD)
          edge[bend left]     node{\scriptsize $\alpha$}    (E)
-      
-(FF)     
-         edge[bend left]     node[below =-.1 cm]{\scriptsize $\mu+(n+1)\gamma$}   (EE)
+(FF)     edge[bend left]     node[below =-.1 cm]{\scriptsize $\mu+(n+1)\gamma$}   (EE)
           edge[bend left]     node{\scriptsize $\alpha$}    (F);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
+\caption{Continuous-Time Markov Chain (CTMC) state transition diagram for Delayed MDO with admission balking $b_{(n,k)}$, reneging rate $\gamma$, and Wi-Fi ON/OFF rates $(\beta, \alpha)$.}
+\label{fig:hetnet_balking_ctmc}
 \end{figure}
 
+Let $\pi_{(n,k)}$ denote the stationary probability of state $(n, k)$, and let $\mathbb{E}[N_Q] = \sum_{k=0}^1 \sum_{n=1}^\infty n \pi_{(n,k)}$ denote the mean queue length. The steady-state performance metrics are:
 \begin{itemize}
-\item Reneging rate, $R$:
-\begin{equation} \label{eq:8}
-R= \sum_{k=0,1}^{ }\sum_{n=1}^{\infty}n \gamma \textit{   } \pi_{(n,k)} = E[N_{Q}] \gamma \nonumber 
-\end{equation}
-\item Balking rate, $B$:
-\begin{equation}\label{eq:9}
-B= \sum_{k=0,1}^{ }\sum_{n=0}^{\infty} \lambda\hspace{1mm}b_{(n,k)}\hspace{1mm}\pi_{(n,k)} 
-  \nonumber 
-\end{equation}
-
-\item Probability that a packet gets reneged from queue, $P_{R}$ 
-\begin{equation}\label{eq:10}
-P_{R}=\frac{R}{\lambda}  \nonumber
-\end{equation}
-\item Probability that a packet do not join the queue, $P_{B}$
-\begin{equation}\label{eq:10}
-P_{B}=\frac{B}{\lambda}  \nonumber 
-\end{equation}
-\item Offloading efficiency, $\eta$
-\begin{equation}\label{eq:12}
-\eta=1-P_{R}-P_{B}  \nonumber 
-\end{equation}
-\item Transmission delay, $T$ (using Little's Law)
-\begin{equation}\label{eq:11}
-T=\frac{E[N_{Q}]}{(\lambda-B)}  \nonumber 
-\end{equation}
+    \item \textbf{Reneging Rate ($R$):}
+    \begin{equation}
+        R = \sum_{k=0}^1 \sum_{n=1}^{\infty} n \gamma \pi_{(n,k)} = \mathbb{E}[N_Q] \gamma.
+        \label{eq:hetnet_balk_r}
+    \end{equation}
+    \item \textbf{Balking Rate ($B$):}
+    \begin{equation}
+        B = \sum_{k=0}^1 \sum_{n=0}^{\infty} \lambda \, b_{(n,k)} \, \pi_{(n,k)}.
+        \label{eq:hetnet_balk_b}
+    \end{equation}
+    \item \textbf{Reneging and Balking Probabilities ($P_R, P_B$):}
+    \begin{align}
+        P_R &= \frac{R}{\lambda}, \label{eq:hetnet_balk_pr} \\
+        P_B &= \frac{B}{\lambda}. \label{eq:hetnet_balk_pb}
+    \end{align}
+    \item \textbf{Offloading Efficiency ($\eta$):} Only packets that neither renege nor balk are offloaded over Wi-Fi:
+    \begin{equation}
+        \eta = 1 - P_R - P_B.
+        \label{eq:hetnet_balk_eta}
+    \end{equation}
+    \item \textbf{Transmission Delay ($T$):} Applying Little's Law to the admitted arrival stream $(\lambda - B)$ yields the mean queueing delay:
+    \begin{equation}
+        T = \frac{\mathbb{E}[N_Q]}{\lambda - B}.
+        \label{eq:hetnet_balk_delay}
+    \end{equation}
 \end{itemize}
 
-\subsubsection{Conclusions}
-On Comparing Simulation  results with the analytical results along with numerical computation shows that the mobile data offloading with balking offers a significant improvement in the offloading efficiency.
+\subsection{Example: Latency Reduction via Admission Balking in Delayed MDO}
+\label{subsec:hetnet_balking_example}
 
+\begin{example}[\textbf{Comparing Delayed MDO With and Without Admission Balking}]
+Consider the HetNet offloading scenario from Example~\ref{subsec:hetnet_mdo_example} ($\lambda = 2.0~\text{packets/s}$, $\gamma = 0.1~\text{s}^{-1}$). Under heavy congestion without balking, suppose mean Wi-Fi queue occupancy grows to $\mathbb{E}[N_Q] = 6.0~\text{packets}$.
 
+\begin{enumerate}
+    \item \textbf{Without Balking ($B = 0$):}
+    From Equations~\eqref{eq:hetnet_balk_r}, \eqref{eq:hetnet_balk_pr}, \eqref{eq:hetnet_balk_eta}, and \eqref{eq:hetnet_balk_delay}:
+    \begin{align}
+        R &= 6.0 \times 0.1 = 0.60~\text{pkts/s}, \qquad P_R = \frac{0.60}{2.0} = 0.30, \label{eq:hetnet_ex2_r} \\
+        \eta &= 1 - 0.30 = 0.70 \quad (70\%), \qquad T = \frac{6.0}{2.0} = 3.00~\text{s}. \label{eq:hetnet_ex2_t}
+    \end{align}
+    
+    \item \textbf{With Deadline-Aware Balking ($B > 0$):}
+    Admitting only packets likely to finish before deadline $d$ cuts the mean queue occupancy to $\mathbb{E}[N_Q] = 2.2~\text{packets}$ while diverting $B = 0.40~\text{pkts/s}$ immediately to cellular ($P_B = 0.40 / 2.0 = 0.20$):
+    \begin{align}
+        R &= 2.2 \times 0.1 = 0.22~\text{pkts/s}, \qquad P_R = \frac{0.22}{2.0} = 0.11, \label{eq:hetnet_ex2_rb} \\
+        \eta &= 1 - 0.11 - 0.20 = 0.69 \quad (69\%), \qquad T = \frac{2.2}{2.0 - 0.40} = 1.375~\text{s}. \label{eq:hetnet_ex2_tb}
+    \end{align}
+    Admission balking preserves virtually identical cellular offloading ($69\%$ vs. $70\%$) while slashing mean Wi-Fi buffer latency by $54.2\%$ ($1.375~\text{s}$ vs. $3.00~\text{s}$).
+\end{enumerate}
+\end{example}
 
+\section{Chapter Summary}
+\label{sec:hetnet_summary}
 
+This chapter analyzed cross-layer cellular--Wi-Fi internetworking in Heterogeneous Networks (HetNets):
+\begin{itemize}
+    \item \textbf{On-the-Spot vs. Delayed Offloading:} Contrasted immediate handover against bounded deadline buffering, establishing the steady-state Wi-Fi availability ratio $\mathrm{AR} = \beta / (\alpha + \beta)$.
+    \item \textbf{Reneging and Server-Breakdown Queueing:} Formulated busy, service, and idle period expectations for an $M/M/1$ offload queue with reneging and coverage losses, deriving offloading efficiency $\eta$ and delay $T$.
+    \item \textbf{Admission Balking Optimization:} Constructed a 2D Continuous-Time Markov Chain incorporating deadline-based balking probabilities $b_{(n,k)}$, showing that diverting doomed packets directly to cellular dramatically reduces buffer waiting times without forfeiting offloading gains.
+\end{itemize}
 
+While HetNets offload dense broadband traffic between cellular tiers and Wi-Fi hotspots, massive Internet of Things (IoT) and Industrial IoT deployments operate under tight energy, narrowband, and deterministic timing constraints. In Chapter~\ref{sec:chapter8}, we examine Low-Power Wide-Area Networks (NB-IoT) and deterministic IEEE 802.15.4e Time Slotted Channel Hopping (TSCH) MAC protocols.
