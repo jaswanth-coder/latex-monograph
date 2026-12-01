@@ -1,149 +1,297 @@
 \chapter{Experimental Testbeds for Wireless Networking}
 \label{sec:appendix_testbeds}
 
-While mathematical formulations and computer simulations provide essential analytical foundations, the ultimate validation of medium access control (MAC) protocols, physical-layer modulations, and network routing mechanisms requires experimental deployment on physical hardware testbeds \cite{kumar2008wireless, dunkels2004contiki}. Real-world wireless channels present complex physical impairments that cannot be fully captured by synthetic models—including multipath shadow fading, carrier frequency offset (CFO), in-phase/quadrature (IQ) imbalance, non-linear power amplifier distortion, hardware timer jitter, thermal drift, and spatial antenna mutual coupling.
+While mathematical formulations and computer simulations provide essential
+analytical foundations, the ultimate validation of Medium Access Control
+(MAC) protocols, physical-layer modulations, and network routing mechanisms
+requires experimental deployment on physical hardware testbeds
+\cite{kumar2008wireless, dunkels2004contiki}. Real-world wireless channels
+present physical impairments that cannot be fully captured by synthetic
+models---including multipath shadow fading, Carrier Frequency Offset (CFO),
+In-phase and Quadrature (IQ) imbalance, nonlinear power-amplifier distortion,
+hardware timer jitter, thermal drift, and spatial antenna mutual coupling.
 
-Experimental testbeds allow networking researchers to validate protocols under physical operational conditions, evaluate real-time computation bottlenecks, and verify interoperability against commercial off-the-shelf (COTS) devices. This appendix provides an in-depth reference to the premier experimental platforms in modern wireless networking research:
+Experimental testbeds allow networking researchers to validate protocols
+under physical operational conditions, evaluate real-time computation
+bottlenecks, and verify interoperability against Commercial Off-the-Shelf
+(COTS) devices. This appendix provides an in-depth reference to the principal
+experimental platforms in wireless networking research:
 \begin{enumerate}
-    \item \textbf{Software-Defined Radio (SDR) Testbeds \& USRP Platforms:} Architectural design of Universal Software Radio Peripherals, RF frontends, FPGA baseband processing, GNU Radio flowgraphs, and open-source full-stack transceivers (IEEE 802.11a/g/p, LTE, and 5G NR).
-    \item \textbf{Wireless Embedded Hardware \& Sensor Boards:} Hardware architectures of low-power embedded platforms (TelosB, Zolertia Z1/Firefly, OpenMote, and ESP32), microcontroller constraints, RF transceivers, and edge gateways.
-    \item \textbf{Contiki OS and the Cooja Simulation Platform:} Architectural analysis of the Contiki/Contiki-NG event-driven kernel, the stackless Protothread programming model \cite{dunkels2006protothreads}, the uIPv6/6LoWPAN/RPL/TSCH protocol stack, and cross-level emulation in Cooja \cite{osterlind2006cross}.
+    \item \textbf{Software-Defined Radio (SDR) Testbeds and USRP Platforms:}
+    Architectural design of Universal Software Radio Peripherals (USRPs),
+    Radio Frequency (RF) front ends, Field-Programmable Gate Array (FPGA)
+    baseband processing, GNU Radio flowgraphs, and open-source full-stack
+    transceivers across IEEE 802.11a/g/p, Long Term Evolution (LTE), and
+    Fifth-Generation New Radio (5G NR).
+    \item \textbf{Wireless Embedded Hardware and Sensor Boards:} Hardware
+    architectures of low-power embedded platforms (TelosB, Zolertia
+    Z1/Firefly, OpenMote, and ESP32), microcontroller constraints, RF
+    transceivers, and edge gateways.
+    \item \textbf{Contiki Operating System (OS) and the Cooja Simulation
+    Platform:} Architectural analysis of the Contiki/Contiki-NG event-driven
+    kernel, the stackless Protothread programming model
+    \cite{dunkels2006protothreads}, the IPv6/6LoWPAN/RPL/TSCH protocol stack,
+    and cross-level emulation in Cooja \cite{osterlind2006cross}.
 \end{enumerate}
 
----
-
-\section{Software-Defined Radio (SDR) Testbeds and USRP Platforms}
+\section{Software-Defined Radio Testbeds and USRP Platforms}
 \label{sec:sdr_usrp}
 
-Traditional radio communication systems rely on hardware-specific application-specific integrated circuits (ASICs) or dedicated chipset architectures where modulation schemes, filter profiles, channel bandwidths, and MAC state machines are permanently hardwired into silicon \cite{bloessl2013ieee}. While ASICs offer extreme power efficiency, they prohibit experimentation with novel physical or MAC layer modifications.
+Traditional radio communication systems rely on Application-Specific
+Integrated Circuits (ASICs) or dedicated chipset architectures where
+modulation schemes, filter profiles, channel bandwidths, and MAC state
+machines are permanently hardwired into silicon \cite{bloessl2013ieee}.
+While ASICs offer high power efficiency, they prohibit experimentation with
+novel Physical (PHY) or MAC layer modifications.
 
-\textbf{Software-Defined Radio (SDR)} overcomes these constraints by shifting signal processing from dedicated analog/digital hardware into reconfigurable software executing on general-purpose processors (GPPs), digital signal processors (DSPs), or field-programmable gate arrays (FPGAs) \cite{bloessl2013ieee}. In an SDR architecture, the physical hardware is reduced to a generic RF frontend that translates analog radio signals to and from digitized In-phase and Quadrature (IQ) sample streams.
+An \textbf{SDR architecture} overcomes these constraints by shifting signal
+processing from dedicated analog/digital hardware into reconfigurable
+software executing on General-Purpose Processors (GPPs), Digital Signal
+Processors (DSPs), or FPGAs \cite{bloessl2013ieee}. Physical hardware is
+thereby reduced to a generic RF front end that translates analog radio
+signals to and from digitized baseband IQ sample streams.
 
 \subsection{Hardware Architecture of the USRP}
-The **Universal Software Radio Peripheral (USRP)**, originated by Ettus Research (now National Instruments), represents the premier research SDR platform. The internal architecture of a modern USRP (e.g., USRP X310, N310, or B210) consists of four functional stages, as illustrated in Figure~\ref{fig:usrp_architecture}:
+The \textbf{USRP} family, originated by Ettus Research (now National
+Instruments), represents a widely adopted research SDR platform. The
+internal architecture of a modern USRP (such as the USRP X310, N310, or B210)
+consists of four functional stages, as illustrated in
+Figure~\ref{fig:usrp_architecture}:
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}{0.9\textwidth}
-\begin{lstlisting}[language=bash]
- [RF Antenna] <---> [RF Daughterboard] <---> [Dual ADCs/DACs]
-                           |                         |
-                           v                         v
-                    [Gain/Mixers/LNAs]      [High-Speed IQ Bus]
-                                                     |
-                                                     v
- [Host PC (GPP)] <-- [1/10/100 GbE / USB3] <-- [FPGA Baseband Engine]
- (GNU Radio/C++)     (VITA 49 / CHDR Streams)   (DDC / DUC / Filter)
+\begin{minipage}{0.92\textwidth}
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\footnotesize]
+[RF Antenna] <-> [RF Daughterboard] <-> [Dual ADCs / DACs]
+                        |                       |
+                        v                       v
+                 [Gain/Mixer/LNA]       [High-Speed IQ Bus]
+                                                |
+                                                v
+[Host PC (GPP)] <- [1/10/100GbE / USB3] <- [FPGA Baseband]
+(GNU Radio/C++)    (VITA 49 / CHDR)        (DDC / DUC / MAC)
 \end{lstlisting}
 \end{minipage}
-\caption{Functional hardware architecture of the Universal Software Radio Peripheral (USRP) transceiver pipeline.}
+\caption{Functional hardware architecture of the USRP transceiver pipeline.}
 \label{fig:usrp_architecture}
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{RF Frontend and Daughterboards:} The analog RF stage provides wideband frequency coverage (e.g., DC to $6\text{~GHz}$ on the UBX/CBX/SBX daughterboards). It incorporates low-noise amplifiers (LNAs), programmable step attenuators, local oscillators (LOs), and analog quadrature mixers that up-convert baseband transmit signals to the designated carrier frequency and down-convert received RF signals to intermediate frequencies (IF) or direct baseband (zero-IF).
-    \item \textbf{Mixed-Signal Conversion Stage:} High-performance dual-channel Analog-to-Digital Converters (ADCs) and Digital-to-Analog Converters (DACs) sample baseband waveforms at high speed (e.g., dual $200\text{~MSPS}$, 14-bit ADCs and dual $800\text{~MSPS}$, 16-bit DACs on the USRP X310), preserving wide instantaneous analog bandwidths up to $160\text{~MHz}$.
-    \item \textbf{FPGA Baseband Processing Engine:} High-density FPGAs (e.g., Xilinx Kintex-7 on the X310, Zynq-7000 on the E310/N310) execute real-time, computationally intensive digital signal processing tasks:
+    \item \textbf{RF Front End and Daughterboards:} The analog RF stage
+    provides wideband frequency coverage (e.g., DC to $6~\mathrm{GHz}$ on
+    the UBX/CBX/SBX daughterboards). It incorporates Low-Noise Amplifiers
+    (LNAs), programmable step attenuators, Local Oscillators (LOs), and
+    analog quadrature mixers that up-convert baseband transmit signals to
+    the carrier frequency and down-convert received RF signals to
+    Intermediate Frequencies (IFs) or direct baseband (zero-IF).
+    \item \textbf{Mixed-Signal Conversion Stage:} High-speed dual-channel
+    Analog-to-Digital Converters (ADCs) and Digital-to-Analog Converters
+    (DACs) sample baseband waveforms (e.g., dual $200~\mathrm{MSPS}$,
+    14-bit ADCs and dual $800~\mathrm{MSPS}$, 16-bit DACs on the USRP
+    X310), preserving instantaneous analog bandwidths up to $160~\mathrm{MHz}$.
+    \item \textbf{FPGA Baseband Processing Engine:} High-density FPGAs
+    (e.g., Xilinx Kintex-7 on the X310 and Zynq-7000 on the E310/N310)
+    execute deterministic real-time digital signal processing:
     \begin{itemize}
-        \item \textit{Digital Down-Conversion (DDC):} Mixes high-speed digitized IF samples down to complex baseband IQ pairs, applies cascaded integrator-comb (CIC) decimation filters, and shapes pulses via finite impulse response (FIR) filters.
-        \item \textit{Digital Up-Conversion (DUC):} Interpolates baseband samples from the host computer to the DAC sampling rate and translates frequencies digitally.
-        \item \textit{Time-Critical MAC Logic:} Executes fast energy detection, preamble auto-correlation, and microsecond-level time-stamping directly in hardware registers.
+        \item \textit{Digital Down-Conversion (DDC):} Mixes digitized IF
+        samples down to complex baseband IQ pairs, applies Cascaded
+        Integrator-Comb (CIC) decimation filters, and shapes pulses via
+        Finite Impulse Response (FIR) filters.
+        \item \textit{Digital Up-Conversion (DUC):} Interpolates baseband
+        samples from the host computer to the DAC sampling rate and
+        translates frequencies digitally.
+        \item \textit{Time-Critical MAC Logic:} Executes fast energy
+        detection, preamble auto-correlation, and microsecond-level
+        timestamping directly in hardware registers.
     \end{itemize}
-    \item \textbf{Host Interconnection Interface:} Transport interfaces—including Gigabit Ethernet (1~GbE), 10~GbE, 100~GbE, or high-speed USB 3.0—stream formatted IQ sample packets between the USRP and the host workstation using standardized framing protocols such as VITA-49 Radio Transport (VRT) or Ettus Compressed Header Data Radio (CHDR).
+    \item \textbf{Host Interconnection Interface:} High-throughput links---such
+    as Gigabit Ethernet ($1~\mathrm{GbE}$), $10~\mathrm{GbE}$,
+    $100~\mathrm{GbE}$, or USB~3.0---stream formatted IQ packets between the
+    USRP and the host workstation using VITA-49 Radio Transport (VRT) or
+    Compressed Header Data Radio (CHDR) framing.
 \end{enumerate}
 
 \subsection{The Software Ecosystem: UHD, GNU Radio, and Protocol Stacks}
 The software pipeline controlling the USRP consists of three distinct layers:
 \begin{itemize}
-    \item \textbf{USRP Hardware Driver (UHD):} The low-level, high-performance C++ API provided by National Instruments. UHD manages device discovery, clock synchronization, daughterboard tuning, gain control, and nanosecond-accurate sample streaming. Listing~\ref{lst:uhd_snippet} demonstrates how a C++ application configures a USRP receiver and streams IQ samples with precise hardware timestamps.
-    \item \textbf{GNU Radio:} An open-source software development toolkit that provides signal processing blocks to implement software radios. In GNU Radio, applications are represented as dataflow graphs where vertices represent signal processing blocks (e.g., FFTs, Costas loops, channel decoders) and edges represent continuous streams of complex floating-point samples. Flowgraphs can be designed visually in GNU Radio Companion (GRC) or written programmatically in Python/C++.
-    \item \textbf{Open-Source Wireless Protocol Stacks:} Advanced research projects deploy complete standard-compliant physical and MAC layer implementations on USRPs:
+    \item \textbf{USRP Hardware Driver (UHD):} The low-level C++ Application
+    Programming Interface (API) provided by National Instruments. UHD manages
+    device discovery, clock synchronization, daughterboard tuning, gain
+    control, and nanosecond-accurate sample streaming.
+    Listing~\ref{lst:uhd_snippet} demonstrates how a C++ application
+    configures a USRP receiver and streams IQ samples with precise hardware
+    timestamps.
+    \item \textbf{GNU Radio:} An open-source software toolkit that provides
+    signal-processing blocks to implement software radios. Applications are
+    constructed as dataflow graphs in which vertices represent processing
+    blocks (such as Fast Fourier Transforms (FFTs), Costas loops, and
+    channel decoders) and edges represent continuous streams of complex
+    floating-point samples. Flowgraphs can be built visually in GNU Radio
+    Companion (GRC) or scripted in Python/C++.
+    \item \textbf{Open-Source Wireless Protocol Stacks:} Complete
+    standard-compliant PHY and MAC stacks run directly on USRP hardware:
     \begin{itemize}
-        \item \textbf{\texttt{gr-ieee802-11}} (Bastian Bloessl et al.) \cite{bloessl2013ieee}: A complete open-source physical and MAC layer transceiver for IEEE 802.11a/g/p. It implements full OFDM modulation, carrier frequency offset estimation, pilot equalization, Viterbi decoding, and frame validation, enabling USRPs to communicate bidirectionally with commercial Wi-Fi cards and vehicular DSRC units in real time.
-        \item \textbf{srsRAN and OpenAirInterface (OAI):} Open-source software suites that convert USRPs into fully compliant 3GPP 4G LTE and 5G NR base stations (eNodeB / gNodeB) and user equipments (UEs), including complete protocol stacks from PHY and MAC up to PDCP, RRC, and the 5G Core network.
+        \item \textbf{\texttt{gr-ieee802-11}} (Bloessl et al.)
+        \cite{bloessl2013ieee}: An open-source Orthogonal Frequency-Division
+        Multiplexing (OFDM) PHY and MAC transceiver for IEEE 802.11a/g/p
+        implementing CFO estimation, pilot equalization, Viterbi decoding,
+        and frame validation, enabling bidirectional links with commercial
+        Wi-Fi cards and Dedicated Short-Range Communications (DSRC) units in
+        real time.
+        \item \textbf{srsRAN and OpenAirInterface (OAI):} Open-source suites
+        converting USRPs into 3rd Generation Partnership Project (3GPP) LTE
+        and 5G NR base stations (eNodeB/gNodeB) and User Equipment (UE)
+        nodes across PHY, MAC, Packet Data Convergence Protocol (PDCP),
+        Radio Resource Control (RRC), and core-network layers.
     \end{itemize}
 \end{itemize}
 
-\begin{lstlisting}[language=C++, caption={UHD C++ code initializing a USRP receiver with precise frequency and sample rate.}, label={lst:uhd_snippet}]
+\begin{lstlisting}[language=C++, breaklines=true, basicstyle=\ttfamily\footnotesize, caption={UHD C++ code initializing a USRP receiver with frequency and sample rate.}, label={lst:uhd_snippet}]
 #include <uhd/usrp/multi_usrp.hpp>
 #include <iostream>
 
 int main() {
-    // 1. Create USRP Device Handle
-    uhd::usrp::multi_usrp::sptr usrp = uhd::usrp::multi_usrp::make(std::string("addr=192.168.10.2"));
-    
-    // 2. Configure Radio Parameters (Carrier: 2.412 GHz, Rate: 20 MSPS)
+    // 1. Create USRP device handle
+    auto usrp = uhd::usrp::multi_usrp::make(
+        std::string("addr=192.168.10.2"));
+
+    // 2. Configure radio parameters (2.412 GHz, 20 MSPS)
     usrp->set_rx_rate(20e6);
     usrp->set_rx_freq(uhd::tune_request_t(2.412e9));
     usrp->set_rx_gain(30.0);
-    
-    // 3. Setup RX Streamer
-    uhd::stream_args_t stream_args("fc32", "sc16"); // Float complex host, 16-bit wire
-    uhd::rx_streamer::sptr rx_stream = usrp->get_rx_stream(stream_args);
-    
-    // 4. Stream IQ Samples into Buffer
-    std::vector<std::complex<float>> buff(rx_stream->get_max_num_samps());
+
+    // 3. Setup RX streamer (float complex host, 16-bit wire)
+    uhd::stream_args_t stream_args("fc32", "sc16");
+    auto rx_stream = usrp->get_rx_stream(stream_args);
+
+    // 4. Stream IQ samples into host buffer
+    std::vector<std::complex<float>> buff(
+        rx_stream->get_max_num_samps());
     uhd::rx_metadata_t md;
-    
-    uhd::stream_cmd_t cmd(uhd::stream_cmd_t::STREAM_MODE_NUM_SAMPS_AND_DONE);
+
+    uhd::stream_cmd_t cmd(
+        uhd::stream_cmd_t::STREAM_MODE_NUM_SAMPS_AND_DONE);
     cmd.num_samps = 10000;
-    cmd.time_spec = usrp->get_time_now() + uhd::time_spec_t(0.05); // Start in 50 ms
+    cmd.time_spec = usrp->get_time_now() + uhd::time_spec_t(0.05);
     cmd.stream_now = false;
     rx_stream->issue_stream_cmd(cmd);
-    
-    size_t num_rx_samps = rx_stream->recv(&buff[0], buff.size(), md, 3.0);
-    std::cout << "Received " << num_rx_samps << " samples at time " << md.time_spec.get_real_secs() << std::endl;
+
+    size_t num_rx = rx_stream->recv(&buff[0], buff.size(), md, 3.0);
+    std::cout << "Received " << num_rx << " samples at "
+              << md.time_spec.get_real_secs() << std::endl;
     return 0;
 }
 \end{lstlisting}
 
-\subsection{Testbed Topologies, Clock Synchronization, and the Latency Dilemma}
-Deploying multi-node SDR testbeds requires addressing two critical physical challenges:
+\subsection{Testbed Topologies, Clock Synchronization, and Latency Dilemma}
+Deploying multi-node SDR testbeds requires addressing two critical physical
+challenges:
 \begin{enumerate}
-    \item \textbf{Clock and Phase Synchronization:} In distributed MIMO, beamforming, or multi-packet reception experiments (as discussed in Chapters~\ref{sec:chapter10} and \ref{sec:chapter13}), all SDR nodes must share common frequency and time references. This is achieved by installing internal **GPS-Disciplined Oscillators (GPSDO)** or distributing external $10\text{~MHz}$ reference clocks and Pulse-Per-Second (PPS) signals using clock distribution hardware such as the NI OctoClock-G. This aligns sample clocks to within nanosecond precision, preventing inter-carrier phase drift.
-    \item \textbf{The Host-to-Radio Latency Gap:} A major bottleneck when implementing medium access control protocols on SDRs is the operating system transport latency. In IEEE 802.11, the Short Inter-Frame Space (SIFS) requires an acknowledgment frame to be transmitted within $10\text{--}16\text{~}\mu\text{s}$ following packet reception. However, transferring digitized samples across USB or Ethernet to host memory, processing them in software, and streaming the response back incurs round-trip latencies of $200\text{--}1000\text{~}\mu\text{s}$. To overcome this gap, researchers employ \textbf{Split-MAC architectures}, where time-critical operations (carrier sensing, backoff decrement, ACK generation) are implemented directly in the USRP FPGA fabric using RFNoC (RF Network-on-Chip), while high-level scheduling and frame management remain in host software.
+    \item \textbf{Clock and Phase Synchronization:} In distributed
+    Multiple-Input Multiple-Output (MIMO), beamforming, and Multi-Packet
+    Reception (MPR) experiments (as analyzed in
+    Chapters~\ref{sec:chapter_mpr}, \ref{sec:chapter_wifi6}, and
+    \ref{sec:chapter4}), all SDR nodes must share common frequency and time
+    references. Installing internal \textbf{Global Positioning
+    System-Disciplined Oscillators (GPSDOs)} or distributing external
+    $10~\mathrm{MHz}$ reference clocks and Pulse-Per-Second (PPS) triggers
+    via clock distribution modules (such as the NI OctoClock-G) aligns
+    sample clocks to nanosecond accuracy, preventing inter-carrier phase
+    drift.
+    \item \textbf{The Host-to-Radio Latency Gap:} A major bottleneck when
+    implementing MAC protocols on SDRs is OS transport latency. In IEEE
+    802.11, the Short Inter-Frame Space (SIFS) requires an Acknowledgment
+    (ACK) frame within $10\text{--}16~\mu\mathrm{s}$ of packet reception,
+    whereas transferring IQ buffers across USB or Ethernet to host memory,
+    decoding them in software, and streaming back an ACK incurs round-trip
+    latencies of $200\text{--}1000~\mu\mathrm{s}$. To bridge this gap,
+    researchers deploy \textbf{Split-MAC architectures}, executing
+    time-critical carrier sensing, backoff countdown, and ACK synthesis
+    directly inside the FPGA using RF Network-on-Chip (RFNoC) blocks while
+    retaining scheduling policies in host software.
 \end{enumerate}
-
----
 
 \section{Wireless Embedded Hardware Platforms and Sensor Boards}
 \label{sec:embedded_boards}
 
-While SDR platforms excel at physical-layer waveform research, experiments in large-scale Internet of Things (IoT), Low-Power Wide-Area Networks (LPWAN), and wireless sensor networks (WSN) require energy-constrained embedded hardware nodes \cite{kumar2008wireless, dunkels2004contiki}. These battery-powered or energy-harvesting devices must operate unattended for years, necessitating specialized microcontrollers and low-power transceivers.
+While SDR platforms excel at physical-layer waveform research, experiments
+in large-scale Internet of Things (IoT), Low-Power Wide-Area Networks
+(LPWANs), and Wireless Sensor Networks (WSNs) require energy-constrained
+embedded hardware nodes \cite{kumar2008wireless, dunkels2004contiki}. These
+battery-powered or energy-harvesting devices must operate unattended for
+years, necessitating ultra-low-power microcontrollers and duty-cycled
+transceivers.
 
 \subsection{Architectural Evolution of Sensor Motes}
-The evolution of wireless sensor hardware spans three distinct generations, characterized by increasing computational capability alongside aggressively optimized power states:
+The evolution of wireless sensor hardware spans four platform classes
+characterized by expanding compute capacity and strictly managed sleep
+states:
 
 \subsubsection{1. First Generation: TelosB / TMote Sky}
-The TelosB mote (and its commercial twin, the TMote Sky) represents the canonical benchmark platform for IEEE 802.15.4 and WSN research \cite{dunkels2004contiki}:
+The TelosB mote (and its commercial twin, the TMote Sky) represents a
+canonical benchmark platform for IEEE 802.15.4 WSN research
+\cite{dunkels2004contiki}:
 \begin{itemize}
-    \item \textbf{Microcontroller:} Texas Instruments MSP430F1611 16-bit RISC CPU operating at $8\text{~MHz}$, equipped with $10\text{~KB}$ of RAM and $48\text{~KB}$ of internal flash memory.
-    \item \textbf{Radio Transceiver:} Texas Instruments CC2420 IEEE 802.15.4-compliant radio operating in the $2.4\text{~GHz}$ ISM band. It supports direct-sequence spread spectrum (DSSS) modulation with O-QPSK at a fixed over-the-air raw bit rate of $250\text{~kbps}$.
-    \item \textbf{Bus Interface:} The radio communicates with the MSP430 over a shared Serial Peripheral Interface (SPI) bus, supported by hardware interrupts for packet reception (FIFOP), frame delimiter detection (SFD), and clear channel assessment (CCA).
+    \item \textbf{Microcontroller:} Texas Instruments (TI) MSP430F1611
+    16-bit Reduced Instruction Set Computer (RISC) Central Processing Unit
+    (CPU) at $8~\mathrm{MHz}$, with $10~\mathrm{KB}$ of Random-Access Memory
+    (RAM) and $48~\mathrm{KB}$ of flash memory.
+    \item \textbf{Radio Transceiver:} TI CC2420 IEEE 802.15.4 radio in the
+    $2.4~\mathrm{GHz}$ Industrial, Scientific, and Medical (ISM) band,
+    supporting Direct-Sequence Spread Spectrum (DSSS) with Offset
+    Quadrature Phase-Shift Keying (O-QPSK) at $250~\mathrm{kbps}$.
+    \item \textbf{Bus Interface:} Connects to the MSP430 over a Serial
+    Peripheral Interface (SPI) bus with hardware interrupts for packet
+    reception (FIFOP), Start-of-Frame Delimiter (SFD), and Clear Channel
+    Assessment (CCA).
 \end{itemize}
 
 \subsubsection{2. Second Generation: Zolertia Z1 and Firefly}
-To alleviate the extreme memory bottlenecks of 16-bit architectures, Zolertia developed 32-bit platforms tailored for IPv6-based IoT deployments:
+To alleviate the memory limits of early 16-bit motes, Zolertia introduced
+platforms tailored for IPv6-based IoT deployments:
 \begin{itemize}
-    \item \textbf{Zolertia Z1:} Upgrades the CPU to an MSP430F2617 ($16\text{~MHz}$, $8\text{~KB}$ RAM, $92\text{~KB}$ Flash) paired with the CC2420 radio and dual onboard digital accelerometers.
-    \item \textbf{Zolertia Firefly:} Moves to a high-performance System-on-Chip (SoC) architecture based on the Texas Instruments CC2538. It integrates a 32-bit ARM Cortex-M3 processor operating at $32\text{~MHz}$, $32\text{~KB}$ of RAM, $512\text{~KB}$ of on-chip flash memory, and an integrated IEEE 802.15.4 radio with hardware cryptographic acceleration (AES-128/256, SHA-256, ECC).
+    \item \textbf{Zolertia Z1:} Upgrades the CPU to an MSP430F2617
+    ($16~\mathrm{MHz}$, $8~\mathrm{KB}$ RAM, $92~\mathrm{KB}$ Flash) paired
+    with a CC2420 radio and onboard digital accelerometers.
+    \item \textbf{Zolertia Firefly:} Adopts a System-on-Chip (SoC) built
+    around the TI CC2538, integrating a 32-bit ARM Cortex-M3 CPU
+    ($32~\mathrm{MHz}$, $32~\mathrm{KB}$ RAM, $512~\mathrm{KB}$ Flash) and
+    an IEEE 802.15.4 transceiver with hardware cryptographic engines for
+    Advanced Encryption Standard (AES-128/256), Secure Hash Algorithm
+    (SHA-256), and Elliptic Curve Cryptography (ECC).
 \end{itemize}
 
 \subsubsection{3. Third Generation: OpenMote Platform}
-The **OpenMote** platform was designed by researchers at UC Berkeley and Universitat Oberta de Catalunya specifically for industrial IoT and the IETF 6TiSCH protocol stack \cite{openmote_alvil}. Unlike older platforms that were confined to $2.4\text{~GHz}$, the OpenMote+ incorporates:
+The \textbf{OpenMote} platform was created by researchers at UC Berkeley and
+Universitat Oberta de Catalunya for the Internet Engineering Task Force
+(IETF) IPv6 over Time-Slotted Channel Hopping (6TiSCH) industrial IoT stack
+\cite{openmote_alvil}. The OpenMote+ integrates:
 \begin{itemize}
     \item \textbf{Processor:} TI CC2538 ARM Cortex-M3 core.
-    \item \textbf{Dual-Band Radio Capability:} Pairs the onboard $2.4\text{~GHz}$ radio with an external Microchip AT86RF215 transceiver supporting both sub-GHz bands ($868\text{~MHz}$ in Europe, $915\text{~MHz}$ in the US) and $2.4\text{~GHz}$. This frequency agility allows TSCH channel hopping to traverse both sub-GHz and microwave bands simultaneously, overcoming severe multipath fading in harsh industrial factories \cite{openmote_alvil}.
+    \item \textbf{Dual-Band Radio Capability:} Pairs the onboard
+    $2.4~\mathrm{GHz}$ radio with an external Microchip AT86RF215 transceiver
+    supporting sub-GHz bands ($868~\mathrm{MHz}$ in Europe, $915~\mathrm{MHz}$
+    in the US) as well as $2.4~\mathrm{GHz}$, enabling Time-Slotted Channel
+    Hopping (TSCH) sequences to combat industrial multipath fading
+    \cite{openmote_alvil}.
 \end{itemize}
 
 \subsubsection{4. Commercial Edge Platforms: ESP32 and Single-Board Computers}
-For edge-assisted wireless deployments, modern testbeds integrate:
+Modern heterogeneous testbeds also incorporate edge computing nodes:
 \begin{itemize}
-    \item \textbf{ESP32 (Espressif Systems):} A low-cost, dual-core Xtensa 32-bit LX6 SoC ($240\text{~MHz}$, $520\text{~KB}$ SRAM) integrating both Wi-Fi ($802.11\text{b/g/n}$) and Bluetooth v4.2 BR/EDR \& BLE transceivers, providing exceptional versatility for multi-protocol IoT gateways.
-    \item \textbf{Single-Board Computers (Raspberry Pi, BeagleBone Black):} Quad-core ARM Cortex-A processors running full Linux distributions. In sensor testbeds, these SBCs act as **6LoWPAN Border Routers (6LBR)**, bridging low-power mesh networks to IPv6 backbones via Ethernet or cellular uplinks.
+    \item \textbf{ESP32 (Espressif Systems):} A dual-core Xtensa 32-bit LX6
+    SoC ($240~\mathrm{MHz}$, $520~\mathrm{KB}$ Static RAM (SRAM))
+    integrating Wi-Fi ($802.11\text{b/g/n}$) and Bluetooth Low Energy (BLE)
+    radios for multi-protocol gateways.
+    \item \textbf{Single-Board Computers (SBCs):} Platforms such as the
+    Raspberry Pi and BeagleBone Black feature quad-core ARM Cortex-A CPUs
+    running Linux and serve as \textbf{IPv6 over Low-Power Wireless Personal
+    Area Networks (6LoWPAN) Border Routers (6LBRs)} bridging mesh testbeds
+    to Ethernet or cellular backhaul links.
 \end{itemize}
 
-Table~\ref{tab:embedded_boards_comparison} summarizes the hardware specifications of the principal embedded wireless platforms.
+Table~\ref{tab:embedded_boards_comparison} summarizes the hardware
+specifications of these embedded platforms.
 
 \begin{table}[htbp]
 \centering
@@ -154,40 +302,111 @@ Table~\ref{tab:embedded_boards_comparison} summarizes the hardware specification
 \toprule
 \textbf{Platform} & \textbf{Processor / Architecture} & \textbf{Clock Speed} & \textbf{RAM / Flash} & \textbf{Radio Transceiver} & \textbf{RF Band} \\
 \midrule
-\textbf{TelosB / Sky} & TI MSP430F1611 (16-bit RISC) & 8 MHz & 10 KB / 48 KB & TI CC2420 & 2.4 GHz (802.15.4) \\
-\textbf{Zolertia Z1} & TI MSP430F2617 (16-bit RISC) & 16 MHz & 8 KB / 92 KB & TI CC2420 & 2.4 GHz (802.15.4) \\
-\textbf{Firefly} & TI CC2538 (32-bit ARM Cortex-M3) & 32 MHz & 32 KB / 512 KB & Integrated CC2538 & 2.4 GHz (802.15.4) \\
-\textbf{OpenMote+} & TI CC2538 + AT86RF215 & 32 MHz & 32 KB / 512 KB & CC2538 + AT86RF215 & 868/915 MHz \& 2.4 GHz \\
-\textbf{ESP32} & Xtensa Dual-Core LX6 (32-bit) & 240 MHz & 520 KB / 4 MB & Integrated Wi-Fi/BLE & 2.4 GHz (802.11/BLE) \\
-\textbf{Raspberry Pi 4} & Broadcom BCM2711 (ARM Cortex-A72) & 1.5 GHz & 4--8 GB / $\mu$SD & Cypress BCM43455 & 2.4/5 GHz (802.11ac) \\
+\textbf{TelosB / Sky} & TI MSP430F1611 (16-bit RISC) & $8~\mathrm{MHz}$ & $10~\mathrm{KB}$ / $48~\mathrm{KB}$ & TI CC2420 & $2.4~\mathrm{GHz}$ (802.15.4) \\
+\textbf{Zolertia Z1} & TI MSP430F2617 (16-bit RISC) & $16~\mathrm{MHz}$ & $8~\mathrm{KB}$ / $92~\mathrm{KB}$ & TI CC2420 & $2.4~\mathrm{GHz}$ (802.15.4) \\
+\textbf{Firefly} & TI CC2538 (32-bit ARM Cortex-M3) & $32~\mathrm{MHz}$ & $32~\mathrm{KB}$ / $512~\mathrm{KB}$ & Integrated CC2538 & $2.4~\mathrm{GHz}$ (802.15.4) \\
+\textbf{OpenMote+} & TI CC2538 + AT86RF215 & $32~\mathrm{MHz}$ & $32~\mathrm{KB}$ / $512~\mathrm{KB}$ & CC2538 + AT86RF215 & $868/915~\mathrm{MHz}$ \& $2.4~\mathrm{GHz}$ \\
+\textbf{ESP32} & Xtensa Dual-Core LX6 (32-bit) & $240~\mathrm{MHz}$ & $520~\mathrm{KB}$ / $4~\mathrm{MB}$ & Integrated Wi-Fi/BLE & $2.4~\mathrm{GHz}$ (802.11/BLE) \\
+\textbf{Raspberry Pi 4} & Broadcom BCM2711 (ARM Cortex-A72) & $1.5~\mathrm{GHz}$ & $4\text{--}8~\mathrm{GB}$ / microSD & Cypress BCM43455 & $2.4/5~\mathrm{GHz}$ (802.11ac) \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
 \subsection{Energy Management and Power States}
-In embedded sensor platforms, the radio transceiver dominates total power dissipation:
+In embedded sensor platforms, the radio transceiver dominates total power
+dissipation:
 \begin{itemize}
-    \item \textbf{Active Transmission / Reception:} The CC2420 transceiver draws approximately $17.4\text{~mA}$ in receive mode and $19.7\text{~mA}$ in transmit mode ($0\text{~dBm}$). Operating continuously, a standard pair of AA batteries ($2500\text{~mAh}$) would be depleted in fewer than 6 days.
-    \item \textbf{Low-Power Sleep Modes:} In deep sleep (with the transceiver disabled and the microcontroller in Low Power Mode 3), the current consumption drops to below $1.5\text{~}\mu\text{A}$, extending battery longevity to over 5 years.
+    \item \textbf{Active Transmission and Reception:} The CC2420 transceiver
+    draws $I_{\mathrm{rx}} \approx 17.4~\mathrm{mA}$ in receive mode and
+    $I_{\mathrm{tx}} \approx 19.7~\mathrm{mA}$ in transmit mode at
+    $0~\mathrm{dBm}$. Operating continuously, a pair of AA batteries
+    ($Q_{\mathrm{batt}} = 2500~\mathrm{mAh}$) depletes in fewer than $6$~days.
+    \item \textbf{Low-Power Sleep Modes:} In deep sleep (transceiver
+    disabled and microcontroller in Low Power Mode~3), sleep current falls
+    below $I_{\mathrm{sleep}} = 1.5~\mu\mathrm{A}$, extending operational
+    lifetime beyond $5$~years under aggressive duty cycling ($>99\%$ sleep).
 \end{itemize}
-Consequently, wireless embedded software architectures must implement aggressive duty-cycling mechanisms where radios sleep for over $99\%$ of operational time.
 
----
+\subsection{Example: Host-to-Radio IQ Bandwidth and Duty-Cycled Battery Budgets}
+\label{subsec:example_appB_budgets}
+
+\begin{example}[\textbf{Sizing SDR Streaming Links and Calculating Sensor Mote Battery Life}]
+We quantify two core hardware resource limits from Sections~\ref{sec:sdr_usrp}
+and~\ref{sec:embedded_boards}:
+\begin{enumerate}
+    \item \textbf{USRP Wire Throughput:} An SDR operating at complex sample
+    rate $f_s = 20~\mathrm{MSPS}$ with $b_{\mathrm{wire}} = 32~\mathrm{bits/sample}$
+    ($16$-bit I plus $16$-bit Q as in \texttt{"sc16"} of Listing~\ref{lst:uhd_snippet})
+    requires raw interface throughput
+    \begin{equation}
+        R_{\mathrm{wire}} = f_s \, b_{\mathrm{wire}} = (20 \times 10^6) \times 32 = 640~\mathrm{Mbps} \;\; (80~\mathrm{MB/s}),
+        \label{eq:appB_iq_rate}
+    \end{equation}
+    where $R_{\mathrm{wire}}$ is the streaming bit rate. While $640~\mathrm{Mbps}$
+    fits within a $1~\mathrm{GbE}$ link ($64\%$ load), scaling to
+    $f_s = 50~\mathrm{MSPS}$ yields $R_{\mathrm{wire}} = 1.6~\mathrm{Gbps}$,
+    necessitating a $10~\mathrm{GbE}$ connection.
+
+    \item \textbf{Duty-Cycled Mote Battery Life:} A TelosB/CC2420 node with
+    battery capacity $Q_{\mathrm{batt}} = 2500~\mathrm{mAh}$ operates under
+    a $1\%$ active duty cycle ($d_{\mathrm{tx}} = 0.005$ in transmit mode at
+    $I_{\mathrm{tx}} = 19.7~\mathrm{mA}$, $d_{\mathrm{rx}} = 0.005$ in
+    receive mode at $I_{\mathrm{rx}} = 17.4~\mathrm{mA}$, and
+    $d_{\mathrm{sleep}} = 0.99$ in sleep at $I_{\mathrm{sleep}} = 0.0015~\mathrm{mA}$).
+    The mean current $I_{\mathrm{avg}}$ and battery lifetime
+    $T_{\mathrm{life}}$ are
+    \begin{equation}
+    \begin{aligned}
+        I_{\mathrm{avg}} &= d_{\mathrm{tx}} I_{\mathrm{tx}} + d_{\mathrm{rx}} I_{\mathrm{rx}} + d_{\mathrm{sleep}} I_{\mathrm{sleep}} \\
+        &= 0.005(19.7) + 0.005(17.4) + 0.99(0.0015) \approx 0.1870~\mathrm{mA},
+    \end{aligned}
+    \label{eq:appB_duty_current}
+    \end{equation}
+    \begin{equation}
+        T_{\mathrm{life}} = \frac{Q_{\mathrm{batt}}}{I_{\mathrm{avg}}}
+        = \frac{2500}{0.186985} \approx 13{,}370~\mathrm{h} \approx 557.1~\mathrm{days} \approx 1.53~\mathrm{years},
+        \label{eq:appB_battery_life}
+    \end{equation}
+    where $I_{\mathrm{avg}}$ is the time-averaged current draw and
+    $T_{\mathrm{life}}$ is the expected battery lifetime, compared against
+    just $5.62~\mathrm{days}$ under $100\%$ continuous operation
+    ($18.55~\mathrm{mA}$).
+\end{enumerate}
+\end{example}
 
 \section{Contiki OS, Contiki-NG, and the Cooja Simulation Platform}
 \label{sec:contiki_cooja}
 
-General-purpose operating systems (such as Linux or Windows) require megabytes of memory and pre-emptive multi-threading schedulers that cannot execute within the kilobyte memory budgets of sensor motes. To enable networking on memory-constrained microcontrollers, Adam Dunkels et al. developed \textbf{Contiki OS} (and its modern evolution, \textbf{Contiki-NG}) \cite{dunkels2004contiki}.
+General-purpose OSs (such as Linux or Windows) require megabytes of memory
+and pre-emptive multi-threading schedulers that cannot execute within the
+kilobyte memory budgets of sensor motes. To enable networking on
+memory-constrained microcontrollers, Adam Dunkels et al.\ developed
+\textbf{Contiki OS} (and its modern evolution, \textbf{Contiki-NG})
+\cite{dunkels2004contiki}.
 
 \subsection{Architectural Philosophy: Event-Driven Kernel and Protothreads}
-Contiki is built around an event-driven kernel where processes communicate via synchronous and asynchronous events. However, writing complex, multi-stage state machines purely through event callbacks leads to inversion of control (the ``stack-ripping'' problem), making protocol logic difficult to maintain.
+Contiki is built around an event-driven kernel where processes communicate
+via synchronous and asynchronous events. However, writing complex,
+multi-stage state machines purely through event callbacks leads to inversion
+of control (the ``stack-ripping'' problem), making protocol logic difficult
+to maintain.
 
-To resolve this, Dunkels invented \textbf{Protothreads} \cite{dunkels2006protothreads}: a stackless, lightweight cooperative threading mechanism implemented entirely using ingenious C preprocessor macros (utilizing Duff's device or GCC label addresses). Protothreads provide the illusion of linear, sequential execution (allowing programmers to write blocking \texttt{PT\_WAIT\_UNTIL} statements) while sharing a single, common stack across all processes. A protothread requires only two bytes of state memory per thread, enabling dozens of concurrent protocol processes on a platform with only $10\text{~KB}$ of RAM \cite{dunkels2006protothreads}.
+To resolve this, Dunkels invented \textbf{Protothreads}
+\cite{dunkels2006protothreads}: a stackless, lightweight cooperative
+threading mechanism implemented using C preprocessor macros (utilizing Duff's
+device or GNU Compiler Collection (GCC) label addresses). Protothreads
+provide the illusion of sequential execution (allowing programmers to write
+blocking \texttt{PT\_WAIT\_UNTIL} statements) while sharing a single stack
+across all processes. A protothread requires only two bytes of state memory
+per thread, enabling dozens of concurrent protocol processes on a platform
+with $10~\mathrm{KB}$ of RAM \cite{dunkels2006protothreads}.
 
-Listing~\ref{lst:contiki_code} illustrates a canonical Contiki-NG process demonstrating protothread execution, periodic event timers, and UDP sensor telemetry.
+Listing~\ref{lst:contiki_code} illustrates a canonical Contiki-NG process
+demonstrating protothread execution, periodic event timers, and User
+Datagram Protocol (UDP) sensor telemetry.
 
-\begin{lstlisting}[language=C, caption={Contiki-NG protothread implementation of a periodic sensor transmission process.}, label={lst:contiki_code}]
+\begin{lstlisting}[language=C, breaklines=true, basicstyle=\ttfamily\footnotesize, caption={Contiki-NG protothread implementation of a periodic sensor transmission process.}, label={lst:contiki_code}]
 #include "contiki.h"
 #include "net/routing/routing.h"
 #include "net/ipv6/simple-udp.h"
@@ -200,7 +419,7 @@ Listing~\ref{lst:contiki_code} illustrates a canonical Contiki-NG process demons
 
 static struct simple_udp_connection udp_conn;
 
-/* Declare Contiki Process */
+/* Declare Contiki process */
 PROCESS(sensor_node_process, "Periodic Sensor Node");
 AUTOSTART_PROCESSES(&sensor_node_process);
 
@@ -212,25 +431,24 @@ PROCESS_THREAD(sensor_node_process, ev, data)
 
     PROCESS_BEGIN();
 
-    /* Initialize UDP Connection */
+    /* Initialize UDP connection */
     simple_udp_register(&udp_conn, UDP_PORT, NULL, UDP_PORT, NULL);
-
-    /* Initialize Periodic Event Timer */
     etimer_set(&periodic_timer, SEND_INTERVAL);
 
-    while(1) {
+    while (1) {
         /* Yield execution until timer event fires */
         PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&periodic_timer));
 
-        if(NETSTACK_ROUTING.node_is_reachable() && NETSTACK_ROUTING.get_root_ipaddr(&dest_ip)) {
+        if (NETSTACK_ROUTING.node_is_reachable() &&
+            NETSTACK_ROUTING.get_root_ipaddr(&dest_ip)) {
             seq_id++;
-            LOG_INFO("Transmitting telemetry packet %lu to root\n", seq_id);
-            simple_udp_sendto(&udp_conn, &seq_id, sizeof(seq_id), &dest_ip);
+            LOG_INFO("Transmitting packet %lu to root\n", seq_id);
+            simple_udp_sendto(&udp_conn, &seq_id,
+                              sizeof(seq_id), &dest_ip);
         } else {
-            LOG_WARN("RPL root not reachable; deferring transmission\n");
+            LOG_WARN("RPL root unreachable; deferring TX\n");
         }
 
-        /* Reset Timer for next period */
         etimer_reset(&periodic_timer);
     }
 
@@ -239,46 +457,98 @@ PROCESS_THREAD(sensor_node_process, ev, data)
 \end{lstlisting}
 
 \subsection{The Low-Power Wireless Protocol Stack in Contiki}
-Contiki-NG implements a comprehensive, standard-compliant protocol stack optimized for low-power lossy networks:
+Contiki-NG implements a comprehensive, standard-compliant protocol stack
+optimized for low-power lossy networks:
 \begin{itemize}
-    \item \textbf{uIPv6 Stack:} An ultra-compact RFC-compliant IPv6 stack.
-    \item \textbf{6LoWPAN (RFC 6282):} Compresses bulky 40-byte IPv6 headers and 8-byte UDP headers down to as few as 6 bytes through stateless and stateful context-based header compression, fitting IP packets into the 127-byte maximum physical frame size of IEEE 802.15.4.
-    \item \textbf{RPL Routing (RFC 6550):} Construct Destination-Oriented Directed Acyclic Graphs (DODAGs) to route multi-hop traffic toward a root gateway node. Contiki-NG supports both the Minimum Rank with Hysteresis Objective Function (MRHOF) using expected transmission count (ETX) link metrics and Objective Function 0 (OF0).
-    \item \textbf{IEEE 802.15.4e TSCH Engine:} Full native implementation of Time-Slotted Channel Hopping. Contiki-NG features autonomous scheduling via **Orchestra**, where each node computes its own transmission, reception, and shared contention slots autonomously from its routing table without centralized signaling overhead.
+    \item \textbf{uIPv6 Stack:} An ultra-compact Request for Comments
+    (RFC)-compliant Internet Protocol Version 6 (IPv6) stack.
+    \item \textbf{6LoWPAN (RFC 6282):} Compresses $40$-byte IPv6 headers and
+    $8$-byte UDP headers down to as few as $6$~bytes through stateless and
+    stateful context-based compression, fitting packets into the $127$-byte
+    maximum PHY frame size of IEEE 802.15.4.
+    \item \textbf{RPL Routing (RFC 6550):} Constructs Destination-Oriented
+    Directed Acyclic Graphs (DODAGs) to route multi-hop traffic toward a
+    root gateway node. Contiki-NG supports both the Minimum Rank with
+    Hysteresis Objective Function (MRHOF) using Expected Transmission Count
+    (ETX) link metrics and Objective Function 0 (OF0).
+    \item \textbf{IEEE 802.15.4e TSCH Engine:} Native implementation of TSCH
+    with autonomous scheduling via \textbf{Orchestra}, where each node
+    computes its own transmission, reception, and shared contention slots
+    from its routing table without centralized signaling overhead.
 \end{itemize}
 
 \subsection{Cross-Level Emulation in Cooja}
-Developing wireless sensor software directly on physical boards is notoriously tedious: flashing microcontrollers takes time, hardware debugging lacks visibility, and tracing packet drops across large multi-hop topologies is exceedingly difficult.
+Developing wireless sensor software directly on physical boards is
+time-consuming: flashing microcontrollers is slow, hardware debugging
+lacks visibility, and tracing packet drops across large multi-hop
+topologies is difficult.
 
-To solve this, Fredrik Osterlind et al. developed the \textbf{Cooja Simulator} \cite{osterlind2006cross}. Cooja is a unique \textbf{cross-level hybrid simulator} implemented in Java that supports three complementary simulation modes:
+To solve this, Fredrik \"Osterlind et al.\ developed the \textbf{Cooja
+Simulator} \cite{osterlind2006cross}. Cooja is a \textbf{cross-level hybrid
+simulator} implemented in Java supporting three complementary simulation
+modes:
 \begin{enumerate}
-    \item \textbf{Emulated Microcontroller Level (MSPSim):} Cooja integrates MSPSim, an instruction-level cycle-accurate hardware emulator of the TI MSP430 CPU. In this mode, Cooja runs the \textit{exact binary firmware image} (\texttt{.sky} or \texttt{.z1}) that would be flashed to physical silicon. Every memory write, hardware register transition, interrupt service routine, and SPI byte transfer is executed with cycle accuracy.
-    \item \textbf{Native Compiled C Level (Cooja Motes):} Contiki C source code is compiled into a shared dynamic library using the host C compiler (GCC) and linked directly into the Java Virtual Machine via the Java Native Interface (JNI). This mode provides orders-of-magnitude faster execution for testing application logic and RPL routing across hundreds of nodes.
-    \item \textbf{Radio Medium Modeling:} Cooja abstracts wireless physical propagation through selectable radio medium plugins:
+    \item \textbf{Emulated Microcontroller Level (MSPSim):} Cooja integrates
+    MSPSim, an instruction-level cycle-accurate hardware emulator of the TI
+    MSP430 CPU. In this mode, Cooja executes the \textit{exact binary
+    firmware image} (\texttt{.sky} or \texttt{.z1}) that would be flashed to
+    physical silicon, modeling every memory write, register transition,
+    interrupt service routine, and SPI byte transfer.
+    \item \textbf{Native Compiled C Level (Cooja Motes):} Contiki C source
+    code is compiled into a shared library via GCC and linked into the Java
+    Virtual Machine using the Java Native Interface (JNI), delivering rapid
+    execution for large-scale RPL routing studies.
+    \item \textbf{Radio Medium Modeling:} Cooja abstracts wireless
+    propagation through selectable radio medium plugins:
     \begin{itemize}
-        \item \textit{Unit Disk Graph Model (UDGM):} Deterministic propagation characterized by a transmission range $R_{\text{tx}}$ and interference range $R_{\text{int}}$.
-        \item \textit{DGRM (Directed Graph Radio Medium):} Configurable directed links with empirical packet loss probabilities and RSSI distributions.
-        \item \textit{Multi-path Ray-tracer Model (MRM):} Simulates 2.5D indoor multipath reflections, diffraction, and log-normal shadowing.
+        \item \textit{Unit Disk Graph Model (UDGM):} Deterministic
+        propagation characterized by transmission range $R_{\mathrm{tx}}$
+        and interference range $R_{\mathrm{int}}$.
+        \item \textit{Directed Graph Radio Medium (DGRM):} Configurable
+        directed links with empirical packet-loss probabilities and Received
+        Signal Strength Indicator (RSSI) distributions.
+        \item \textit{Multi-path Ray-tracer Model (MRM):} Simulates 2.5D
+        indoor multipath reflections, diffraction, and log-normal shadowing.
     \end{itemize}
 \end{enumerate}
 
 \subsection{Instrumentation, Timeline Analysis, and Validation Workflow}
 Cooja provides comprehensive graphical diagnostic instrumentation:
 \begin{itemize}
-    \item \textbf{Timeline View:} Displays microsecond-accurate radio state transitions across all nodes simultaneously. Researchers can inspect exactly when radios transition between Sleep, Idle Listening, Transmission, and Reception, providing direct visual verification of TSCH time-slot alignment and duty cycles.
-    \item \textbf{Radio Logger:} Sniffs every physical frame traversing the simulated medium, capturing raw byte streams that can be exported directly to Wireshark \texttt{.pcap} files for deep dissecting of 6LoWPAN and RPL control messages (DIO, DAO, DIS).
-    \item \textbf{Seamless Hardware Portability:} Because identical C source code is executed in Cooja and flashed to physical motes (via \texttt{make TARGET=openmote upload}), protocols can be debugged, validated, and stress-tested in simulation before immediate, zero-modification deployment onto physical enterprise testbeds.
+    \item \textbf{Timeline View:} Displays microsecond-accurate radio state
+    transitions across all nodes simultaneously (Sleep, Idle Listening,
+    Transmission, and Reception), verifying TSCH time-slot alignment and
+    duty cycles visually.
+    \item \textbf{Radio Logger:} Sniffs every physical frame traversing the
+    simulated medium and exports raw byte streams to Wireshark
+    \texttt{.pcap} files for dissecting 6LoWPAN and RPL control messages,
+    including DODAG Information Object (DIO), Destination Advertisement Object
+    (DAO), and DODAG Information Solicitation (DIS) frames.
+    \item \textbf{Seamless Hardware Portability:} Because identical C source
+    code executes in Cooja and compiles for physical motes (e.g., via
+    \texttt{make TARGET=openmote upload}), protocols can be debugged in
+    simulation before direct deployment onto physical enterprise testbeds.
 \end{itemize}
 
----
-
-\section{Summary}
+\section{Chapter Summary}
 \label{sec:appendix_testbeds_summary}
 
-Experimental wireless testbeds provide the crucial physical reality check for medium access protocols and network architectures:
+Experimental wireless testbeds provide the essential physical validation
+complement to analytical models and software simulations:
 \begin{itemize}
-    \item \textbf{USRP and Software-Defined Radios} deliver complete reconfigurability across the physical and MAC layers, enabling real-time experimentation with advanced waveforms (OFDM, mmWave beamforming, full-duplex) and cellular 5G NR stacks, provided host-to-radio latency gaps are managed via FPGA offloading.
-    \item \textbf{Low-Power Embedded Platforms} (from classic TelosB motes to 32-bit CC2538 and OpenMote hardware) model the computational, memory, and energy constraints characteristic of massive IoT and industrial sensor networks.
-    \item \textbf{Contiki-NG and Cooja} unify embedded firmware development with cross-level simulation, leveraging stackless Protothreads to minimize RAM footprints while delivering standard-compliant 6LoWPAN, RPL, and IEEE 802.15.4e TSCH channel-hopping implementations.
+    \item \textbf{USRP and Software-Defined Radios:} Deliver end-to-end
+    reconfigurability across PHY and MAC layers for waveforms (OFDM, MIMO,
+    full-duplex) and 3GPP cellular stacks, provided host-to-radio latency
+    gaps are mitigated through FPGA offloading and Split-MAC designs.
+    \item \textbf{Low-Power Embedded Sensor Platforms:} Span 16-bit and
+    32-bit mote hardware (TelosB, Z1, Firefly, OpenMote+) and edge SBCs,
+    relying on $>99\%$ sleep duty cycles to achieve multi-year battery
+    lifetimes under kilobyte memory budgets.
+    \item \textbf{Contiki-NG and Cooja Cross-Level Simulation:} Unify
+    firmware development with cycle-accurate and native simulation using
+    stackless Protothreads, 6LoWPAN, RPL, and autonomous Orchestra TSCH
+    scheduling.
 \end{itemize}
-Together with the simulation tools in Appendix~\ref{sec:appendix_sim_tools}, these experimental platforms complete the comprehensive methodology for designing, analyzing, and validating next-generation wireless communications protocols.
+Together with the discrete-event and numerical simulation tools in
+Appendix~\ref{sec:appendix_sim_tools}, these hardware testbeds complete the
+end-to-end evaluation methodology presented across this monograph.

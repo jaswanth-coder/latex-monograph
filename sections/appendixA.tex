@@ -1,54 +1,147 @@
 \chapter{Simulation and Numerical Tools for Performance Evaluation}
 \label{sec:appendix_sim_tools}
 
-Performance evaluation of medium access control (MAC) protocols and wireless network architectures relies on a tripartite methodology comprising analytical modeling, computer simulation, and experimental prototyping \cite{kumar2004communication, bertsekas1992data}. While analytical models (such as Discrete-Time Markov Chains, renewal theory, and fluid approximations developed throughout this monograph) provide fundamental physical insights and closed-form scaling laws, their mathematical tractability often necessitates simplifying assumptions—such as independent packet losses, Poisson arrivals, or homogeneous spatial configurations. Conversely, experimental testbeds provide absolute physical fidelity but are constrained by hardware scalability, high equipment costs, and environmental non-repeatability.
+Performance evaluation of Medium Access Control (MAC) protocols and wireless
+network architectures relies on a tripartite methodology comprising
+analytical modeling, computer simulation, and experimental prototyping
+\cite{kumar2004communication, bertsekas1992data}. While analytical models
+(such as Discrete-Time Markov Chains, renewal theory, and fluid
+approximations developed throughout this monograph) provide fundamental
+physical insights and closed-form scaling laws, their mathematical
+tractability often necessitates simplifying assumptions---such as independent
+packet losses, Poisson arrivals, or homogeneous spatial configurations.
+Conversely, experimental testbeds provide physical fidelity but are
+constrained by hardware scalability, equipment costs, and environmental
+non-repeatability.
 
-Computer simulation bridges this gap by enabling high-fidelity, repeatable, and scalable evaluation of complex, heterogeneous networking scenarios under realistic radio propagation, non-stationary traffic, and multi-tier protocol stacks \cite{fall2003ns, henderson2008network}. This appendix provides an extensive reference guide to the premier simulation and numerical computation tools utilized in modern wireless network research:
+Computer simulation bridges this gap by enabling high-fidelity, repeatable,
+and scalable evaluation of complex, heterogeneous networking scenarios under
+realistic radio propagation, non-stationary traffic, and multi-tier protocol
+stacks \cite{fall2003ns, henderson2008network}. This appendix provides a
+reference guide to the principal simulation and numerical computation tools
+utilized in wireless network research:
 \begin{enumerate}
-    \item \textbf{MATLAB and Simulink:} Matrix-oriented numerical analysis, transient differential equation solvers, Monte Carlo protocol simulators, and PHY-MAC toolboxes.
-    \item \textbf{Network Simulator 2 (NS-2):} The classical dual-language (C++/OTcl) discrete-event simulation engine for packet-level wireless protocol stacks.
-    \item \textbf{NetSim (Tetcos):} Commercial discrete-event simulation and emulation platform with protocol engines across Wi-Fi, 5G NR, TSCH, and IoT.
-    \item \textbf{SimPy:} Modern Python-based process-oriented discrete-event simulation framework, highlighting the MAC evaluation methodology developed by Hemanth, Venkatesh, and Iyer \cite{hemanth2010simpy}.
-    \item \textbf{Network Simulator 3 (NS-3):} Architectural paradigms of modular C++ discrete-event network simulation.
+    \item \textbf{MATLAB and Simulink:} Matrix-oriented numerical analysis,
+    transient Ordinary Differential Equation (ODE) solvers, Monte Carlo
+    protocol simulators, and Physical (PHY)--MAC toolboxes.
+    \item \textbf{Network Simulator 2 (NS-2):} The classical dual-language
+    (C++/Object Tool Command Language (OTcl)) discrete-event simulation
+    engine for packet-level wireless protocol stacks.
+    \item \textbf{NetSim (Tetcos):} Commercial discrete-event simulation and
+    emulation platform with protocol engines spanning Wi-Fi, Fifth-Generation
+    New Radio (5G NR), Time-Slotted Channel Hopping (TSCH), and Internet of
+    Things (IoT) systems.
+    \item \textbf{SimPy:} Process-oriented discrete-event simulation framework
+    in Python, highlighting the MAC evaluation methodology developed by
+    Hemanth, Venkatesh, and Iyer \cite{hemanth2010simpy}.
+    \item \textbf{Network Simulator 3 (NS-3):} Modular C++ discrete-event
+    network simulation architecture.
 \end{enumerate}
-
----
 
 \section{Fundamentals of Discrete-Event Network Simulation}
 \label{sec:des_fundamentals}
 
-A \textbf{Discrete-Event Simulation (DES)} models the operation of a system as a discrete chronological sequence of events. Each event occurs at an instantaneous point in simulation time and initiates a state change in the network (e.g., packet arrival, backoff counter expiration, frame collision, or acknowledgment reception). Between consecutive events, no state changes occur, allowing simulation time to jump instantaneously to the next scheduled event timestamp.
+A \textbf{Discrete-Event Simulation (DES)} models the operation of a system
+as a discrete chronological sequence of events. Each event occurs at an
+instantaneous point in simulation time and initiates a state change in the
+network (e.g., packet arrival, backoff counter expiration, frame collision,
+or acknowledgment reception). Between consecutive events, no state changes
+occur, allowing simulation time to jump directly to the next scheduled event
+timestamp.
 
 \subsection{Core Components of a DES Engine}
-Every discrete-event simulation engine consists of five fundamental architectural elements:
+Every DES engine consists of five fundamental architectural elements:
 \begin{itemize}
-    \item \textbf{Simulation Clock:} A variable maintaining the current virtual simulation time ($t_{\text{now}}$).
-    \item \textbf{Future Event List (FEL):} A priority queue of scheduled event records ordered chronologically by execution time:
+    \item \textbf{Simulation Clock:} A state variable maintaining the current
+    virtual simulation time $t_{\mathrm{now}}$.
+    \item \textbf{Future Event List (FEL):} A priority queue of scheduled
+    event records ordered chronologically by execution time:
     \begin{equation}
-        \text{FEL} = \left\{ (t_1, e_1), (t_2, e_2), \dots, (t_m, e_m) \right\}, \quad t_{\text{now}} \le t_1 \le t_2 \le \dots \le t_m
+        \mathrm{FEL} = \left\{ (t_1, e_1), (t_2, e_2), \dots, (t_m, e_m) \right\}, \quad t_{\mathrm{now}} \le t_1 \le t_2 \le \dots \le t_m,
+        \label{eq:appA_fel}
     \end{equation}
-    Event insertion and extraction typically employ balanced binary trees (e.g., red-black trees) or calendar queues achieving $O(1)$ to $O(\log m)$ complexity.
-    \item \textbf{State Variables:} Data structures encoding the network status (e.g., channel idle/busy state, buffer occupancies, contention window stages, node coordinates).
-    \item \textbf{Event Routines:} Subroutines executed upon event departure that update state variables and schedule future events into the FEL.
-    \item \textbf{Statistical Counters \& Trace Collection:} Data accumulators tracking performance metrics such as throughput, delay, jitter, and collision ratios.
+    where $m$ is the number of pending events, $e_r$ denotes the $r$-th
+    scheduled event ($r \in \{1,\dots,m\}$), and $t_r$ denotes its execution
+    timestamp relative to current clock $t_{\mathrm{now}}$. Event insertion
+    and extraction typically employ balanced binary trees (e.g., red-black
+    trees) or calendar queues achieving $O(1)$ to $O(\log m)$ complexity.
+    \item \textbf{State Variables:} Data structures encoding the network
+    status (e.g., channel idle/busy state, buffer occupancies, contention
+    window stages, and node coordinates).
+    \item \textbf{Event Routines:} Subroutines executed upon event departure
+    that update state variables and schedule future events into the FEL.
+    \item \textbf{Statistical Counters and Trace Collection:} Accumulators
+    tracking performance metrics such as throughput, delay, jitter, and
+    collision ratios.
 \end{itemize}
 
-\subsection{Statistical Rigor: Warm-up Periods and Confidence Intervals}
-Because network simulations are driven by pseudo-random number generators (PRNGs), simulation outputs are random variables subject to statistical variance. Valid scientific performance evaluation requires rigorous experimental design:
+\subsection{Statistical Rigor: Warm-Up Periods and Confidence Intervals}
+Because network simulations are driven by Pseudo-Random Number Generators
+(PRNGs), simulation outputs are random variables subject to statistical
+variance. Valid scientific performance evaluation requires rigorous
+experimental design:
 \begin{enumerate}
-    \item \textbf{Transient Removal (Warm-up Period):} To evaluate steady-state metrics, the simulation must run through an initial transient period $T_{\text{warm}}$ (during which empty network buffers fill to equilibrium) before accumulating statistical tallies.
-    \item \textbf{Independent Replications:} The simulation is executed across $M$ independent replications using distinct PRNG seeds. For a metric of interest $X$ with sample mean $\bar{X}$ and sample variance $S^2$:
+    \item \textbf{Transient Removal (Warm-Up Period):} To evaluate
+    steady-state metrics, the simulation must execute through an initial
+    transient period $T_{\mathrm{warm}}$ (during which initially empty
+    queues reach statistical equilibrium) before accumulating tallies.
+    \item \textbf{Independent Replications:} The simulation is executed
+    across $M$ independent replications using distinct PRNG seeds. For a
+    performance observation $X_k$ recorded on replication $k \in \{1,\dots,M\}$,
+    the sample mean $\bar{X}$ and sample variance $S^2$ are computed as
     \begin{equation}
-        \bar{X} = \frac{1}{M} \sum_{k=1}^M X_k, \quad S^2 = \frac{1}{M-1} \sum_{k=1}^M (X_k - \bar{X})^2
+        \bar{X} = \frac{1}{M} \sum_{k=1}^M X_k, \qquad
+        S^2 = \frac{1}{M-1} \sum_{k=1}^M (X_k - \bar{X})^2,
+        \label{eq:appA_sample_stats}
     \end{equation}
-    The two-sided $(1 - \alpha) \times 100\%$ confidence interval is given by:
+    and the two-sided $(1 - \alpha) \times 100\%$ confidence interval at
+    significance level $\alpha \in (0,1)$ is given by
     \begin{equation}
-        \left[ \bar{X} - t_{M-1, 1 - \alpha/2} \frac{S}{\sqrt{M}}, \;\; \bar{X} + t_{M-1, 1 - \alpha/2} \frac{S}{\sqrt{M}} \right]
+        \left[ \bar{X} - t_{M-1, 1 - \alpha/2} \frac{S}{\sqrt{M}}, \;\; \bar{X} + t_{M-1, 1 - \alpha/2} \frac{S}{\sqrt{M}} \right],
+        \label{eq:appA_ci}
     \end{equation}
-    where $t_{M-1, 1 - \alpha/2}$ denotes the critical value of Student's $t$-distribution with $M - 1$ degrees of freedom.
+    where $t_{M-1, 1 - \alpha/2}$ denotes the upper $(1 - \alpha/2)$ critical
+    quantile of Student's $t$-distribution with $M - 1$ degrees of freedom.
 \end{enumerate}
 
-Table~\ref{tab:sim_tools_overview} provides a comparative taxonomy of the major simulation environments analyzed in this appendix.
+\subsection{Example: Computing Simulation Confidence Intervals Across Replications}
+\label{subsec:example_appA_ci}
+
+\begin{example}[\textbf{Estimating Mean Channel Throughput and 95\% Confidence Bounds}]
+Suppose a researcher executes $M = 5$ independent simulation replications of
+a saturated wireless contention protocol after discarding the initial
+warm-up interval $T_{\mathrm{warm}}$, recording normalized throughput values
+$\{X_1, \dots, X_5\} = \{0.68, 0.72, 0.70, 0.74, 0.71\}$. For a $95\%$
+confidence level ($\alpha = 0.05$, $M - 1 = 4$ degrees of freedom),
+Student's $t$-critical value is $t_{4, 0.975} = 2.776$.
+\begin{enumerate}
+    \item \textbf{Sample Mean and Variance:} Applying
+    Equation~\eqref{eq:appA_sample_stats}:
+    \begin{align}
+        \bar{X} &= \frac{0.68 + 0.72 + 0.70 + 0.74 + 0.71}{5} = \frac{3.55}{5} = 0.7100,
+        \label{eq:ex_appA_mean} \\
+        S^2 &= \frac{(-0.03)^2 + (0.01)^2 + (-0.01)^2 + (0.03)^2 + (0)^2}{4} = \frac{0.0020}{4} = 0.000500,
+        \label{eq:ex_appA_var}
+    \end{align}
+    giving sample standard deviation $S = \sqrt{0.000500} \approx 0.02236$.
+
+    \item \textbf{Half-Width and 95\% Confidence Interval:} Substituting into
+    Equation~\eqref{eq:appA_ci}:
+    \begin{equation}
+        t_{4, 0.975} \frac{S}{\sqrt{M}} = 2.776 \times \frac{0.02236}{\sqrt{5}} \approx 0.0278,
+        \label{eq:ex_appA_margin}
+    \end{equation}
+    which yields the $95\%$ confidence interval $[0.7100 - 0.0278,\; 0.7100 + 0.0278] = [0.6822, 0.7378]$,
+    where $\bar{X}$ is the mean throughput estimate and $S$ is the sample
+    standard deviation across replications.
+\end{enumerate}
+\end{example}
+
+Table~\ref{tab:sim_tools_overview} provides a comparative taxonomy of the
+major simulation environments analyzed in this appendix, contrasting Bit
+Error Rate (BER), Signal-to-Interference-plus-Noise Ratio (SINR), Graphical
+User Interface (GUI), Extensible Markup Language (XML), Network Animator
+(NAM), and Hardware-in-the-Loop (HIL) capabilities.
 
 \begin{table}[htbp]
 \centering
@@ -64,31 +157,49 @@ Table~\ref{tab:sim_tools_overview} provides a comparative taxonomy of the major 
 \textbf{Scripting / Front-End} & MATLAB / Simulink & OTcl & GUI / XML / C & Python & C++ / Python \\
 \textbf{PHY Layer Fidelity} & Waveform / Bit-level & Empirical SINR & Analytical / BER & Abstract / Error & Analytical / SINR \\
 \textbf{MAC Layer Customization} & High (Scripted) & High (C++ modifications) & High (C code) & Very High (Pure Python) & High (C++ modules) \\
-\textbf{Emulation / Live Traffic} & Instrument Control & Network Animator (NAM) & Hardware-in-Loop (HIL) & Real-time Environment & Raw Socket Tap \\
+\textbf{Emulation / Live Traffic} & Instrument Control & Network Animator (NAM) & HIL & Real-time Environment & Raw Socket Tap \\
 \textbf{Learning Curve} & Low & Steep (Dual language) & Low to Medium & Low & Moderate to Steep \\
 \bottomrule
 \end{tabular}
 }
 \end{table}
 
----
-
 \section{MATLAB and Simulink for Wireless Modeling}
 \label{sec:matlab_tools}
 
-MATLAB (The MathWorks, Inc.) is the standard computational platform for mathematical modeling, matrix numerical algebra, and physical-layer waveform simulation \cite{matlab_wlan}. In the context of wireless network performance evaluation, MATLAB serves two primary roles: (i) solving numerical equations arising from analytical models (e.g., Markov chain steady-state vectors, fixed-point equations, and fluid-flow differential equations), and (ii) executing Monte Carlo simulations of medium access contention.
+MATLAB (The MathWorks, Inc.) is the standard computational platform for
+mathematical modeling, matrix numerical algebra, and PHY-layer waveform
+simulation \cite{matlab_wlan}. In wireless network performance evaluation,
+MATLAB serves two primary roles: (i) solving numerical equations arising
+from analytical models (e.g., Markov chain steady-state vectors, fixed-point
+equations, and fluid-flow differential equations), and (ii) executing Monte
+Carlo simulations of medium access contention.
 
 \subsection{Solving Non-Linear Fixed-Point Systems and Fluid Flow ODEs}
-Throughout this monograph, analytical MAC models culminate in non-linear coupled systems that lack closed-form algebraic inversions. For example, in Chapter~1 and Chapter~2, Bianchi's slotted CSMA/CA throughput requires solving the coupled non-linear system:
+Throughout this monograph, analytical MAC models culminate in non-linear
+coupled systems that lack closed-form algebraic inversions. For example, in
+Chapter~\ref{sec:chapter_wlan}, Bianchi's slotted Carrier-Sense Multiple
+Access with Collision Avoidance (CSMA/CA) throughput analysis requires
+solving the coupled non-linear fixed-point system
 \begin{equation}
-    \tau = \frac{2(1 - 2p)}{(1 - 2p)(W + 1) + p W (1 - (2p)^m)}, \quad p = 1 - (1 - \tau)^{n-1}
+    \tau = \frac{2(1 - 2p)}{(1 - 2p)(W + 1) + p W \bigl(1 - (2p)^m\bigr)}, \qquad
+    p = 1 - (1 - \tau)^{n-1},
+    \label{eq:appA_bianchi}
 \end{equation}
-In MATLAB, such systems are solved to machine precision via multidimensional root-finding routines using the Levenberg-Marquardt or trust-region-dogleg algorithms:
-\begin{lstlisting}[language=Matlab]
+where $\tau \in (0,1)$ is the stationary per-slot transmission probability,
+$p \in (0,1)$ is the conditional collision probability, $W$ is the minimum
+contention window size, $m$ is the maximum backoff stage, and $n$ is the
+number of contending stations.
+
+In MATLAB, such systems are solved to machine precision via
+multidimensional root-finding routines using the Levenberg--Marquardt or
+trust-region-dogleg algorithms:
+\begin{lstlisting}[language=Matlab, breaklines=true, basicstyle=\ttfamily\footnotesize]
 function tau = solve_bianchi(n, W, m)
     % Objective function F([tau, p]) = 0
     bianchi_eqs = @(x) [
-        x(1) - (2*(1 - 2*x(2))) / ((1 - 2*x(2))*(W + 1) + x(2)*W*(1 - (2*x(2))^m));
+        x(1) - (2*(1 - 2*x(2))) / ...
+            ((1 - 2*x(2))*(W + 1) + x(2)*W*(1 - (2*x(2))^m));
         x(2) - (1 - (1 - x(1))^(n - 1))
     ];
     opts = optimoptions('fsolve', 'Display', 'off', 'TolFun', 1e-12);
@@ -97,27 +208,36 @@ function tau = solve_bianchi(n, W, m)
 end
 \end{lstlisting}
 
-Similarly, the non-stationary fluid flow approximations formulated in Chapter~\ref{sec:chapter_sdn} (Eqs.~\ref{eq:psffa_switch}--\ref{eq:psffa_controller}) are numerically integrated using adaptive Runge-Kutta Dormand-Prince pairs (`ode45`) or implicit stiff solvers (`ode15s`):
-\begin{lstlisting}[language=Matlab]
+Similarly, the non-stationary fluid-flow approximations formulated in
+Chapter~\ref{sec:chapter_sdn}
+(Eqs.~\eqref{eq:psffa_switch}--\eqref{eq:psffa_controller}) are numerically
+integrated using adaptive Runge--Kutta Dormand--Prince pairs
+(\texttt{ode45}) or implicit stiff solvers (\texttt{ode15s}):
+\begin{lstlisting}[language=Matlab, breaklines=true, basicstyle=\ttfamily\footnotesize]
 function dydt = sdn_fluid_ode(t, y, mu_s, mu_c, q, alpha_func)
     xs = max(y(1), 0); xc = max(y(2), 0);
     alpha = alpha_func(t);
-    dxs = -mu_s * (xs / (xs + 1)) + alpha + mu_c * (xc / (xc + 1));
-    dxc = -mu_c * (xc / (xc + 1)) + q * alpha;
+    dxs = -mu_s*(xs/(xs + 1)) + alpha + mu_c*(xc/(xc + 1));
+    dxc = -mu_c*(xc/(xc + 1)) + q*alpha;
     dydt = [dxs; dxc];
 end
 \end{lstlisting}
 
 \subsection{Monte Carlo MAC Simulation in MATLAB}
-MATLAB supports event-by-event Monte Carlo simulation of wireless contention. In a slotted random-access environment, time is discretized into slot epochs, and node backoff counters are represented as vector operations. Listing~\ref{lst:matlab_csma} provides a complete, vector-optimized MATLAB implementation of a multi-station slotted CSMA/CA contention process tracking collisions, backoff decrements, and throughput.
+MATLAB supports event-by-event Monte Carlo simulation of wireless
+contention. In a slotted random-access environment, time is discretized into
+slot epochs, and node backoff counters are updated as vector operations.
+Listing~\ref{lst:matlab_csma} provides a complete, vector-optimized MATLAB
+implementation of a multi-station slotted CSMA/CA contention process
+tracking collisions, backoff decrements, and throughput.
 
-\begin{lstlisting}[language=Matlab, caption={Vectorized Monte Carlo simulation of slotted CSMA/CA in MATLAB.}, label={lst:matlab_csma}]
+\begin{lstlisting}[language=Matlab, breaklines=true, basicstyle=\ttfamily\footnotesize, caption={Vectorized Monte Carlo simulation of slotted CSMA/CA in MATLAB.}, label={lst:matlab_csma}]
 function S = simulate_csma(N_nodes, CW_min, CW_max, max_slots)
-    % State: backoff counter and contention window stage per node
+    % State: backoff counter and contention window per node
     CW = repmat(CW_min, N_nodes, 1);
     BC = randi([0, CW_min - 1], N_nodes, 1);
     success_slots = 0; collision_slots = 0; idle_slots = 0;
-    
+
     for slot = 1:max_slots
         transmitting = find(BC == 0);
         k = length(transmitting);
@@ -131,7 +251,7 @@ function S = simulate_csma(N_nodes, CW_min, CW_max, max_slots)
             tx_node = transmitting;
             CW(tx_node) = CW_min; % Reset contention window
             BC(tx_node) = randi([0, CW_min - 1]);
-            % Other nodes freeze or decrement based on protocol rules
+            % Decrement non-transmitting nodes
             non_tx = setdiff(1:N_nodes, tx_node);
             BC(non_tx) = max(BC(non_tx) - 1, 0);
         else
@@ -151,30 +271,51 @@ end
 \end{lstlisting}
 
 \subsection{Communications, WLAN, and 5G Toolboxes}
-For high-fidelity physical-layer modeling, MATLAB provides specialized standard-compliant toolboxes:
+For high-fidelity PHY-layer modeling, MATLAB provides specialized
+standard-compliant toolboxes:
 \begin{itemize}
-    \item \textbf{WLAN Toolbox \cite{matlab_wlan}:} Implements end-to-end IEEE 802.11a/b/g/n/ac/ax/be waveforms, multi-user OFDMA tone mapping, resource unit (RU) configurations, MIMO spatial beamforming, and TGax/TGbe fading channel models.
-    \item \textbf{5G Toolbox:} Generates 3GPP Release 15/16/17 5G NR uplink and downlink waveforms, Synchronization Signal Blocks (SSB), physical random access channels (PRACH), and low-density parity-check (LDPC) / Polar channel coding.
+    \item \textbf{WLAN Toolbox \cite{matlab_wlan}:} Implements end-to-end
+    IEEE~802.11a\slash b\slash g\slash n\slash ac\slash ax\slash be
+    waveforms, multi-user Orthogonal Frequency-Division Multiple Access
+    (OFDMA) tone mapping, Resource Unit (RU) configurations, Multiple-Input
+    Multiple-Output (MIMO) spatial beamforming, and TGax/TGbe fading channel
+    models.
+    \item \textbf{5G Toolbox:} Generates 3rd Generation Partnership Project
+    (3GPP) Release~15/16/17 5G NR uplink and downlink waveforms,
+    Synchronization Signal Blocks (SSBs), Physical Random Access Channels
+    (PRACHs), and Low-Density Parity-Check (LDPC) / Polar channel coding.
 \end{itemize}
-
----
 
 \section{Network Simulator 2 (NS-2)}
 \label{sec:ns2_architecture}
 
-The Network Simulator 2 (NS-2) is historically one of the most widely cited open-source discrete-event network simulators in wireless networking research \cite{fall2003ns}. Developed through the VINT collaboration (UC Berkeley, LBL, USC/ISI, and Xerox PARC), NS-2 introduced a split-programming model designed to decouple protocol implementation speed from simulation configuration flexibility.
+NS-2 is historically one of the most widely cited open-source discrete-event
+network simulators in wireless networking research \cite{fall2003ns}.
+Developed through the VINT collaboration (UC Berkeley, LBL, USC/ISI, and
+Xerox PARC), NS-2 introduced a split-programming model designed to decouple
+protocol execution efficiency from simulation configuration flexibility.
 
 \subsection{The Dual-Language Architecture (C++ and OTcl)}
-NS-2 separates its codebase into two distinct languages linked by an object-oriented binding mechanism called **TclCL** (Tcl with C++ Classes), as illustrated in Figure~\ref{fig:ns2_arch}:
+NS-2 separates its codebase into two distinct languages linked by an
+object-oriented binding mechanism called \textbf{TclCL} (Tcl with C++
+Classes), as illustrated in Figure~\ref{fig:ns2_arch}:
 \begin{enumerate}
-    \item \textbf{Compiled C++ Hierarchy (Data Plane):} Implements packet structures, state machines, buffer queues, MAC contention timers, and PHY-layer models where high execution speed and low memory overhead are mandatory.
-    \item \textbf{Interpreted Object Tcl (OTcl) Hierarchy (Control Plane):} Serves as the configuration and scripting language. Researchers write OTcl scripts to assemble topologies, instantiate node agents, bind protocols, configure traffic sources (CBR, FTP), schedule simulation events, and direct output traces without recompiling the simulator binary.
+    \item \textbf{Compiled C++ Hierarchy (Data Plane):} Implements packet
+    structures, state machines, buffer queues, MAC contention timers, and
+    PHY-layer models where high execution speed and low memory overhead are
+    mandatory.
+    \item \textbf{Interpreted OTcl Hierarchy (Control Plane):} Serves as the
+    configuration and scripting language. Researchers write OTcl scripts to
+    assemble topologies, instantiate node agents, bind protocols, configure
+    traffic sources such as Constant Bit Rate (CBR) and File Transfer
+    Protocol (FTP), schedule simulation events, and direct output traces
+    without recompiling the simulator binary.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}{0.85\textwidth}
-\begin{lstlisting}[language=C++]
+\begin{lstlisting}[language=C++, breaklines=true, basicstyle=\ttfamily\footnotesize]
 // Conceptual C++ / TclCL binding in NS-2
 class Mac802_11Class : public TclClass {
 public:
@@ -190,23 +331,44 @@ public:
 \end{figure}
 
 \subsection{Wireless Networking Architecture in NS-2}
-The mobile wireless extension in NS-2 (contributed by the Monarch project at Carnegie Mellon University) organizes mobile nodes into structured protocol stacks:
+The mobile wireless extension in NS-2 (contributed by the Monarch project
+at Carnegie Mellon University) organizes mobile nodes into structured
+protocol stacks:
 \begin{itemize}
-    \item \textbf{MobileNode Object:} Represents a physical wireless device, encapsulating position coordinates $(X, Y, Z)$, mobility trajectories, and network interfaces.
-    \item \textbf{Channel Model (`Channel/WirelessChannel'):} Propagates radio signals across all receiving interfaces within spatial range.
-    \item \textbf{Radio Propagation Model:} Computes received signal power $P_r$ based on transmitter-receiver distance $d$. Implemented models include Free Space ($P_r \propto 1/d^2$), Two-Ray Ground ($P_r \propto 1/d^4$ for $d > d_c$), and Shadowing (log-normal random fading).
-    \item \textbf{Physical Layer (`Phy/WirelessPhy'):} Compares received power against two physical thresholds:
+    \item \textbf{MobileNode Object:} Represents a physical wireless device,
+    encapsulating position coordinates $(X, Y, Z)$, mobility trajectories,
+    and network interfaces.
+    \item \textbf{Channel Model (\texttt{Channel/WirelessChannel}):}
+    Propagates radio signals across all receiving interfaces within spatial
+    range.
+    \item \textbf{Radio Propagation Model:} Computes received signal power
+    $P_r$ based on transmitter--receiver distance $d$. Implemented models
+    include Free Space ($P_r \propto 1/d^2$), Two-Ray Ground
+    ($P_r \propto 1/d^4$ for $d > d_c$, where $d_c$ is the crossover distance),
+    and Shadowing (log-normal random fading).
+    \item \textbf{Physical Layer (\texttt{Phy/WirelessPhy}):} Compares
+    received power $P_r$ against two physical power thresholds:
     \begin{align}
-        P_r &\ge \text{CSThresh\_} \implies \text{Carrier Sense Triggered (Medium Busy)} \\
-        P_r &\ge \text{RXThresh\_} \implies \text{Successful Packet Reception Initiated}
+        P_r &\ge \mathrm{CSThresh\_} \implies \text{Carrier Sense Triggered (Medium Busy)}, \label{eq:appA_cs_thresh} \\
+        P_r &\ge \mathrm{RXThresh\_} \implies \text{Successful Packet Reception Initiated}, \label{eq:appA_rx_thresh}
     \end{align}
-    \item \textbf{MAC Layer (`Mac/802\_11'):} Full state-machine implementation of IEEE 802.11 DCF, complete with DIFS/SIFS deferral, physical/virtual carrier sensing (NAV), slotted binary exponential backoff, RTS/CTS handshakes, and retry counters.
+    where $\mathrm{CSThresh\_}$ denotes the carrier-sensing threshold power
+    and $\mathrm{RXThresh\_}$ denotes the minimum receiver decoding power
+    threshold.
+    \item \textbf{MAC Layer (\texttt{Mac/802\_11}):} Full state-machine
+    implementation of IEEE 802.11 Distributed Coordination Function (DCF),
+    complete with DCF Inter-Frame Space (DIFS) and Short Inter-Frame Space
+    (SIFS) deferral, physical/virtual carrier sensing via the Network
+    Allocation Vector (NAV), slotted binary exponential backoff,
+    Request-to-Send/Clear-to-Send (RTS/CTS) handshakes, and retry counters.
 \end{itemize}
 
 \subsection{Simulation Scripting in OTcl}
-Listing~\ref{lst:ns2_script} demonstrates a canonical NS-2 wireless simulation script setting up an IEEE 802.11 ad-hoc network with Two-Ray Ground propagation and UDP/CBR traffic.
+Listing~\ref{lst:ns2_script} demonstrates a canonical NS-2 wireless
+simulation script setting up an IEEE 802.11 ad hoc network with Two-Ray
+Ground propagation and User Datagram Protocol (UDP)/CBR traffic.
 
-\begin{lstlisting}[language=tcl, caption={NS-2 OTcl configuration script for a mobile wireless ad-hoc network.}, label={lst:ns2_script}]
+\begin{lstlisting}[language=tcl, breaklines=true, basicstyle=\ttfamily\footnotesize, caption={NS-2 OTcl configuration script for a mobile wireless ad hoc network.}, label={lst:ns2_script}]
 # Instantiate Simulator and Event Scheduler
 set ns_ [new Simulator]
 set tracefd [open wireless_out.tr w]
@@ -231,7 +393,7 @@ $ns_ node-config -adhocRouting DSDV \
 # Instantiate Wireless Nodes
 set node_(0) [$ns_ node]
 set node_(1) [$ns_ node]
-$node_(0) set X_ 50.0; $node_(0) set Y_ 100.0; $node_(0) set Z_ 0.0
+$node_(0) set X_ 50.0;  $node_(0) set Y_ 100.0; $node_(0) set Z_ 0.0
 $node_(1) set X_ 200.0; $node_(1) set Y_ 100.0; $node_(1) set Z_ 0.0
 
 # Attach CBR Traffic over UDP
@@ -254,8 +416,14 @@ $ns_ run
 \end{lstlisting}
 
 \subsection{Trace Analysis and Post-Processing}
-NS-2 logs all packet transitions into an ASCII trace file (`.tr`). In wireless trace format, each entry records the event type (`s` for send, `r` for receive, `d` for drop, `f` for forward), timestamp, node ID, trace layer (`MAC`, `RTR`, `AGT`), packet sequence number, packet size, and MAC-layer duration flags. Extraction of performance metrics is executed via AWK scripts or Python data parsers:
-\begin{lstlisting}[language=bash]
+NS-2 logs all packet transitions into an ASCII trace file (\texttt{.tr}).
+In wireless trace format, each entry records the event type (\texttt{s} for
+send, \texttt{r} for receive, \texttt{d} for drop, \texttt{f} for forward),
+timestamp, node identifier, trace layer (\texttt{MAC}, \texttt{RTR},
+\texttt{AGT}), packet sequence number, packet size, and MAC-layer duration
+flags. Extraction of metrics such as Packet Delivery Ratio (PDR) is
+executed via AWK scripts or Python parsers:
+\begin{lstlisting}[language=bash, breaklines=true, basicstyle=\ttfamily\footnotesize]
 # Compute End-to-End Packet Delivery Ratio (PDR) via AWK
 awk '
 BEGIN { sent = 0; received = 0; }
@@ -265,65 +433,137 @@ END { printf("PDR = %.2f%%\n", (received / sent) * 100); }
 ' wireless_out.tr
 \end{lstlisting}
 
----
-
 \section{NetSim (by Tetcos)}
 \label{sec:netsim_platform}
 
-NetSim, developed by Tetcos (Bangalore, India), is a leading commercial discrete-event network simulator and emulator widely utilized in academia, defense research, and telecommunications R\&D \cite{tetcos2020netsim}. Unlike open-source research platforms that often require low-level patch maintenance, NetSim provides an integrated GUI environment, validated protocol libraries, packet-level animation, and real-time Hardware-in-the-Loop (HIL) emulation capabilities.
+NetSim, developed by Tetcos (Bangalore, India), is a commercial
+discrete-event network simulator and emulator widely utilized in academia,
+defense research, and telecommunications Research and Development
+(R\&D) \cite{tetcos2020netsim}. Unlike open-source research platforms that
+often require low-level patch maintenance, NetSim provides an integrated GUI
+environment, validated protocol libraries, packet-level animation, and
+real-time HIL emulation capabilities.
 
 \subsection{Architecture and Component Hierarchy}
-NetSim is architected around a central discrete-event simulation kernel implemented in C. Its modular engine is organized hierarchically:
+NetSim is architected around a central discrete-event simulation kernel
+implemented in C. Its modular engine is organized hierarchically:
 \begin{itemize}
-    \item \textbf{Simulation Kernel (Engine):} Maintains the global simulation timeline, calendar event list, and memory management pools.
-    \item \textbf{Protocol Libraries:} Pre-built, standard-compliant implementations of network protocols compiled as modular dynamic link libraries (DLLs). Supported technologies include:
+    \item \textbf{Simulation Kernel (Engine):} Maintains the global
+    simulation timeline, calendar event list, and memory management pools.
+    \item \textbf{Protocol Libraries:} Pre-built, standard-compliant
+    implementations of network protocols compiled as modular Dynamic Link
+    Libraries (DLLs). Supported technologies include:
     \begin{itemize}
-        \item \textit{WLAN:} IEEE 802.11a/b/g/n/ac/ax/e (EDCA, MU-MIMO, OFDMA).
-        \item \textit{IoT \& WSN:} IEEE 802.15.4 (CSMA/CA and TSCH), 6LoWPAN, RPL, and CoAP.
-        \item \textit{Cellular Networks:} 4G LTE, LTE-Advanced, and full 5G NR (mmWave beamforming, numerologies, gNB/UE dual connectivity, 5G Core).
-        \item \textit{Cognitive Radio:} IEEE 802.22 WRAN, spectrum sensing, and primary user protection.
+        \item \textit{WLAN:} IEEE 802.11a/b/g/n/ac/ax/e with Enhanced
+        Distributed Channel Access (EDCA), Multi-User MIMO (MU-MIMO), and
+        OFDMA.
+        \item \textit{IoT and Wireless Sensor Networks (WSNs):} IEEE
+        802.15.4 (CSMA/CA and TSCH), IPv6 over Low-Power Wireless Personal
+        Area Networks (6LoWPAN), Routing Protocol for Low-Power and Lossy
+        Networks (RPL), and Constrained Application Protocol (CoAP).
+        \item \textit{Cellular Networks:} Fourth-Generation Long Term
+        Evolution (4G LTE), LTE-Advanced, and full 5G NR (millimeter-wave
+        beamforming, flexible numerologies, next-generation Node B (gNB)/User
+        Equipment (UE) dual connectivity, and 5G Core).
+        \item \textit{Cognitive Radio:} IEEE 802.22 Wireless Regional Area
+        Network (WRAN), spectrum sensing, and primary-user protection.
     \end{itemize}
-    \item \textbf{Network Design Interface:} Graphical CAD canvas enabling drag-and-drop network topology construction, link parameterization, and node configuration.
-    \item \textbf{Metrics Engine:} Automatically aggregates link-level and application-level statistics (throughput, delay, jitter, queue backlogs, bit error rates) into structured HTML/XML reports.
+    \item \textbf{Network Design Interface:} Graphical topology canvas
+    enabling drag-and-drop network construction, link parameterization, and
+    node configuration.
+    \item \textbf{Metrics Engine:} Automatically aggregates link-level and
+    application-level statistics (throughput, delay, jitter, queue backlogs,
+    and bit error rates) into structured HyperText Markup Language (HTML) and
+    XML reports.
 \end{itemize}
 
-\subsection{The Four-Event Discrete-Event Execution Model}
-At the core of NetSim's MAC and physical-layer engines is a standardized four-event lifecycle governing packet transmission:
+\subsection{The Five-Event Discrete-Event Execution Model}
+At the core of NetSim's MAC and PHY engines is a standardized five-event
+lifecycle governing packet transmission and timer expiration:
 \begin{enumerate}
-    \item \textbf{PHYSICAL\_IN\_EVENT:} Triggered when a packet signal begins arriving at a physical interface from the wireless channel. The engine initiates interference calculations, accumulating overlapping signals into the instantaneous SINR calculation.
-    \item \textbf{PHYSICAL\_OUT\_EVENT:} Triggered when packet transmission across the radio interface completes, releasing transceiver hardware resources and notifying the channel module.
-    \item \textbf{MAC\_IN\_EVENT:} Executed when an upper-layer network packet arrives at the MAC transmission buffer. The MAC engine checks buffer occupancy, verifies contention state, and schedules backoff timers.
-    \item \textbf{MAC\_OUT\_EVENT:} Executed when medium contention succeeds (e.g., backoff counter reaches zero and channel is sensed idle for DIFS/AIFS). The MAC prepends headers, calculates frame duration, and pushes the MPDU to the physical layer.
-    \item \textbf{TIMER\_EVENT:} Manages protocol-specific timers including SIFS timers, ACK timeout timers, beacon broadcast periods, and TSCH time-slot boundaries.
+    \item \textbf{\texttt{PHYSICAL\_IN\_EVENT}:} Triggered when a packet
+    signal begins arriving at a physical interface from the wireless channel.
+    The engine initiates interference calculations, accumulating overlapping
+    signals into the instantaneous SINR computation.
+    \item \textbf{\texttt{PHYSICAL\_OUT\_EVENT}:} Triggered when packet
+    transmission across the radio interface completes, releasing transceiver
+    hardware resources and notifying the channel module.
+    \item \textbf{\texttt{MAC\_IN\_EVENT}:} Executed when an upper-layer
+    network packet arrives at the MAC transmission buffer. The MAC engine
+    checks buffer occupancy, verifies contention state, and schedules backoff
+    timers.
+    \item \textbf{\texttt{MAC\_OUT\_EVENT}:} Executed when medium contention
+    succeeds (e.g., backoff counter reaches zero and the channel is sensed
+    idle for DIFS or Arbitration Inter-Frame Space (AIFS)). The MAC prepends
+    headers, calculates frame duration, and pushes the MAC Protocol Data
+    Unit (MPDU) to the PHY layer.
+    \item \textbf{\texttt{TIMER\_EVENT}:} Manages protocol-specific timers
+    including SIFS timers, Acknowledgment (ACK) timeout timers, beacon
+    broadcast periods, and TSCH time-slot boundaries.
 \end{enumerate}
 
-\subsection{Advanced Emulation and Hardware-in-the-Loop (HIL)}
-A distinguished feature of NetSim is its **Emulation Server**. NetSim can bind simulated virtual nodes to physical Network Interface Cards (NICs) on the host workstation. Real physical IP traffic (generated by physical laptops, IoT sensors, or video streaming clients) enters the NetSim kernel, traverses a simulated multi-hop wireless mesh with configurable fading, path loss, and congestion delay, and exits back to physical receiver endpoints. This enables researchers to evaluate how real-world software applications respond to simulated next-generation MAC protocols.
+\subsection{Advanced Emulation and Hardware-in-the-Loop}
+A distinguishing feature of NetSim is its \textbf{Emulation Server}. NetSim
+can bind simulated virtual nodes to physical Network Interface Cards (NICs)
+on the host workstation. Real physical Internet Protocol (IP) traffic
+(generated by physical laptops, IoT sensors, or video-streaming clients)
+enters the NetSim kernel, traverses a simulated multi-hop wireless mesh
+with configurable fading, path loss, and congestion delay, and exits back to
+physical receiver endpoints. This enables researchers to evaluate how
+real-world software applications respond to simulated next-generation MAC
+protocols.
 
-Furthermore, NetSim provides native co-simulation interfaces with **MATLAB** and **Wireshark**. Packet headers captured during simulation runs can be streamed dynamically to Wireshark for deep frame-level inspection, while complex beamforming and channel estimation routines can be delegated to MATLAB via native C-MEX bindings.
-
----
+Furthermore, NetSim provides native co-simulation interfaces with
+\textbf{MATLAB} and \textbf{Wireshark}. Packet headers captured during
+simulation runs can be streamed dynamically to Wireshark for deep
+frame-level inspection, while complex beamforming and channel-estimation
+routines can be delegated to MATLAB via native C-MEX bindings.
 
 \section{SimPy: Process-Oriented Simulation in Python}
 \label{sec:simpy_framework}
 
-SimPy (Simulation in Python) is an open-source, process-oriented discrete-event simulation framework implemented in native Python \cite{matloff2008introduction}. Unlike thread-based simulation environments that incur substantial operating system context-switching overhead, SimPy leverages **Python generator functions** (`yield`) to model concurrent active components as lightweight, cooperative coroutines.
+SimPy (Simulation in Python) is an open-source, process-oriented DES
+framework implemented in native Python \cite{matloff2008introduction}. Unlike
+thread-based simulation environments that incur substantial operating-system
+context-switching overhead, SimPy leverages \textbf{Python generator
+functions} (\texttt{yield}) to model concurrent active components as
+lightweight, cooperative coroutines.
 
 \subsection{The Process-Oriented Paradigm and Core Primitives}
-In SimPy, simulation entities (e.g., mobile stations, wireless channels, access points) are modeled as continuous Python processes. The core primitives include:
+In SimPy, simulation entities (e.g., mobile stations, wireless channels,
+and access points) are modeled as concurrent Python processes. The core
+primitives include:
 \begin{itemize}
-    \item \textbf{\texttt{simpy.Environment}}: Manages simulation time and the event queue. The environment advances time when a process yields an event.
-    \item \textbf{\texttt{env.timeout(duration)}}: Suspends the calling process for a specified virtual duration. This models physical operations such as frame transmission airtime, propagation delay, or backoff slot countdowns.
-    \item \textbf{\texttt{simpy.Resource}}: Models shared capacity-constrained resources (e.g., shared wireless channels, processing servers). Processes request access and release resources upon completion.
-    \item \textbf{\texttt{simpy.Container}} / \textbf{\texttt{simpy.Store}}: Models finite packet buffers, producer-consumer queues, and message mailboxes.
+    \item \textbf{\texttt{simpy.Environment}:} Manages simulation time and
+    the event queue. The environment advances time when a process yields an
+    event.
+    \item \textbf{\texttt{env.timeout(duration)}:} Suspends the calling
+    process for a specified virtual duration. This models physical operations
+    such as frame transmission airtime, propagation delay, or backoff slot
+    countdowns.
+    \item \textbf{\texttt{simpy.Resource}:} Models shared capacity-constrained
+    resources (e.g., shared wireless channels and processing servers).
+    Processes request access and release resources upon completion.
+    \item \textbf{\texttt{simpy.Container} / \texttt{simpy.Store}:} Models
+    finite packet buffers, producer--consumer queues, and message mailboxes.
 \end{itemize}
 
-\subsection{MAC Protocol Evaluation using SimPy: Contributions of the IITM Mobile Computing Lab}
-In 2010, C.~Hemanth, T.~G.~Venkatesh, and Sriram V.~Iyer pioneered the application of SimPy for evaluating next-generation wireless medium access control protocols \cite{hemanth2010simpy}. They demonstrated that while C++ simulators (such as NS-2) offered raw computational speed, their complex class hierarchies and steep development curves significantly slowed protocol experimentation. By modeling wireless stations as concurrent SimPy processes, they achieved dramatic reductions in code complexity while maintaining rigorous fidelity to 802.11 backoff dynamics and directional 60~GHz millimeter-wave scheduling \cite{hemanth2010simpy}.
+\subsection{MAC Protocol Evaluation Using SimPy: IITM Mobile Computing Lab}
+In 2010, C.~Hemanth, T.~G.~Venkatesh, and Sriram V.~Iyer pioneered the
+application of SimPy for evaluating next-generation wireless MAC protocols
+\cite{hemanth2010simpy}. They demonstrated that while C++ simulators (such
+as NS-2) offered raw computational speed, their complex class hierarchies
+and steep development curves significantly slowed protocol experimentation.
+By modeling wireless stations as concurrent SimPy processes, they achieved
+dramatic reductions in code complexity while maintaining fidelity to IEEE
+802.11 backoff dynamics and directional $60~\mathrm{GHz}$ millimeter-wave
+scheduling \cite{hemanth2010simpy}.
 
-Listing~\ref{lst:simpy_mac} illustrates an idiomatic, modern SimPy implementation of a multi-station CSMA/CA MAC protocol featuring carrier sensing, random backoff, collision detection, and throughput measurement.
+Listing~\ref{lst:simpy_mac} illustrates an idiomatic, modern SimPy
+implementation of a multi-station CSMA/CA MAC protocol featuring carrier
+sensing, random backoff, collision detection, and throughput measurement.
 
-\begin{lstlisting}[language=Python, caption={SimPy implementation of CSMA/CA contention with backoff and collision detection \cite{hemanth2010simpy}.}, label={lst:simpy_mac}]
+\begin{lstlisting}[language=Python, breaklines=true, basicstyle=\ttfamily\footnotesize, caption={SimPy implementation of CSMA/CA contention with backoff and collision detection \cite{hemanth2010simpy}.}, label={lst:simpy_mac}]
 import simpy
 import random
 
@@ -339,7 +579,8 @@ class WirelessChannel:
 
 class WirelessStation:
     """Models a contending CSMA/CA node with exponential backoff."""
-    def __init__(self, env, node_id, channel, cw_min=16, cw_max=1024, pkt_time=1.0, slot_time=0.02):
+    def __init__(self, env, node_id, channel, cw_min=16,
+                 cw_max=1024, pkt_time=1.0, slot_time=0.02):
         self.env = env
         self.id = node_id
         self.channel = channel
@@ -353,75 +594,104 @@ class WirelessStation:
 
     def run(self):
         while True:
-            # 1. Generate backoff counter uniformly in [0, CW - 1]
+            # 1. Sample backoff counter uniformly in [0, CW - 1]
             backoff_slots = random.randint(0, self.cw - 1)
-            
-            # 2. Countdown backoff counter when channel is idle
+
+            # 2. Count down backoff while channel is idle
             while backoff_slots > 0:
                 yield self.env.timeout(self.slot_time)
                 if self.channel.is_idle():
                     backoff_slots -= 1
-            
-            # 3. Initiate Transmission
+
+            # 3. Initiate transmission
             self.channel.active_transmissions += 1
             if self.channel.active_transmissions > 1:
                 self.channel.collision = True
-            
+
             # Hold channel for packet transmission duration
             yield self.env.timeout(self.pkt_time)
-            
-            # 4. Check Transmission Outcome
+
+            # 4. Check transmission outcome
             if not self.channel.collision:
-                # Successful transmission
                 self.successful_pkts += 1
-                self.cw = self.cw_min  # Reset contention window
+                self.cw = self.cw_min
             else:
-                # Collision occurred: double contention window
                 self.cw = min(self.cw * 2, self.cw_max)
-            
+
             self.channel.active_transmissions -= 1
             if self.channel.active_transmissions == 0:
-                self.channel.collision = False  # Reset channel collision state
+                self.channel.collision = False
 
-# Simulation Setup and Execution
 def run_simulation(num_nodes=10, sim_time=1000.0):
     env = simpy.Environment()
     channel = WirelessChannel(env)
-    stations = [WirelessStation(env, i, channel) for i in range(num_nodes)]
+    stations = [
+        WirelessStation(env, i, channel) for i in range(num_nodes)
+    ]
     env.run(until=sim_time)
-    
+
     total_delivered = sum(s.successful_pkts for s in stations)
-    throughput = (total_delivered * 1.0) / sim_time
-    print(f"Nodes: {num_nodes} | Delivered: {total_delivered} | Channel Throughput: {throughput:.3f}")
+    throughput = total_delivered / sim_time
+    print(f"Nodes: {num_nodes} | Delivered: {total_delivered} | "
+          f"Throughput: {throughput:.3f}")
     return throughput
 \end{lstlisting}
 
 \subsection{Advantages and Trade-Offs of SimPy}
 The primary advantages of SimPy in wireless networking research include:
 \begin{itemize}
-    \item \textbf{Expressive Elegance:} Protocols are written in linear, procedural Python syntax using native language constructs, eliminating nested state-machine callbacks.
-    \item \textbf{Scientific Ecosystem Integration:} Seamlessly couples with NumPy for numerical linear algebra, SciPy for optimization, Matplotlib/Seaborn for publication-grade visualization, and PyTorch/TensorFlow for reinforcement-learning-driven MAC scheduling (such as the deep RL algorithms in Chapter~\ref{sec:chapter_ml}).
-    \item \textbf{Rapid Prototyping:} Ideal for conceptual validation of novel MAC mechanisms (e.g., multi-packet reception, SIC ordering, dynamic slicing) before committing to complex C++ simulator implementations.
+    \item \textbf{Expressive Clarity:} Protocols are written in linear,
+    procedural Python syntax using native language constructs, eliminating
+    nested state-machine callbacks.
+    \item \textbf{Scientific Ecosystem Integration:} Seamlessly couples with
+    NumPy for numerical linear algebra, SciPy for optimization,
+    Matplotlib/Seaborn for visualization, and PyTorch/TensorFlow for
+    reinforcement-learning-driven MAC scheduling (such as the deep RL
+    algorithms in Chapter~\ref{sec:chapter_ml}).
+    \item \textbf{Rapid Prototyping:} Ideal for conceptual validation of
+    novel MAC mechanisms---such as Multi-Packet Reception (MPR), Successive
+    Interference Cancellation (SIC) ordering, and dynamic slicing---before
+    committing to complex C++ simulator implementations.
 \end{itemize}
-The principal trade-off is execution speed: pure Python interpretation executes slower than compiled C/C++ engines for large-scale networks with tens of thousands of simultaneous nodes. However, for topologies with tens to hundreds of nodes, SimPy delivers outstanding development speed and analytical transparency.
-
----
+The principal trade-off is execution speed: pure Python interpretation
+executes slower than compiled C/C++ engines for large-scale networks with
+tens of thousands of simultaneous nodes. However, for topologies with tens
+to hundreds of nodes, SimPy delivers exceptional development speed and
+analytical transparency.
 
 \section{Network Simulator 3 (NS-3) and Comparative Assessment}
 \label{sec:ns3_summary}
 
-Network Simulator 3 (NS-3) is the modern successor to NS-2, engineered from the ground up as a pure C++ library with optional Python bindings \cite{henderson2008network}. Unlike NS-2, NS-3 completely abandons OTcl, eliminating the architectural impedance mismatch of the dual-language model.
+NS-3 is the modern successor to NS-2, engineered from the ground up as a
+pure C++ library with optional Python bindings \cite{henderson2008network}.
+Unlike NS-2, NS-3 completely abandons OTcl, eliminating the architectural
+impedance mismatch of the dual-language model.
 
 \subsection{Key Architectural Innovations of NS-3}
 \begin{itemize}
-    \item \textbf{Exact Byte-Level Packet Buffers:} In NS-3, the `ns3::Packet` class manages an exact serialized byte buffer alongside a zero-copy metadata tag system (`ns3::Header`, `ns3::Trailer`). This allows packets to be serialized into real PCAP files that can be examined with Wireshark.
-    \item \textbf{Attribute and Configuration System:} Every protocol parameter in NS-3 is registered through an object attribute system, enabling command-line parameter overrides and XML export without code modification.
-    \item \textbf{Direct Code Execution (DCE):} Enables unmodified POSIX C/C++ application binaries (e.g., Linux kernel network stacks, routing daemons) to run directly within the simulated virtual environment.
-    \item \textbf{State-of-the-Art Wi-Fi \& 5G Modules:} The \texttt{wifi} module in NS-3 provides the most rigorously validated implementation of IEEE 802.11ax/be available in open-source software, including dynamic OFDMA sub-channel scheduling, Multi-User MIMO, and spatial reuse (BSS color filtering). The \texttt{nr} (5G-LENA) module supports full 3GPP NR Release 16 features.
+    \item \textbf{Exact Byte-Level Packet Buffers:} In NS-3, the
+    \texttt{ns3::Packet} class manages an exact serialized byte buffer
+    alongside a zero-copy metadata tag system (\texttt{ns3::Header},
+    \texttt{ns3::Trailer}). This allows packets to be serialized into real
+    Packet Capture (PCAP) files for examination in Wireshark.
+    \item \textbf{Attribute and Configuration System:} Every protocol
+    parameter in NS-3 is registered through an object attribute system,
+    enabling command-line parameter overrides and XML export without code
+    modification.
+    \item \textbf{Direct Code Execution (DCE):} Enables unmodified
+    Portable Operating System Interface (POSIX) C/C++ application binaries
+    (e.g., Linux kernel network stacks and routing daemons) to execute
+    directly within the simulated virtual environment.
+    \item \textbf{State-of-the-Art Wi-Fi and 5G Modules:} The \texttt{wifi}
+    module in NS-3 provides a rigorously validated implementation of IEEE
+    802.11ax/be, including dynamic OFDMA sub-channel scheduling, MU-MIMO,
+    and Basic Service Set (BSS) color spatial reuse. The \texttt{nr}
+    (5G-LENA) module supports full 3GPP NR Release~16 features.
 \end{itemize}
 
 \subsection{Comparative Summary and Tool Selection Matrix}
-Selecting the appropriate tool depends directly on the research objective, as summarized in Table~\ref{tab:tool_selection_guide}.
+Selecting the appropriate evaluation platform depends directly on the
+research objective, as summarized in Table~\ref{tab:tool_selection_guide}.
 
 \begin{table}[htbp]
 \centering
@@ -442,23 +712,23 @@ Comprehensive mathematical libraries, instant matrix plotting, validated standar
 \midrule
 \textbf{NS-2} & 
 \begin{itemize}
-    \item Replicating legacy wireless ad-hoc and sensor network literature.
+    \item Replicating legacy wireless ad hoc and sensor network literature.
     \item Routing and MAC protocol cross-comparison.
 \end{itemize} & 
-Massive historical literature base, extensive community patches for ad-hoc protocols. \\
+Massive historical literature base, extensive community patches for ad hoc protocols. \\
 \midrule
 \textbf{NetSim} & 
 \begin{itemize}
     \item Enterprise network planning and 5G/IoT campus deployment.
-    \item Hardware-in-the-Loop (HIL) physical device emulation.
+    \item HIL physical device emulation.
     \item Wireshark-level packet protocol verification.
 \end{itemize} & 
-Commercial GUI, out-of-the-box standard compliance, verified protocol interaction, direct tech support. \\
+Commercial GUI, out-of-the-box standard compliance, verified protocol interaction, direct technical support. \\
 \midrule
 \textbf{SimPy} & 
 \begin{itemize}
     \item Algorithmic MAC protocol prototyping (MPR, SIC, TSCH).
-    \item Integrating machine learning / RL with MAC scheduling.
+    \item Integrating Machine Learning (ML) / RL with MAC scheduling.
     \item Transient queueing and game-theoretic network simulations.
 \end{itemize} & 
 Clean process-oriented Python syntax, fast development cycles, seamless integration with AI/ML libraries. \\
@@ -466,7 +736,7 @@ Clean process-oriented Python syntax, fast development cycles, seamless integrat
 \textbf{NS-3} & 
 \begin{itemize}
     \item High-fidelity large-scale 5G NR and Wi-Fi 6/7 MAC/PHY evaluations.
-    \item Full-stack end-to-end transport (TCP/QUIC) performance over wireless.
+    \item End-to-end transport performance over Transmission Control Protocol (TCP) and QUIC.
 \end{itemize} & 
 Pure C++ speed, byte-level packet serialization, Linux DCE integration, active standard evolution. \\
 \bottomrule
@@ -474,4 +744,30 @@ Pure C++ speed, byte-level packet serialization, Linux DCE integration, active s
 }
 \end{table}
 
-The simulation environments detailed in this appendix provide the empirical counterpart to the analytical formulations developed across the monograph, allowing researchers to evaluate theoretical boundaries under realistic operational constraints.
+\section{Chapter Summary}
+\label{sec:appendix_sim_tools_summary}
+
+This appendix surveyed the foundational discrete-event simulation principles
+and numerical computing platforms that support empirical protocol validation
+throughout this monograph:
+\begin{itemize}
+    \item \textbf{DES Foundations and Statistical Rigor:} Outlined the
+    chronological Future Event List architecture and formalized transient
+    warm-up removal and multi-replication Student's $t$ confidence intervals.
+    \item \textbf{Analytical and Monte Carlo Tooling (MATLAB):} Illustrated
+    root-finding solvers for coupled fixed-point MAC models, ODE integrators
+    for fluid-flow models, vectorized slotted CSMA/CA scripts, and PHY
+    toolboxes.
+    \item \textbf{Packet-Level Event Engines (NS-2, NetSim, NS-3):}
+    Contrasted NS-2's dual C++/OTcl split against NetSim's C kernel with
+    HIL emulation and NS-3's byte-accurate pure C++ modules with Linux DCE.
+    \item \textbf{Process-Oriented Python Prototyping (SimPy):} Highlighted
+    lightweight coroutine-based MAC modeling and tight coupling with modern
+    scientific and deep RL libraries.
+\end{itemize}
+
+While software simulators offer scalable and repeatable performance
+evaluation across synthetic channel models, final validation against real
+RF impairments, hardware timing jitter, and physical antenna arrays requires
+hardware experimentation. In Appendix~\ref{sec:appendix_testbeds}, we turn
+to Experimental Testbeds for Wireless Networking.
