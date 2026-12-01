@@ -2262,7 +2262,7 @@ In practical wireless deployments, transmitted signals experience distance-depen
 \subsection{Propagation Model and Coverage Probability}
 Each wireless link experiences independent Rayleigh fading with power gain $G \sim \operatorname{Exp}(\mu)$ and free-space path loss $l(r) = (4\pi F_c / c)^2 r^\alpha$, where $F_c$ is carrier frequency, $c$ is the speed of light, and $\alpha$ is the path loss exponent. The receiver thermal noise power across bandwidth $B$ is $\sigma_n^2 = k_B T_0 B$, where $k_B$ is Boltzmann's constant and $T_0$ is ambient temperature.
 
-The **Coverage Probability** $P_{\text{cov}}(r)$ that the AP successfully decodes a transmission originating from an STA at distance $r$ is:
+The \textbf{Coverage Probability} $P_{\text{cov}}(r)$ that the AP successfully decodes a transmission originating from an STA at distance $r$ is:
 \begin{equation}
 \begin{aligned}
     P_{\text{cov}}(r) &= \Pr(\mathrm{SINR} > T_{\min}) = \Pr\left( G > \frac{T_{\min} \sigma_n^2 l(r)}{P_s} \right) \\
