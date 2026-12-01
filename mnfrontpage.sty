@@ -198,28 +198,26 @@
 
 \newcommand{\MNFP@print@background}
 {
-    \put(-3 bp, 0 bp)
+    \put(0 bp, 0 bp)
     {
-        \includegraphics
-            {mnfrontpage-images/mnfrontpage-bg-\MNFP@type-\MNFP@nr}
+        \includegraphics[trim = 0bp 26bp 0bp 26bp, clip, width = \paperwidth, height = \paperheight]
+            {BLwLejR-mandelbrot-set-wallpaper}
     }
     
-    \put(-3 mm, 142 mm)
+    \put(0 mm, 100 mm)
     {
-        \begin{tikzpicture}[scale = 1mm]
-            \filldraw[white, opacity = 0.8] 
-                (0, 2.5) rectangle (\paperwidth, 3.73);
-            \filldraw[white, opacity = 0.6] 
-                (0, 0) rectangle (\paperwidth, 2.5);
-            \filldraw[bannergrey, opacity = 0.7] 
-                (0, 0) rectangle (\paperwidth, 2.5);
+        \begin{tikzpicture}
+            \fill[black, opacity = 0.50]
+                (0mm, 0mm) rectangle (\paperwidth, 122mm);
         \end{tikzpicture}
     }
     
-    \put(25 mm + \MNFP@indent, 25 mm)
+    \put(22 mm + \MNFP@indent, 22 mm)
     {
-        \includegraphics[width = 38mm]
-            {mnfrontpage-images/iitm_logo}
+        \begin{tikzpicture}
+            \node[fill = white, fill opacity = 0.90, text opacity = 1, rounded corners = 3pt, inner sep = 5pt]
+                {\includegraphics[width = 56mm]{mnfrontpage-images/iitm_logo}};
+        \end{tikzpicture}
     }
     
     % Removed top university logos as requested
@@ -280,6 +278,7 @@
                 
                 \vfill                       
                 
+                \color{white}
                 \fontfamily{\MNFP@font}
                 \MNFP@titlesize
                 \selectfont 
