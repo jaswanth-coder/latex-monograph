@@ -1,0 +1,28 @@
+\chapter{About the Cover Illustrations}
+\label{ch:cover_note}
+
+The front and back covers of this monograph feature renderings of the \textbf{Mandelbrot set} $\mathcal{M} \subset \C$, named after Beno\^it Mandelbrot. The front cover shows the global view centered on its main cardioid and period-2 bulb, whereas the back cover zooms deeply into the self-similar spiral filaments along its boundary $\partial\mathcal{M}$. Echoing the closing quote on the back cover, this geometry mirrors a central theme of the monograph: phenomena in complex wireless networks that appear random locally often reveal underlying deterministic structure and stability boundaries under deeper analysis.
+
+\section*{Mathematical Formulation}
+
+For a fixed complex parameter $c \in \C$, consider the quadratic map $f_c(z) = z^2 + c$. Starting from the critical point $z_0 = 0$, iteration generates the orbit $\{z_n\}_{n \ge 0}$ via
+\begin{equation*}
+    z_{n+1} = z_n^2 + c, \qquad z_0 = 0, \quad n \in \{0, 1, 2, \dots\}.
+\end{equation*}
+Writing $z_n = x_n + i y_n$ and $c = c_x + i c_y$ in Cartesian coordinates ($i = \sqrt{-1}$), this iteration becomes
+\begin{equation*}
+    x_{n+1} = x_n^2 - y_n^2 + c_x, \qquad y_{n+1} = 2 x_n y_n + c_y, \qquad (x_0, y_0) = (0, 0).
+\end{equation*}
+
+\section*{Boundedness Criterion and Cover Visualization}
+
+The Mandelbrot set $\mathcal{M}$ is the set of parameters $c \in \C$ whose orbits remain bounded:
+\begin{equation*}
+    \mathcal{M} = \left\{ c \in \C \;\middle|\; \sup_{n \ge 0} \abs{z_n} < \infty \right\}
+    = \left\{ c \in \C \;\middle|\; \abs{z_n} \le 2 \text{ for all } n \ge 0 \right\}.
+\end{equation*}
+By the escape-radius theorem, once $\abs{z_n} > 2$ at any step, $\lim_{k \to \infty} \abs{z_k} = \infty$. Points inside $\mathcal{M}$ remain bounded forever (rendered in black on both covers), whereas exterior points ($c \notin \mathcal{M}$) are colored by their first escape iteration count
+\begin{equation*}
+    N(c) = \min \left\{ n \ge 0 \;\middle|\; \sqrt{x_n^2 + y_n^2} > 2 \right\},
+\end{equation*}
+producing the luminous corona on the front cover and the spirals on the back cover.
