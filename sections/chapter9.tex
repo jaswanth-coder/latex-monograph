@@ -5,10 +5,10 @@ Vehicular communication networks constitute an important component of
 Intelligent Transportation Systems (ITS), enabling vehicles to exchange
 information with other vehicles, roadside infrastructure, pedestrians, and
 communication networks. The integration of wireless communication with
-on-board sensing and computing allows vehicles to obtain information beyond
-the sensing range of their local sensors and supports applications ranging
-from collision avoidance and traffic management to cooperative driving and
-passenger infotainment.
+on-board sensing and computing allows vehicles to obtain situational awareness
+beyond the range of their local sensors and supports applications ranging from
+collision avoidance and traffic management to cooperative driving and passenger
+infotainment.
 
 Vehicular communication technology has evolved considerably over the past
 two decades. Early research primarily focused on Vehicular Ad Hoc Networks
@@ -19,20 +19,30 @@ Environments (WAVE) architecture, emerged as one of the earliest standardized
 solutions for vehicular communication
 \cite{kenney2011dsrc,jiang2008ieee,morgan2010dsrc}.
 
-The rapid development of cellular communication subsequently resulted in
-Cellular Vehicle-to-Everything (C-V2X). LTE-V2X introduced direct sidelink
-communication between vehicles through the PC5 interface, while the evolution
-toward fifth-generation cellular systems resulted in New Radio V2X
+The rapid development of cellular communication subsequently led to Cellular
+Vehicle-to-Everything (C-V2X), where Vehicle-to-Everything (V2X) denotes
+unified connectivity between vehicles and surrounding traffic entities. Long
+Term Evolution V2X (LTE-V2X) introduced direct sidelink communication between
+vehicles through the Proximity-based Communication 5 (PC5) interface, while the
+evolution toward fifth-generation cellular systems produced New Radio V2X
 (NR-V2X). NR-V2X extends the capabilities of LTE-V2X to support advanced
-applications including vehicle platooning, cooperative perception, advanced
-driving, and remote driving
+automated-driving services including vehicle platooning, cooperative perception,
+advanced driving, and remote driving
 \cite{seo2016lte,molinamasegosa2017ltev,lien2020nr}.
 
-This chapter presents the evolution of vehicular networking technologies,
-beginning with VANETs and IEEE 802.11p-based communication and subsequently
-discussing LTE-V2X and NR-V2X. Particular emphasis is placed on safety
-message dissemination, mobility-related challenges, sidelink communication,
-and radio resource allocation.
+This chapter examines the evolution and design of vehicular networking
+protocols across five major themes. First, it introduces V2X communication
+modes, application requirements, and the transition from VANETs to the
+Internet of Vehicles. Second, it reviews IEEE 802.11-based vehicular access
+and cellular LTE-V2X and NR-V2X sidelink architectures. Third, it analyzes
+mobility impairments and decentralized radio-resource allocation mechanisms.
+Fourth, it discusses heterogeneous vehicular networking and the Internet of
+Vehicles paradigm. Finally, it presents five detailed research contributions
+spanning traffic-safety evaluation in IEEE 802.11p/WAVE, adaptive
+subcarrier-spacing selection in C-V2X, Deep Reinforcement Learning (DRL) for
+aperiodic NR-V2X traffic, Integrated Sensing and Communication (ISAC)
+co-design, and Reconfigurable Intelligent Surface (RIS)-assisted full-duplex
+predictive Medium Access Control (MAC).
 
 % ============================================================
 \section{Vehicular Communication Networks}
@@ -47,23 +57,22 @@ mobility, rapidly changing network topology, intermittent connectivity,
 stringent communication latency requirements, and highly dynamic wireless
 channels.
 
-
 \begin{figure}[!t]
     \centering
-    \includegraphics[width=\columnwidth]
+    \includegraphics[width=0.92\linewidth]
     {figures/Chapter 9 images/TS-V2X-communications_W640.jpg}
-    \caption{V2X communication architecture and communication modes.}
+    \caption{V2X communication architecture and operational modes.}
     \label{fig:v2x_communications}
 \end{figure}
 
-Vehicular communications are commonly grouped under the general term
-Vehicle-to-Everything (V2X). Depending on the communicating entities, V2X
-communication can be categorized as follows:
+As illustrated in Fig.~\ref{fig:v2x_communications}, V2X communications
+encompass four complementary interaction modes depending on the communicating
+entities:
 
 \begin{itemize}
     \item \textbf{Vehicle-to-Vehicle (V2V):} Direct communication among
-    vehicles for exchanging information such as position, velocity,
-    acceleration, heading, and safety warnings.
+    vehicles for exchanging kinematic state information such as position,
+    velocity, acceleration, heading, and safety warnings.
 
     \item \textbf{Vehicle-to-Infrastructure (V2I):} Communication between
     vehicles and roadside infrastructure such as Roadside Units (RSUs),
@@ -78,18 +87,19 @@ communication can be categorized as follows:
 \end{itemize}
 
 Together, these communication modes provide vehicles with information beyond
-their direct sensing range and enable cooperative decision making among road
+their direct sensing range and enable cooperative decision-making among road
 users.
 
 % ------------------------------------------------------------
 \subsection{Evolution from VANETs to V2X Networks}
+\label{subsec:vanet_to_v2x}
 % ------------------------------------------------------------
 
-Vehicular Ad Hoc Networks evolved from Mobile Ad Hoc Networks (MANETs), but
-the mobility characteristics of vehicles distinguish VANETs from conventional
-ad hoc networks. Vehicle movement is constrained by road geometry and traffic
-rules, while relative velocities can be very high. Consequently, communication
-links may exist only for short durations and the network topology can change
+VANETs evolved from Mobile Ad Hoc Networks (MANETs), but the mobility
+characteristics of vehicles distinguish VANETs from conventional ad hoc
+networks. Vehicle movement is constrained by road geometry and traffic rules,
+while relative velocities can be very high. Consequently, communication links
+may exist only for short durations and the network topology can change
 rapidly.
 
 Early VANET architectures relied mainly on distributed communication among
@@ -99,22 +109,23 @@ low-latency wireless access in vehicular environments
 enabled direct communication without requiring vehicles to first establish a
 connection with cellular infrastructure.
 
-The emergence of LTE and device-to-device communication introduced a second
-major technology family for V2X. Cellular V2X combines the wide-area
-connectivity of cellular networks with direct sidelink communication between
-vehicles. The resulting evolution can broadly be represented as
-
-\[
+The emergence of Long Term Evolution (LTE) and device-to-device sidelink
+communication introduced a second major technology family for V2X. Cellular
+V2X combines wide-area cellular connectivity with direct sidelink
+communication between vehicles. The technology progression from early ad hoc
+networking to connected transportation intelligence can be summarized as
+\begin{equation}
+\begin{aligned}
 \text{VANET}
-\rightarrow
-\text{DSRC/IEEE 802.11p}
-\rightarrow
-\text{LTE-V2X}
-\rightarrow
-\text{NR-V2X}
-\rightarrow
-\text{Internet of Vehicles}.
-\]
+&\rightarrow \text{DSRC/IEEE 802.11p}
+\rightarrow \text{LTE-V2X} \\
+&\rightarrow \text{NR-V2X}
+\rightarrow \text{Internet of Vehicles (IoV)},
+\end{aligned}
+\label{eq:v2x_evolution}
+\end{equation}
+where each transition in~\eqref{eq:v2x_evolution} expands communication
+reliability, deterministic latency control, and multi-sensor coordination.
 
 Future vehicular networks increasingly integrate communication, sensing,
 computing, cloud services, and edge intelligence, leading toward the broader
@@ -123,6 +134,7 @@ concept of the Internet of Vehicles (IoV)
 
 % ------------------------------------------------------------
 \subsection{V2X Applications}
+\label{subsec:v2x_applications}
 % ------------------------------------------------------------
 
 Vehicular communication networks support a wide range of applications that
@@ -133,14 +145,13 @@ Fig.~\ref{fig:v2x_applications}.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.85\linewidth]
     {figures/Chapter 9 images/V2X APPLICATIONS.png}
     \caption{Major application categories supported by V2X communication networks.}
     \label{fig:v2x_applications}
 \end{figure}
 
 \begin{itemize}
-
     \item \textbf{Road Safety:}
     Road-safety applications are among the most time-critical services in
     vehicular networks and generally require highly reliable and low-latency
@@ -152,16 +163,14 @@ Fig.~\ref{fig:v2x_applications}.
     Traffic-management applications utilize information exchanged among
     vehicles and roadside infrastructure to improve traffic flow and reduce
     congestion. Representative services include speed management, traffic
-    information dissemination, routing information, and cooperative
-    navigation.
+    information dissemination, routing assistance, and cooperative navigation.
 
     \item \textbf{Infotainment:}
     Infotainment applications provide connectivity and multimedia services to
     vehicle occupants. These services generally tolerate larger communication
-    delays than safety applications but may require higher data rates.
-    Examples include in-vehicle Internet access, video streaming, online
-    gaming, weather-information services, and information on points of
-    interest.
+    delays than safety applications but require higher data rates. Examples
+    include in-vehicle Internet access, video streaming, online gaming,
+    weather-information services, and points-of-interest updates.
 
     \item \textbf{Autonomous Driving:}
     Automated and cooperative driving applications rely on timely information
@@ -170,66 +179,59 @@ Fig.~\ref{fig:v2x_applications}.
     adaptive cruise control, and cooperative awareness. These services impose
     stringent requirements on communication reliability, latency, and
     information freshness.
-
 \end{itemize}
 
 The communication requirements of these application classes vary
 considerably. Road-safety and autonomous-driving applications are primarily
 latency- and reliability-sensitive, whereas infotainment services are more
 throughput-oriented. Consequently, vehicular networks must support
-heterogeneous quality-of-service requirements under rapidly changing network
-topologies and wireless-channel conditions.
+heterogeneous Quality-of-Service (QoS) requirements under rapidly changing
+network topologies and wireless-channel conditions.
 
 % ============================================================
 \section{IEEE 802.11-Based Vehicular Networks}
 \label{sec:80211_vanet}
 % ============================================================
-\begin{table}[!ht]
-\centering
-\caption{Comparison between IEEE 802.11p and IEEE 802.11bd}
-\label{tab:80211p_80211bd_comparison}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{p{0.33\textwidth} p{0.25\textwidth} p{0.32\textwidth}}
-\hline\hline
-\textbf{Features} & \textbf{802.11p} & \textbf{802.11bd} \\
-\hline
-Supported relative speed
-& 252 kmph
-& 500 kmph \\
 
-Sub-carrier spacing
-& 156.25 kHz
-& 78.125, 156.25, 312.5 kHz \\
-
-Channel coding
-& BCC
-& LDPC \\
-
-Midambles
-& No
-& Yes \\
-
-Radio bands
-& 5.9 GHz
-& 5.9 GHz, 60 GHz \\
-\hline\hline
-\end{tabular}
-\end{table}
 Dedicated Short-Range Communications was among the earliest widely studied
 radio technologies for V2X communication. In the United States, DSRC was
 developed around operation in the 5.9~GHz band and was supported by the
-IEEE 802.11p physical and Medium Access Control (MAC) layers together with
-the IEEE 1609 WAVE family of standards
+IEEE 802.11p physical (PHY) and Medium Access Control (MAC) layers together
+with the IEEE 1609 WAVE family of standards
 \cite{kenney2011dsrc,morgan2010dsrc}.
 
-IEEE 802.11p evolved from IEEE 802.11a but introduced modifications to enable
-communication in rapidly varying vehicular environments
-\cite{jiang2008ieee}. Vehicles equipped with On-Board Units (OBUs) can
-communicate directly with other vehicles or with RSUs without requiring a
-conventional Wi-Fi association procedure.
+IEEE 802.11p evolved from IEEE 802.11a with physical-layer adaptations such as
+10~MHz channels to tolerate larger delay spreads and Doppler shifts in rapidly
+varying vehicular environments \cite{jiang2008ieee}. Vehicles equipped with
+On-Board Units (OBUs) can communicate directly with other vehicles or with
+RSUs without requiring a conventional Wi-Fi association procedure. Subsequent
+standardization under IEEE 802.11bd introduced higher-order coding and
+flexible subcarrier spacings to extend relative-speed support and spectral
+efficiency. Table~\ref{tab:80211p_80211bd_comparison} compares the key
+PHY-layer capabilities of IEEE 802.11p and IEEE 802.11bd, where IEEE 802.11bd
+upgrades Binary Convolutional Coding (BCC) to Low-Density Parity-Check
+(LDPC) codes and adds midambles for high-Doppler channel tracking.
+
+\begin{table}[!ht]
+\centering
+\caption{Comparison between IEEE 802.11p and IEEE 802.11bd.}
+\label{tab:80211p_80211bd_comparison}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Feature} & \textbf{IEEE 802.11p} & \textbf{IEEE 802.11bd} \\
+\midrule
+Supported relative speed & $252~\mathrm{km/h}$ & $500~\mathrm{km/h}$ \\
+Subcarrier spacing & $156.25~\mathrm{kHz}$ & $78.125$, $156.25$, $312.5~\mathrm{kHz}$ \\
+Channel coding & BCC & LDPC \\
+Midambles & No & Yes \\
+Radio bands & $5.9~\mathrm{GHz}$ & $5.9~\mathrm{GHz}, 60~\mathrm{GHz}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % ------------------------------------------------------------
 \subsection{Safety Message Dissemination}
+\label{subsec:safety_message_dissemination}
 % ------------------------------------------------------------
 
 A fundamental operation in VANETs is the dissemination of periodic safety
@@ -240,8 +242,8 @@ these messages to maintain awareness of the surrounding traffic environment.
 In DSRC-based networks, safety packets are commonly transmitted through
 broadcast communication. This approach minimizes connection-establishment
 overhead and allows a single transmission to inform multiple neighboring
-vehicles. Vehicle-to-vehicle safety messaging using DSRC has therefore been
-an important research topic since the early development of VANETs
+vehicles. V2V safety messaging using DSRC has therefore been an important
+research topic since the early development of VANETs
 \cite{xu2004safety,jiang2006dsrc}.
 
 However, broadcast communication does not inherently guarantee successful
@@ -252,6 +254,7 @@ successfully delivered.
 
 % ------------------------------------------------------------
 \subsection{MAC Challenges in IEEE 802.11p}
+\label{subsec:mac_challenges_80211p}
 % ------------------------------------------------------------
 
 IEEE 802.11p employs contention-based channel access derived from the IEEE
@@ -274,9 +277,9 @@ Important MAC-layer challenges include:
 These limitations have motivated numerous adaptive MAC, congestion-control,
 and mobility-aware access schemes. For example, mobility-aware MAC protocols
 have been developed specifically to reduce packet collisions for vehicular
-safety applications \cite{lyu2018momac}, while TDMA-based approaches such as
-VeMAC have also been proposed to provide more predictable broadcast access
-\cite{omar2013vemac}.
+safety applications \cite{lyu2018momac}, while Time-Division Multiple Access
+(TDMA)-based approaches such as Vehicular MAC (VeMAC) have also been proposed
+to provide more predictable broadcast access \cite{omar2013vemac}.
 
 % ============================================================
 \section{Cellular Vehicle-to-Everything Communications}
@@ -284,77 +287,60 @@ VeMAC have also been proposed to provide more predictable broadcast access
 % ============================================================
 
 The limitations of contention-based vehicular communication and the rapid
-evolution of mobile cellular systems motivated the development of Cellular
-Vehicle-to-Everything communication. Cellular systems provide extensive
-network coverage, centralized radio-resource management, mature security
-mechanisms, and integration with wide-area network services
+evolution of mobile cellular systems motivated the development of C-V2X
+communication. Cellular systems provide extensive network coverage,
+centralized radio-resource management, mature security mechanisms, and
+integration with wide-area network services
 \cite{araniti2013lte,gyawali2021challenges}.
 
-A major development that enabled cellular V2X was the introduction of direct
+A major development that enabled C-V2X was the introduction of direct
 device-to-device sidelink communication. C-V2X therefore supports both
 infrastructure-based communication through the conventional cellular
-interface and direct communication between nearby road users.
-
+interface and direct communication between nearby road users. Across cellular
+generations, NR-V2X significantly extends LTE-V2X by shifting from
+Single-Carrier Frequency-Division Multiple Access (SC-FDMA) to Orthogonal
+Frequency-Division Multiplexing (OFDM), supporting higher Modulation and
+Coding Scheme (MCS) orders from Quadrature Phase-Shift Keying (QPSK) and
+16-ary Quadrature Amplitude Modulation (16-QAM) up to 64-QAM, transitioning
+from Frequency-Division Multiplexing (FDM) to Time-Division Multiplexing
+(TDM) of the Physical Sidelink Control Channel (PSCCH) and Physical Sidelink
+Shared Channel (PSSCH), adding the Physical Sidelink Feedback Channel
+(PSFCH), and making the number of Demodulation Reference Signal (DMRS) symbols
+per subframe flexible, as summarized in
+Table~\ref{tab:lte_nr_v2x_comparison}.
 
 \begin{table}[!ht]
 \centering
-\caption{Comparison between LTE-V2X and NR-V2X}
+\caption{Comparison between LTE-V2X and NR-V2X.}
 \label{tab:lte_nr_v2x_comparison}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{p{0.31\textwidth} p{0.31\textwidth} p{0.32\textwidth}}
-\hline\hline
-\textbf{Features} & \textbf{LTE-V2X} & \textbf{NR-V2X} \\
-\hline
-
-Subcarrier spacing
-& 15 kHz
-& 15, 30, 60, 120 kHz \\
-
-Communication modes
-& Broadcast
-& Unicast, Groupcast, Broadcast \\
-
-MCS
-& QPSK, 16-QAM
-& QPSK, 16-QAM, 64-QAM \\
-
-Waveform
-& SC-FDMA
-& OFDM \\
-
-PSCCH and PSSCH
-& FDM
-& TDM \\
-
-Feedback channel
-& No
-& PSFCH \\
-
-DMRS/subframe
-& 4
-& Flexible \\
-
-Sidelink modes
-& 3, 4
-& 1, 2 \\
-
-\hline\hline
-\end{tabular}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Feature} & \textbf{LTE-V2X} & \textbf{NR-V2X} \\
+\midrule
+Subcarrier spacing & $15~\mathrm{kHz}$ & $15, 30, 60, 120~\mathrm{kHz}$ \\
+Communication modes & Broadcast & Unicast, Groupcast, Broadcast \\
+MCS & QPSK, 16-QAM & QPSK, 16-QAM, 64-QAM \\
+Waveform & SC-FDMA & OFDM \\
+PSCCH and PSSCH & FDM & TDM \\
+Feedback channel & No & PSFCH \\
+DMRS per subframe & 4 & Flexible \\
+Sidelink modes & Modes 3, 4 & Modes 1, 2 \\
+\bottomrule
+\end{tabularx}
 \end{table}
-
-
 
 % ------------------------------------------------------------
 \subsection{LTE-V2X Architecture}
+\label{subsec:ltev2x_architecture}
 % ------------------------------------------------------------
 
-LTE-V2X was standardized by the 3rd Generation Partnership Project (3GPP)
-for supporting vehicular communication. Two major communication interfaces
-are relevant:
+LTE-V2X was standardized by the 3rd Generation Partnership Project (3GPP) for
+supporting vehicular communication. Two major communication interfaces are
+relevant:
 
 \begin{itemize}
-    \item \textbf{Uu interface:} Conventional communication between a vehicle
-    User Equipment (UE) and the cellular base station.
+    \item \textbf{Uu interface:} Conventional cellular radio link between a
+    vehicle User Equipment (UE) and the cellular base station.
 
     \item \textbf{PC5 interface:} Direct sidelink communication between
     nearby UEs without routing each packet through the cellular base station.
@@ -366,6 +352,7 @@ coverage is unavailable.
 
 % ------------------------------------------------------------
 \subsection{LTE-V2X Resource Allocation}
+\label{subsec:ltev2x_resource_allocation}
 % ------------------------------------------------------------
 
 LTE-V2X introduced two principal sidelink resource-allocation mechanisms,
@@ -410,9 +397,9 @@ important performance limitation
 % ============================================================
 
 The requirements of advanced automated-driving applications exceed the
-capabilities originally considered during the design of LTE-V2X. NR-V2X was
-therefore standardized in 3GPP Release~16 to complement LTE-V2X and support
-more advanced vehicular services
+capabilities originally considered during the design of LTE-V2X. Consequently,
+Fifth-Generation (5G) NR-V2X was standardized in 3GPP Release~16 to complement
+LTE-V2X and support more demanding vehicular services
 \cite{3gpp38885,lien2020nr}.
 
 Examples include vehicle platooning, cooperative and extended sensing,
@@ -429,13 +416,14 @@ intended for a specific group of cooperating vehicles.
 
 % ------------------------------------------------------------
 \subsection{Flexible NR Numerology}
+\label{subsec:flexible_nr_numerology}
 % ------------------------------------------------------------
 
-Another important feature of NR is flexible numerology. LTE-V2X employs a
-15~kHz subcarrier spacing, whereas NR-V2X can support larger subcarrier
-spacings including 30, 60, and 120~kHz. Increasing the subcarrier spacing
-reduces the corresponding slot duration and can therefore help support
-latency-sensitive applications.
+Another important feature of New Radio (NR) is flexible numerology. Whereas
+LTE-V2X employs a fixed $15~\mathrm{kHz}$ subcarrier spacing, NR-V2X supports
+larger subcarrier spacings including $30$, $60$, and $120~\mathrm{kHz}$.
+Increasing the subcarrier spacing reduces the corresponding slot duration and
+can therefore help support latency-sensitive applications.
 
 The appropriate numerology nevertheless depends on factors such as vehicle
 speed, propagation conditions, delay requirements, and sensitivity to
@@ -443,17 +431,19 @@ inter-carrier and inter-symbol interference.
 
 % ------------------------------------------------------------
 \subsection{NR-V2X Sidelink Resource Allocation}
+\label{subsec:nrv2x_sidelink_ra}
 % ------------------------------------------------------------
 
 NR-V2X defines two principal resource-allocation modes.
 
 \subsubsection{Mode 1}
 
-In Mode~1, radio resources are assigned through the cellular network. A gNB
-can dynamically schedule sidelink resources or provide configured grants for
-repeated transmissions. Network coordination permits the infrastructure to
-consider communication requirements such as packet periodicity, packet size,
-latency, and reliability when assigning resources.
+In Mode~1, radio resources are assigned through the cellular network. A
+next-generation Node B (gNB) can dynamically schedule sidelink resources or
+provide configured grants for repeated transmissions. Network coordination
+permits the infrastructure to consider communication requirements such as
+packet periodicity, packet size, latency, and reliability when assigning
+resources.
 
 \subsubsection{Mode 2}
 
@@ -495,7 +485,7 @@ increase.
 Dense vehicular scenarios can contain hundreds of simultaneously active
 transmitters. In contention-based networks, this produces channel congestion,
 whereas sidelink cellular systems must address interference caused by reuse of
-the same time-frequency resources.
+the same time--frequency resources.
 
 \subsection{Latency and Reliability}
 
@@ -530,23 +520,22 @@ retaining distributed resource-selection capability.
 
 % ------------------------------------------------------------
 \subsection{Sidelink Resource Pools and Resource Selection}
+\label{subsec:sidelink_resource_pools}
 % ------------------------------------------------------------
 
 Direct V2X communication over the PC5 interface is organized using sidelink
 resource pools. A resource pool defines the time--frequency resources that
 may be used for sidelink transmission. Depending on the operating mode, the
 resources within the pool can either be assigned by the cellular
-infrastructure or selected autonomously by the transmitting User Equipment
-(UE).
+infrastructure or selected autonomously by the transmitting UE.
 
 The available bandwidth is divided into Physical Resource Blocks (PRBs),
 which are grouped into subchannels for sidelink transmission. A Transport
 Block (TB), carrying a vehicular packet such as a Cooperative Awareness
-Message (CAM) or Basic Safety Message (BSM), is transmitted over the
-Physical Sidelink Shared Channel (PSSCH). Associated control information is
-conveyed through Sidelink Control Information (SCI), which informs
-neighboring vehicles about parameters required for reception and resource
-coordination.
+Message (CAM) or Basic Safety Message (BSM), is transmitted over the PSSCH.
+Associated control information is conveyed through Sidelink Control
+Information (SCI), which informs neighboring vehicles about parameters
+required for reception and resource coordination.
 
 The resource-allocation process must therefore determine not only the
 time--frequency resources used by each vehicle, but also how long resources
@@ -555,6 +544,7 @@ vehicles avoid repeatedly selecting overlapping resources.
 
 % ------------------------------------------------------------
 \subsection{Network-Controlled Resource Allocation}
+\label{subsec:network_controlled_ra}
 % ------------------------------------------------------------
 
 Network-controlled resource allocation exploits the global or regional
@@ -562,10 +552,9 @@ information available at the cellular infrastructure. In LTE-V2X, this
 operation is referred to as Mode~3, whereas NR-V2X introduces the
 corresponding Mode~1 operation.
 
-In LTE-V2X Mode~3, an evolved Node B (eNB) manages the sidelink resources
-used by vehicles. Resource assignment can be performed through dynamic
-scheduling or Semi-Persistent Scheduling (SPS). Under dynamic scheduling,
-a vehicle requests resources for each new Transport Block. This provides
+In LTE-V2X Mode~3, an eNB manages the sidelink resources used by vehicles.
+Resource assignment can be performed through dynamic scheduling or SPS. Under
+dynamic scheduling, a vehicle requests resources for each new TB. This provides
 flexibility but introduces repeated uplink and downlink control signaling.
 SPS instead reserves resources over several transmissions and is therefore
 well suited to periodic safety-message generation.
@@ -574,10 +563,9 @@ NR-V2X Mode~1 retains network-controlled allocation but introduces
 additional scheduling flexibility. A gNB can dynamically assign sidelink
 resources through a Dynamic Grant (DG), or pre-allocate resources through a
 Configured Grant (CG). Dynamic grants require vehicles to request resources
-for individual Transport Blocks, whereas configured grants allow a set of
-sidelink resources to be assigned in advance for multiple transmissions.
-The latter reduces scheduling latency and signaling overhead for recurring
-traffic.
+for individual TBs, whereas configured grants allow a set of sidelink
+resources to be assigned in advance for multiple transmissions. The latter
+reduces scheduling latency and signaling overhead for recurring traffic.
 
 Network-controlled allocation enables coordinated interference management
 and potentially efficient spatial reuse. However, it requires network
@@ -588,16 +576,21 @@ position, and interference measurements.
 
 % ------------------------------------------------------------
 \subsection{Autonomous Resource Allocation and LTE-V2X Mode~4}
+\label{subsec:autonomous_ra_mode4}
 % ------------------------------------------------------------
+
+Figure~\ref{fig:ltev2x_frame_structure} illustrates the LTE-V2X sidelink
+time--frequency frame and subchannel organization used for autonomous access.
+Autonomous resource allocation is particularly important for direct V2V
+communication because safety services should remain
+
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.85\linewidth]
     {figures/Chapter 9 images/LTEV2X FRAMESTRUCTURE.png}
-    \caption{LTE V2X FRAME STRUCTURE}
-    \label{fig:v2x_communications}
+    \caption{LTE-V2X sidelink frame and subchannel structure.}
+    \label{fig:ltev2x_frame_structure}
 \end{figure}
-Autonomous resource allocation is particularly important for direct
-vehicle-to-vehicle communication because safety services should remain
 operational even when cellular infrastructure is unavailable. LTE-V2X
 Mode~4 therefore allows vehicles to autonomously select sidelink resources
 from a configured or preconfigured resource pool.
@@ -619,10 +612,10 @@ during a sensing window. The purpose of sensing is to estimate which
 resources have recently been occupied or announced as reserved by
 neighboring vehicles.
 
-Sidelink Control Information received from neighboring vehicles indicates
-their resource reservations and corresponding Resource Reservation
-Intervals (RRIs). The transmitting UE can therefore predict resources that
-are likely to be occupied during its future transmissions.
+SCI messages received from neighboring vehicles indicate their resource
+reservations and corresponding Resource Reservation Intervals (RRIs). The
+transmitting UE can therefore predict resources that are likely to be
+occupied during its future transmissions.
 
 \subsubsection{Selection Window}
 
@@ -662,65 +655,68 @@ collisions without requiring centralized coordination.
 
 Once a resource has been selected, SB-SPS allows the vehicle to retain the
 same resource for multiple consecutive transmissions. The temporal
-separation between successive reserved resources is controlled by the
-Resource Reservation Interval (RRI).
+separation between successive reserved resources is controlled by the RRI.
 
-A Reselection Counter determines the number of consecutive Transport Blocks
-for which the selected resource is maintained. The counter is decremented
-after transmission, and when it reaches zero the vehicle decides whether to
-retain the existing reservation or perform resource reselection.
+A Reselection Counter determines the number of consecutive TBs for which the
+selected resource is maintained. The counter is decremented after each
+transmission, and when it reaches zero the vehicle decides whether to retain
+the existing reservation or perform resource reselection.
 
-If $P_{\mathrm{keep}}$ denotes the probability of retaining the current
-resource, the vehicle retains the previously selected resource with
-probability $P_{\mathrm{keep}}$ and initiates a new sensing-based selection
-procedure with probability
+If $P_{\mathrm{keep}} \in [0, 1]$ denotes the probability of retaining the
+current resource upon counter expiration, the vehicle initiates a new
+sensing-based selection procedure with reselection probability
 \begin{equation}
     P_{\mathrm{reselect}}
     =
-    1-P_{\mathrm{keep}}.
+    1 - P_{\mathrm{keep}}.
+    \label{eq:sps_reselect_prob}
 \end{equation}
-
-Resource retention reduces reselection overhead and provides temporal
-stability. However, excessive retention can preserve resource collisions
-when neighboring vehicles have selected overlapping resources. Conversely,
-frequent reselection can increase sensing and scheduling overhead.
-Consequently, the choice of $P_{\mathrm{keep}}$ creates an important
-trade-off between scheduling stability and adaptability.
+In~\eqref{eq:sps_reselect_prob}, $P_{\mathrm{reselect}}$ governs how
+frequently a transmitter abandons its current grant to resolve persistent
+hidden-node collisions. Resource retention reduces reselection overhead and
+provides temporal stability; however, excessive retention can preserve
+resource collisions when neighboring vehicles have selected overlapping
+resources, whereas frequent reselection increases sensing and scheduling
+uncertainty. Consequently, choosing $P_{\mathrm{keep}}$ creates a
+fundamental trade-off between scheduling stability and adaptability.
 
 % ------------------------------------------------------------
 \subsection{NR-V2X Mode~2 Resource Allocation}
+\label{subsec:nrv2x_mode2_ra}
 % ------------------------------------------------------------
 
 NR-V2X Mode~2 generalizes autonomous sidelink resource allocation for the
-more heterogeneous traffic patterns and Quality-of-Service (QoS)
-requirements associated with advanced vehicular applications. Similar to
-LTE-V2X Mode~4, vehicles can autonomously select resources without
-continuous gNB assistance. However, the NR-V2X procedure introduces several
-important modifications.
+more heterogeneous traffic patterns and QoS requirements associated with
+advanced vehicular applications. Similar to LTE-V2X Mode~4, vehicles can
+autonomously select resources without continuous gNB assistance. However,
+the NR-V2X procedure introduces several important modifications.
 
 First, Mode~2 supports both \emph{dynamic} and \emph{semi-persistent}
 resource allocation. Under dynamic allocation, new sidelink resources are
-selected for each Transport Block and may additionally be reserved for its
+selected for each TB and may additionally be reserved for its
 retransmissions. Under semi-persistent allocation, resources are selected
-for several consecutive Transport Blocks separated according to an RRI.
+for several consecutive TBs separated according to an RRI.
 
-NR-V2X also provides substantially greater flexibility in the choice of
-RRI. In addition to longer periodic intervals, integer RRI values between
-1~ms and 99~ms can be supported, allowing the reservation periodicity to be
-better matched to heterogeneous and latency-sensitive traffic patterns.
+NR-V2X also provides substantially greater flexibility in the choice of RRI.
+In addition to longer periodic intervals, integer RRI values between
+$1~\mathrm{ms}$ and $99~\mathrm{ms}$ can be supported, allowing the
+reservation periodicity to be better matched to heterogeneous and
+latency-sensitive traffic patterns.
 
 The selected RRI is also related to the Reselection Counter, which determines
-how many consecutive Transport Blocks use the selected resources. After the
-counter reaches zero, a vehicle can either retain the selected resources or
-perform another resource-selection procedure, thereby maintaining the
-semi-persistent character of distributed scheduling.
+how many consecutive TBs use the selected resources. After the counter
+reaches zero, a vehicle can either retain the selected resources or perform
+another resource-selection procedure, thereby maintaining the
+semi-persistent character of distributed scheduling. Figure~\ref{fig:nrv2x_resource_grid}
+depicts the NR-V2X Mode~2 sidelink resource grid organization across time
+slots and frequency subchannels.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.85\linewidth]
     {figures/Chapter 9 images/RESOURCE ALLOCATION NR.png}
-    \caption{5G V2X resource Grid}
-    \label{fig:v2x_communications}
+    \caption{NR-V2X Mode~2 sidelink resource grid structure.}
+    \label{fig:nrv2x_resource_grid}
 \end{figure}
 
 % ------------------------------------------------------------
@@ -730,40 +726,76 @@ semi-persistent character of distributed scheduling.
 The NR-V2X Mode~2 resource-selection procedure first constructs a set of
 candidate resources within the selection window. Resources that cannot be
 reliably evaluated because the UE was transmitting during the corresponding
-sensing opportunities can be excluded. Candidate resources predicted to
-overlap with reservations announced through first-stage SCI messages from
+sensing opportunities are excluded. Candidate resources predicted to overlap
+with reservations announced through first-stage SCI messages from
 neighboring UEs are also removed.
 
 The exclusion decision considers the RSRP measured for the received
 reservation. A resource is excluded when the measured RSRP exceeds a
 priority-dependent threshold. If the percentage of available candidate
-resources becomes smaller than a configured value, the RSRP threshold is
-increased by 3~dB and the exclusion procedure is repeated until a sufficient
-candidate set is available.
+resources becomes smaller than a configured fraction (typically $20\%$), the
+RSRP threshold is increased by $3~\mathrm{dB}$ and the exclusion procedure
+is repeated until a sufficient candidate set is available.
 
 Unlike LTE-V2X Mode~4, NR-V2X Mode~2 does not include the additional stage
 that ranks surviving candidate resources according to their average RSSI.
 After the exclusion procedure, the transmitting UE randomly selects the
-required sidelink resources from the available candidate set.
-
-This distinction is important because NR-V2X resource selection should not
-be interpreted simply as the LTE Mode~4 SB-SPS procedure operating with a
+required sidelink resources from the available candidate set. This
+distinction is important because NR-V2X resource selection should not be
+interpreted simply as the LTE Mode~4 SB-SPS procedure operating with a
 different numerology.
+
+\subsection{Example: Sidelink Resource Retention and Exclusion in NR-V2X Mode~2}
+\label{subsec:example_mode2_sps}
+
+\begin{example}[\textbf{Calculating Reselection Probability and RSRP Threshold Relaxation}]
+Consider a vehicle operating under NR-V2X Mode~2 semi-persistent allocation
+with an RRI of $100~\mathrm{ms}$, an initial Reselection Counter of $C = 5$,
+and a retention probability $P_{\mathrm{keep}} = 0.8$. Its selection window
+contains $20$ candidate single-subchannel resources, and at least $20\%$
+($4$~resources) must remain after exclusion.
+\begin{enumerate}
+    \item \textbf{Grant Duration and Reselection Probability:} One epoch
+    lasts $C \times \mathrm{RRI} = 5 \times 100~\mathrm{ms} = 500~\mathrm{ms}$.
+    By Equation~\eqref{eq:sps_reselect_prob}, when $C$ reaches zero the
+    reselection probability is
+    \begin{equation}
+        P_{\mathrm{reselect}} = 1 - 0.8 = 0.2.
+        \label{eq:ex_mode2_reselect}
+    \end{equation}
+    Hence, the expected number of consecutive epochs before reselection
+    occurs is $1 / P_{\mathrm{reselect}} = 5$ (an expected grant lifetime of
+    $2.5~\mathrm{s}$), where $C$ is the Reselection Counter and
+    $P_{\mathrm{reselect}}$ is the per-expiration reselection probability.
+
+    \item \textbf{Sensing-Based Exclusion and Relaxation:} Upon reselection,
+    suppose $17$ of the $20$ candidate resources exhibit measured RSRP above the
+    initial exclusion threshold $\Gamma_{\mathrm{RSRP}} = -110~\mathrm{dBm}$.
+    Only $20 - 17 = 3$ candidates remain ($15\% < 20\%$), violating the
+    minimum candidate requirement. Incrementing $\Gamma_{\mathrm{RSRP}}$ by
+    one $3~\mathrm{dB}$ step to $-107~\mathrm{dBm}$ admits $3$ additional
+    candidates whose measured RSRP lies in $[-110, -107]~\mathrm{dBm}$,
+    raising the candidate pool to $6$ resources ($30\% \ge 20\%$), from which
+    the UE randomly selects a resource for its next $5$-packet grant.
+\end{enumerate}
+\end{example}
 
 % ------------------------------------------------------------
 \subsection{Resource Reservation, Reselection, and RRI}
+\label{subsec:rri_reselection}
 % ------------------------------------------------------------
 
 Resource reservation is communicated to neighboring vehicles through SCI so
 that nearby UEs can avoid resources expected to be occupied in future slots.
 For semi-persistent operation, the RRI defines the separation between
-resources allocated to consecutive Transport Blocks.
+resources allocated to consecutive TBs.
 
 For example, NR-V2X Mode~2 permits a set of configured RRI values including
-short intervals between 1~ms and 99~ms together with longer periodic
-intervals extending up to 1000~ms. This increased flexibility is important
-for supporting both periodic safety messages and emerging applications with
-more heterogeneous packet-generation characteristics.
+short intervals between $1~\mathrm{ms}$ and $99~\mathrm{ms}$ together with
+longer periodic intervals extending up to $1000~\mathrm{ms}$. This increased
+flexibility is important for supporting both periodic safety messages and
+emerging applications with more heterogeneous packet-generation
+characteristics.
 
 The relationship between RRI and the Reselection Counter controls the
 duration of a reservation. Short RRIs generate more frequent transmissions
@@ -772,13 +804,13 @@ reduce resource occupancy but may increase the time between consecutive
 updates.
 
 Resource reselection may additionally become necessary when the currently
-reserved resources cannot accommodate a newly generated Transport Block,
-when the transmission cannot satisfy its latency requirement, or when new
-sensing information indicates that the selected resource is no longer
-suitable.
+reserved resources cannot accommodate a newly generated TB, when the
+transmission cannot satisfy its latency requirement, or when new sensing
+information indicates that the selected resource is no longer suitable.
 
 % ------------------------------------------------------------
 \subsection{Re-Evaluation and Pre-Emption in NR-V2X}
+\label{subsec:reevaluation_preemption}
 % ------------------------------------------------------------
 
 A significant enhancement in NR-V2X Mode~2 is the possibility of
@@ -802,6 +834,7 @@ and reliability requirements.
 
 % ------------------------------------------------------------
 \subsection{Congestion-Aware Resource Allocation}
+\label{subsec:congestion_aware_ra}
 % ------------------------------------------------------------
 
 The performance of autonomous sidelink scheduling deteriorates as the number
@@ -823,6 +856,7 @@ coupled with both PHY-layer configuration and MAC-layer resource reservation.
 
 % ------------------------------------------------------------
 \subsection{Spatial Reuse and Interference-Aware Allocation}
+\label{subsec:spatial_reuse_ra}
 % ------------------------------------------------------------
 
 Spatial resource reuse is essential for achieving high capacity in dense V2X
@@ -842,14 +876,14 @@ separated whenever possible.
 
 % ------------------------------------------------------------
 \subsection{Learning-Based Resource Allocation}
+\label{subsec:learning_based_ra}
 % ------------------------------------------------------------
 
 The large number of interacting parameters involved in V2X sidelink
 operation has motivated learning-based resource-allocation techniques.
-Parameters such as the Modulation and Coding Scheme (MCS), transmit power,
-subcarrier spacing, Resource Reservation Interval, and resource-retention
-probability affect reliability, latency, information freshness, and channel
-congestion in a coupled manner.
+Parameters such as the MCS, transmit power, subcarrier spacing, RRI, and
+resource-retention probability affect reliability, latency, information
+freshness, and channel congestion in a coupled manner.
 
 Reinforcement learning can therefore be used to adapt resource-allocation
 decisions according to observed network conditions rather than relying on a
@@ -892,8 +926,8 @@ signaling, and coordination among different radio interfaces.
 \label{sec:iov}
 % ============================================================
 
-The Internet of Vehicles represents a broader evolution of conventional
-vehicular communication. Instead of treating V2X solely as a mechanism for
+The IoV represents a broader evolution of conventional vehicular
+communication. Instead of treating V2X solely as a mechanism for
 short-range safety-message exchange, IoV integrates vehicles with road
 infrastructure, cellular networks, edge-computing platforms, cloud systems,
 and intelligent transportation services.
@@ -909,204 +943,165 @@ cooperative intelligence, where vehicles exchange not only status messages
 but also sensor observations, environmental information, trajectories, and
 control-related information.
 
-
 % ============================================================
 \section{Research Contributions in Vehicular Networks}
 \label{sec:vehicular_research_contributions}
 % ============================================================
 
-The research on vehicular networks initially focused on the
-performance of IEEE 802.11p-based Vehicular Ad Hoc Networks
-(VANETs) for road-safety applications. Subsequent work extended
-this study toward cellular V2X technologies, including LTE-V2X
-and NR-V2X, with particular emphasis on radio resource
-allocation and support for advanced vehicular communication
-services.
+Research on vehicular networks initially focused on the performance of IEEE
+802.11p-based VANETs for road-safety applications. Subsequent work extended
+these studies toward C-V2X technologies, including LTE-V2X and NR-V2X, with
+particular emphasis on adaptive radio-resource allocation and support for
+advanced vehicular services.
 
 % ------------------------------------------------------------
 \subsection{Traffic-Safety Evaluation of IEEE 802.11p/WAVE Networks}
 \label{subsec:wave_safety_evaluation}
 % ------------------------------------------------------------
 
-An early study investigated the effectiveness of the Wireless
-Access in Vehicular Environments (WAVE) protocol in supporting
-traffic-safety applications in Vehicular Ad Hoc Networks
-(VANETs) \cite{venkatesh2019wave}. The work considered the
-IEEE 802.11p physical layer together with the IEEE 1609 WAVE
-protocol stack for communication between vehicles and Roadside
-Units (RSUs).
+An early study investigated the effectiveness of the WAVE protocol in
+supporting traffic-safety applications in VANETs \cite{venkatesh2019wave}.
+The work considered the IEEE 802.11p PHY layer together with the IEEE 1609
+WAVE protocol stack for communication between vehicles and RSUs.
 
-In the considered architecture, vehicles are equipped with
-On-Board Units (OBUs) and periodically broadcast beacon
-messages containing information such as their position and
-intended route. RSUs collect information from vehicles within
-their communication range and estimate traffic congestion along
-the corresponding road segments. When congestion is detected,
-the RSU broadcasts the relevant information to approaching
-vehicles, enabling them to select an alternative route.
+In the considered architecture, vehicles are equipped with OBUs and
+periodically broadcast beacon messages containing information such as their
+position and intended route. RSUs collect information from vehicles within
+their communication range and estimate traffic congestion along the
+corresponding road segments. When congestion is detected, the RSU broadcasts
+the relevant information to approaching vehicles, enabling them to select
+an alternative route, as depicted in the simulation environment of
+Fig.~\ref{fig:wave_sumo_env}.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.82\linewidth]
     {figures/Chapter 9 images/traffic control sumo.png}
-    \caption{Simulation environment for the traffic safety evaluation}
-    \label{fig:v2x_communications}
+    \caption{Coupled SUMO and OMNeT++/Veins simulation environment for
+    traffic-safety evaluation.}
+    \label{fig:wave_sumo_env}
 \end{figure}
 
-The study was aimed at understanding how communication-network
-parameters affect the ultimate traffic-safety performance of a
-vehicular network. In particular, the effects of transmission
-bit rate, beacon transmission interval, transmit power, vehicle
-density, and vehicle mobility were investigated. Unlike studies
-that characterize a VANET exclusively through communication
-metrics such as throughput, packet loss, or packet delay, the
-work considered the vehicle collision rate as an application-level
-measure of traffic safety.
+The study was aimed at understanding how communication-network parameters
+affect the ultimate traffic-safety performance of a vehicular network. In
+particular, the effects of transmission bit rate, beacon transmission
+interval, transmit power, vehicle density, and vehicle mobility were
+investigated. Unlike studies that characterize a VANET exclusively through
+communication metrics such as throughput, packet loss, or packet delay, the
+work considered the vehicle collision rate as an application-level measure
+of traffic safety.
 
-A coupled traffic and communication simulation framework was
-used for the evaluation. The Simulation of Urban Mobility
-(SUMO) was employed to generate vehicular mobility and road
-traffic, while OMNeT++ together with the Veins framework was
-used to simulate IEEE 802.11p/WAVE communication. Vehicles
-periodically transmit their location information, and RSUs
-maintain information about traffic conditions in their coverage
-regions. When congestion is identified, vehicles can determine
-an alternate path using shortest-path routing.
+A coupled traffic and communication simulation framework was used for the
+evaluation. The Simulation of Urban Mobility (SUMO) was employed to generate
+vehicular mobility and road traffic across the partial Bologna Ringway map
+shown in Fig.~\ref{fig:wave_bologna_map}, while OMNeT++ together with the
+Veins framework simulated IEEE 802.11p/WAVE communication using the
+parameters listed in Table~\ref{tab:simulation_parameters}. Vehicles
+periodically transmit their location information, and RSUs maintain
+information about traffic conditions in their coverage regions. When
+congestion is identified, vehicles determine an alternate path using
+shortest-path routing.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.82\linewidth]
     {figures/Chapter 9 images/bolona map.png}
-    \caption{Screenshot of the partial Bolona Ringway map used in the simulation}
-    \label{fig:v2x_communications}
+    \caption{Partial Bologna Ringway road-network scenario used in the
+    traffic-safety simulation.}
+    \label{fig:wave_bologna_map}
 \end{figure}
 
-The evaluation demonstrated the strong coupling between
-communication parameters and traffic-safety performance.
-Frequent beacon transmission improves the freshness of traffic
-information available to vehicles; however, excessively frequent
-transmissions can increase MAC-layer contention and packet
-collisions. Similarly, increasing transmission power initially
-improves communication coverage, but excessive transmit power
-increases the number of simultaneously contending vehicles and
-can consequently increase MAC-layer collisions.
-
-Vehicle density and mobility were also shown to significantly
-affect safety performance. Higher vehicular density increases
-both road congestion and contention for the shared wireless
-channel. The study therefore highlighted that the communication
-parameters of a WAVE-based VANET cannot be configured
-independently of the underlying traffic conditions.
+The evaluation demonstrated the strong coupling between communication
+parameters and traffic-safety performance, as illustrated in
+Figs.~\ref{fig:traffic_collision_bitrate}--\ref{fig:traffic_collision_txpower}.
+Frequent beacon transmission improves the freshness of traffic information
+available to vehicles; however, excessively frequent transmissions can
+increase MAC-layer contention and packet collisions
+(Fig.~\ref{fig:traffic_collision_bitrate}). Similarly, higher vehicle
+mobility narrows the effective link-maintenance window
+(Fig.~\ref{fig:traffic_collision_mobility}), while increasing vehicle density
+(Fig.~\ref{fig:traffic_collision_vehicles}) and transmit power
+(Fig.~\ref{fig:traffic_collision_txpower}) creates an interference trade-off:
+larger transmit power initially extends coverage, but excessive transmit
+power increases the number of simultaneously contending vehicles and can
+consequently elevate MAC-layer collisions. The study therefore highlighted
+that the communication parameters of a WAVE-based VANET cannot be
+configured independently of the underlying traffic conditions.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
-   {figures/Chapter 9 images/TRAFFIC FIG1.png}
-        \caption{Collision rate versus packet bit rate for different packet
-        transmission intervals.}
-        \label{fig:traffic_collision_bitrate}
+    \includegraphics[width=0.82\linewidth]
+    {figures/Chapter 9 images/TRAFFIC FIG1.png}
+    \caption{Collision rate versus packet bit rate for different packet
+    transmission intervals.}
+    \label{fig:traffic_collision_bitrate}
 \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
-   {figures/Chapter 9 images/TRAFFIC FIG2.png}
-        \caption{Collision rate under different vehicle mobility ranges.}
-        \label{fig:traffic_collision_mobility}
+    \includegraphics[width=0.82\linewidth]
+    {figures/Chapter 9 images/TRAFFIC FIG2.png}
+    \caption{Collision rate under different vehicle mobility ranges.}
+    \label{fig:traffic_collision_mobility}
 \end{figure}
-
-% \begin{figure}[!ht]
-%     \centering
-
-%     % ---------------- Left figure ----------------
-%     \begin{subfigure}[t]{0.48\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]
-%         {figures/Chapter 9 images/TRAFFIC FIG1.png}
-%         \caption{Collision rate versus packet bit rate for different packet
-%         transmission intervals.}
-%         \label{fig:traffic_collision_bitrate}
-%     \end{subfigure}
-%     \hfill
-%     % ---------------- Right figure ----------------
-%     \begin{subfigure}[t]{0.48\textwidth}
-%         \centering
-%         \includegraphics[width=\linewidth]
-%         {figures/Chapter 9 images/TRAFFIC FIG2.png}
-%         \caption{Collision rate under different vehicle mobility ranges.}
-%         \label{fig:traffic_collision_mobility}
-%     \end{subfigure}
-
-%     \caption{Impact of traffic-generation parameters and vehicle mobility on
-%     packet collision performance in vehicular networks:
-%     (a) collision rate as a function of packet bit rate for different packet
-%     transmission intervals, and
-%     (b) collision rate for different vehicle speed ranges.}
-%     \label{fig:traffic_collision_performance}
-% \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.85\textwidth]
+    \includegraphics[width=0.82\linewidth]
     {figures/Chapter 9 images/TRAFFIC FIG3.png}
-    \caption{Collision rate against the number of vehicles. Bit rate =
-    27~Mbps, packet interval = 0.25~s, mobility range = 20--80~km/h,
-    and transmit power = 17.5~mW.}
+    \caption{Collision rate against the number of vehicles (bit rate
+    $= 27~\mathrm{Mbps}$, packet interval $= 0.25~\mathrm{s}$, mobility range
+    $= 20\text{--}80~\mathrm{km/h}$, transmit power $= 17.5~\mathrm{mW}$).}
     \label{fig:traffic_collision_vehicles}
 \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.85\textwidth]
+    \includegraphics[width=0.82\linewidth]
     {figures/Chapter 9 images/TRAFFIC FIG4.png}
-    \caption{Collision rate against transmit power. Bit rate =
-    27~Mbps, packet interval = 0.25~s, mobility range = 20--80~km/h,
-    and number of vehicles = 1000.}
+    \caption{Collision rate against transmit power (bit rate
+    $= 27~\mathrm{Mbps}$, packet interval $= 0.25~\mathrm{s}$, mobility range
+    $= 20\text{--}80~\mathrm{km/h}$, number of vehicles $= 1000$).}
     \label{fig:traffic_collision_txpower}
 \end{figure}
 
-
-This work established the initial connection between
-communication-level configuration and road-safety performance
-in the vehicular networking studies considered in this chapter.
-It also motivated subsequent investigations of more coordinated
-cellular V2X technologies and adaptive radio-resource
-management mechanisms.
-
-
 \begin{table}[!ht]
 \centering
-\caption{Parameters used for the simulation}
+\caption{Simulation parameters for the IEEE 802.11p/WAVE traffic-safety study.}
 \label{tab:simulation_parameters}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{p{0.58\textwidth} p{0.34\textwidth}}
-\hline\hline
-\textbf{Parameters in OMNeT++} & \textbf{Values} \\
-\hline
-Simulation time          & 205 sec \\
-Max TA attempts           & 14 \\
-PHY sensitivity           & $-95$ dBm \\
-Update interval           & 0.1 sec \\
-Transmission bit rate     & 3, 12, 18, 24, 27 Mbps \\
-Packet interval           & 0.25, 0.5, 1 sec \\
-TX power                  & 2, 5, 8, 10, 20, 30 mW \\
-Number of vehicles        & 1000, 2000, 3000, 4000, 5000 \\
-\hline\hline
-\end{tabular}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Parameter in OMNeT++} & \textbf{Value} \\
+\midrule
+Simulation time & $205~\mathrm{s}$ \\
+Maximum Transmission Attempts (TA) & $14$ \\
+PHY receiver sensitivity & $-95~\mathrm{dBm}$ \\
+Beacon update interval & $0.1~\mathrm{s}$ \\
+Transmission bit rate & $3, 12, 18, 24, 27~\mathrm{Mbps}$ \\
+Packet interval & $0.25, 0.5, 1~\mathrm{s}$ \\
+Transmit (TX) power & $2, 5, 8, 10, 20, 30~\mathrm{mW}$ \\
+Number of vehicles & $1000, 2000, 3000, 4000, 5000$ \\
+\bottomrule
+\end{tabularx}
 \end{table}
+
+This work established the initial connection between communication-level
+configuration and road-safety performance in the vehicular networking
+studies considered in this chapter. It also motivated subsequent
+investigations of more coordinated C-V2X technologies and adaptive
+radio-resource management mechanisms.
+
 % ------------------------------------------------------------
 \subsection{Performance Analysis and Adaptive Resource Allocation in Cellular V2X}
 \label{subsec:cv2x_performance_resource_allocation}
 % ------------------------------------------------------------
 
-Following the earlier investigations of IEEE 802.11p/WAVE-based
-vehicular networks, subsequent research considered the evolution
-toward cellular Vehicle-to-Everything (C-V2X) communication
-\cite{bhargavi2022rat}. In particular, the performance of
-LTE-V2X and New Radio V2X (NR-V2X) was investigated with
-emphasis on the impact of physical- and MAC-layer parameters
-on the reliability and timeliness of vehicular information
-exchange.
+Following the earlier investigations of IEEE 802.11p/WAVE-based vehicular
+networks, subsequent research considered the evolution toward C-V2X
+communication \cite{bhargavi2022rat}. In particular, the performance of
+LTE-V2X and NR-V2X was investigated with emphasis on the impact of PHY- and
+MAC-layer parameters on the reliability and timeliness of vehicular
+information exchange.
 
 \begin{figure}[!ht]
     \centering
@@ -1115,317 +1110,255 @@ exchange.
         \centering
         \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/PAV2X FIG1.png}
-        \caption{PRR versus distance between vehicles for different subcarrier spacings (SCS).}
+        \caption{PRR versus distance between vehicles for different
+        subcarrier spacings (SCS).}
         \label{fig:pav2x_prr_distance}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]
-        {figures/Chapter 9 images/PAV2X FIG4.png}
-        \caption{PRR versus vehicular density for different subcarrier spacings (SCS).}
+        {figures/Chapter 9 images/PAV2X FIG2.png}
+        \caption{PRR versus vehicular density for different subcarrier
+        spacings (SCS).}
         \label{fig:pav2x_prr_density}
     \end{subfigure}
 
-    \caption{Packet reception ratio (PRR) performance for different subcarrier spacings:
-    (a) PRR versus inter-vehicle distance, and
-    (b) PRR versus vehicular density.}
+    \caption{Packet Reception Ratio (PRR) performance for different
+    subcarrier spacings: (a) PRR versus inter-vehicle distance, and (b) PRR
+    versus vehicular density.}
     \label{fig:pav2x_prr_scs}
 \end{figure}
 
-LTE-V2X, introduced by 3GPP for direct sidelink vehicular
-communication, enables vehicles to communicate through the PC5
-interface. In LTE-V2X, a fixed subcarrier spacing of $15$~kHz
-is employed, while radio resources can either be assigned by the
-cellular infrastructure or selected autonomously by the vehicles.
-NR-V2X extends this framework by introducing a flexible OFDM
-numerology and additional mechanisms for supporting more
-stringent and heterogeneous vehicular communication
-requirements.
+LTE-V2X enables vehicles to communicate directly through the PC5 interface
+using a fixed $15~\mathrm{kHz}$ Subcarrier Spacing (SCS), with resources
+either assigned by the infrastructure or selected autonomously. NR-V2X
+extends this framework by introducing a flexible OFDM numerology and
+additional mechanisms for supporting more stringent and heterogeneous
+vehicular communication requirements.
 
 \begin{table}[!ht]
 \centering
-\caption{Simulation settings}
+\caption{Simulation settings for the C-V2X and NR-V2X performance study.}
 \label{tab:simulation_settings}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{|p{0.66\textwidth}|p{0.16\textwidth}|}
-\hline
-\centering \textbf{Parameter} & \centering\arraybackslash \textbf{Value} \\
-\hline
-\centering Simulation Time (s) & \centering\arraybackslash 150 \\
-\centering Technology & \centering\arraybackslash NR-V2X \\
-\centering Beacon Size (in Bytes) & \centering\arraybackslash 190 \\
-\centering Bandwidth ($B$) (in MHz) & \centering\arraybackslash 10 \\
-\centering Contention Window (CW) & \centering\arraybackslash 15 \\
-\centering Density of vehicles ($\rho$) & \centering\arraybackslash 35 \\
-\centering Mean speed of vehicles ($v_{\mathrm{Mean}}$) & \centering\arraybackslash 240 \\
-\centering Resource keep probability ($p_k$) & \centering\arraybackslash 0.8 \\
-\centering Noise figure of the receiver (dB) & \centering\arraybackslash 9 \\
-\centering Modulation and Coding Scheme (MCS) & \centering\arraybackslash 7 \\
-\centering Channel Model & \centering\arraybackslash Winner+ \\
-\centering Delay Resolution (s) & \centering\arraybackslash 0.001 \\
-\centering Duplexing Type & \centering\arraybackslash HD \\
-\hline
-\end{tabular}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Simulation time & $150~\mathrm{s}$ \\
+Technology & NR-V2X \\
+Beacon size & $190~\mathrm{Bytes}$ \\
+Bandwidth ($B$) & $10~\mathrm{MHz}$ \\
+Contention Window (CW) & $15$ \\
+Density of vehicles ($\rho$) & $35$ \\
+Mean speed of vehicles ($v_{\mathrm{Mean}}$) & $240$ \\
+Resource keep probability ($p_k$) & $0.8$ \\
+Receiver noise figure & $9~\mathrm{dB}$ \\
+MCS index & $7$ \\
+Channel model & Winner+ \\
+Delay resolution & $0.001~\mathrm{s}$ \\
+Duplexing type & Half-Duplex (HD) \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-A detailed simulation-based evaluation was carried out using
-LTEV2Vsim for LTE-V2X and WiLabV2Xsim for NR-V2X. The
-study investigated the effects of several important system
-parameters, including inter-vehicle distance, vehicle density,
-Modulation and Coding Scheme (MCS), transmit power, and
-Subcarrier Spacing (SCS). Performance was evaluated using
-three principal metrics: Packet Reception Ratio (PRR), Data
-Age, and Update Delay.
+A detailed simulation-based evaluation was carried out using LTEV2Vsim for
+LTE-V2X and WiLabV2Xsim for NR-V2X under the configuration listed in
+Table~\ref{tab:simulation_settings}. The study investigated the effects of
+inter-vehicle distance, vehicle density, MCS, transmit power, and SCS.
+Performance was evaluated using three principal metrics: Packet Reception
+Ratio (PRR), Data Age (DA), and Update Delay.
 
-The Packet Reception Ratio characterizes communication
-reliability by measuring the fraction of intended receivers that
-successfully receive a transmitted packet. Update Delay
-characterizes the time separation between consecutive
-successfully received beacon messages from a transmitting
-vehicle, while Data Age captures the freshness of the
-successfully delivered vehicular information. The simultaneous
-consideration of reliability and information timeliness is
-particularly important for safety-related vehicular applications,
-where successful reception alone is insufficient if the received
-information has become outdated.
+The PRR characterizes communication reliability by measuring the fraction of
+intended receivers that successfully receive a transmitted packet. Update
+Delay characterizes the time separation between consecutive successfully
+received beacon messages from a transmitting vehicle, while DA captures the
+freshness of the successfully delivered vehicular information. The
+simultaneous consideration of reliability and information timeliness is
+particularly important for safety-related vehicular applications, where
+successful reception alone is insufficient if the received information has
+become outdated. Figures~\ref{fig:pav2x_prr_scs} and
+\ref{fig:pav2x_age_delay_density} illustrate how inter-vehicle distance,
+vehicular density, and NR-V2X SCS affect PRR, DA, and Update Delay.
+
 \begin{figure}[!ht]
     \centering
 
     \begin{subfigure}[t]{0.48\textwidth}
         \centering
-        \includegraphics[width=5.5cm,height=6cm]
+        \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/PAV2X FIG3.png}
-        \caption{Data age versus vehicular density for different subcarrier spacings (SCS).}
+        \caption{Data age versus vehicular density for different SCS values.}
         \label{fig:pav2x_data_age_density}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.48\textwidth}
         \centering
-        \includegraphics[width=5.5cm,height=6cm]
+        \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/PAV2X FIG4.png}
-        \caption{Update delay versus vehicular density for different subcarrier spacings (SCS).}
+        \caption{Update delay versus vehicular density for different SCS
+        values.}
         \label{fig:pav2x_update_delay_density}
     \end{subfigure}
 
     \caption{Impact of vehicular density for different subcarrier spacings:
-    (a) data age versus vehicular density, and
-    (b) update delay versus vehicular density.}
+    (a) data age versus vehicular density, and (b) update delay versus
+    vehicular density.}
     \label{fig:pav2x_age_delay_density}
 \end{figure}
 
-
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.78\linewidth]
     {figures/Chapter 9 images/PAV2X ADA1.png}
-    \caption{Comparison of Default and mod
-ified algorithm: PRR versus Transmission
-power}
-    \label{fig:v2x_communications}
+    \caption{Comparison of the default and modified NR-V2X resource-allocation
+    algorithms: PRR versus transmit power.}
+    \label{fig:pav2x_ada_txpower}
 \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.78\linewidth]
     {figures/Chapter 9 images/PAV2X ADA2.png}
-    \caption{Comparison of Default and Mod
-ified algorithm: PRR versus MCS}
-    \label{fig:v2x_communications}
+    \caption{Comparison of the default and modified NR-V2X resource-allocation
+    algorithms: PRR versus MCS.}
+    \label{fig:pav2x_ada_mcs}
 \end{figure}
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.78\linewidth]
     {figures/Chapter 9 images/PAV2X ADA3.png}
-    \caption{Comparison of Default and Mod
-ified algorithm: PRR versus Density}
-    \label{fig:v2x_communications}
+    \caption{Comparison of the default and modified NR-V2X resource-allocation
+    algorithms: PRR versus vehicular density.}
+    \label{fig:pav2x_ada_density}
 \end{figure}
 
-The numerical study showed that the performance of NR-V2X
-depends strongly on the selected physical-layer and
-resource-allocation parameters. Increasing the distance between
-communicating vehicles degrades packet-reception performance,
-while vehicle density influences the interference and contention
-experienced within the shared sidelink resource pool. Similarly,
-the MCS and transmit power determine a trade-off between
-communication robustness, spectral efficiency, and interference
-to neighboring vehicles.
+The numerical study showed that the performance of NR-V2X depends strongly
+on the selected PHY-layer and resource-allocation parameters. Increasing the
+distance between communicating vehicles degrades packet-reception performance,
+while vehicle density influences the interference and contention experienced
+within the shared sidelink resource pool. Similarly, the MCS and transmit
+power determine a trade-off between communication robustness, spectral
+efficiency, and interference to neighboring vehicles.
 
-An important feature of NR-V2X is its flexible numerology.
-Unlike LTE-V2X, which employs a fixed $15$~kHz subcarrier
-spacing, NR-V2X supports multiple subcarrier spacings. Larger
-SCS values shorten the corresponding slot duration and improve
-robustness against frequency-domain impairments associated with
-high mobility. However, a single SCS configuration is not
+An important feature of NR-V2X is its flexible numerology. Unlike LTE-V2X,
+which employs a fixed $15~\mathrm{kHz}$ subcarrier spacing, NR-V2X supports
+multiple subcarrier spacings. Larger SCS values shorten the corresponding
+slot duration and improve robustness against frequency-domain impairments
+associated with high mobility. However, a single SCS configuration is not
 necessarily suitable for all vehicular conditions.
 
-
-
-Motivated by this observation, an adaptive resource-allocation
-mechanism was proposed in which the SCS is dynamically
-selected according to the operating conditions of the vehicular
-network. Rather than retaining a fixed numerology configuration,
-the proposed approach adapts the radio-resource configuration
-with the objective of improving the Packet Reception Ratio.
-Simulation results demonstrated that the adaptive strategy can
-provide improved reception performance compared with the
+Motivated by this observation, an adaptive resource-allocation mechanism
+was proposed in which the SCS is dynamically selected according to the
+operating conditions of the vehicular network. Rather than retaining a fixed
+numerology configuration, the proposed approach adapts the radio-resource
+configuration with the objective of improving the PRR. As shown in
+Figs.~\ref{fig:pav2x_ada_txpower}--\ref{fig:pav2x_ada_density}, simulation
+results demonstrated that the adaptive strategy achieves higher PRR across
+transmit power levels, MCS settings, and vehicular densities than the
 default resource-allocation configuration.
 
-This study therefore extended the vehicular networking research
-from the evaluation of contention-based IEEE 802.11p/WAVE
-systems toward adaptive radio-resource management in cellular
-V2X. It also highlighted the importance of jointly considering
-communication reliability and information freshness when
-evaluating resource-allocation strategies for highly dynamic
-vehicular networks.
+This study therefore extended the vehicular networking research from the
+evaluation of contention-based IEEE 802.11p/WAVE systems toward adaptive
+radio-resource management in C-V2X. It also highlighted the importance of
+jointly considering communication reliability and information freshness when
+evaluating resource-allocation strategies for highly dynamic vehicular
+networks.
 
 % ------------------------------------------------------------
 \subsection{Learning-Based Resource Allocation for Aperiodic NR-V2X Traffic}
 \label{subsec:drl_nrv2x_resource_allocation}
 % ------------------------------------------------------------
 
-The increasing diversity of V2X applications introduces traffic
-patterns that differ considerably from the periodic safety-message
-generation originally considered in conventional sidelink scheduling.
-In particular, NR-V2X must accommodate aperiodic packet generation
-and variable packet sizes while maintaining high reliability and
-information freshness. To address these requirements, a learning-based
-adaptive resource-allocation framework was developed for NR-V2X
-Mode~2 \cite{indulekha2024drl}.
+The increasing diversity of V2X applications introduces traffic patterns
+that differ considerably from the periodic safety-message generation
+originally considered in conventional sidelink scheduling. In particular,
+NR-V2X must accommodate aperiodic packet generation and variable packet sizes
+while maintaining high reliability and information freshness. To address
+these requirements, a learning-based adaptive resource-allocation framework
+was developed for NR-V2X Mode~2 \cite{indulekha2024drl}.
 
-NR-V2X Mode~2 enables vehicles to autonomously select sidelink
-resources using Sensing-Based Semi-Persistent Scheduling (SB-SPS).
-Under SB-SPS, a vehicle reserves resources for a number of
-consecutive transmissions according to a Resource Reservation
-Interval (RRI). When the reselection counter expires, the vehicle
-either retains the previously selected resource with probability
-$P_{\mathrm{keep}}$ or performs a new resource-selection procedure.
-Candidate resources are identified through sidelink sensing using
-Sidelink Control Information (SCI), Reference Signal Received Power
-(RSRP), and Received Signal Strength Indicator (RSSI).
+NR-V2X Mode~2 enables vehicles to autonomously select sidelink resources
+using SB-SPS. Under SB-SPS, a vehicle reserves resources for a number of
+consecutive transmissions according to an RRI. When the reselection counter
+expires, the vehicle either retains the previously selected resource with
+probability $P_{\mathrm{keep}}$ or performs a new resource-selection
+procedure. Candidate resources are identified through sidelink sensing using
+SCI, RSRP, and RSSI measurements.
 
 Although SB-SPS is effective for periodic message generation, its
 semi-persistent reservation mechanism can lead to inefficient resource
-utilization when traffic becomes aperiodic. If the next packet is
-generated later than the previously reserved transmission opportunity,
-the reserved resource may remain unused. Similarly, variations in
-packet size can cause a previously reserved resource to become
-insufficient for a subsequent larger packet, forcing the vehicle to
-perform resource reselection.
+utilization when traffic becomes aperiodic, as illustrated in
+Fig.~\ref{fig:aperiodic_underutilization}. If the next packet is generated
+later than the previously reserved transmission opportunity, the reserved
+resource may remain unused. Similarly, variations in packet size can cause
+a previously reserved resource to become insufficient for a subsequent
+larger packet, forcing the vehicle to perform resource reselection.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=10cm, height=6cm]
+    \includegraphics[width=0.82\linewidth]
     {figures/Chapter 9 images/Aperiodic.png}
-    \caption{Resource underutilization scenarios}
-    \label{fig:v2x_communications}
+    \caption{Sidelink resource underutilization scenarios under aperiodic
+    traffic and variable packet sizes.}
+    \label{fig:aperiodic_underutilization}
 \end{figure}
 
 To improve the adaptability of sidelink resource reservation, three
-important parameters were jointly considered: the Modulation and
-Coding Scheme (MCS), the Resource Reservation Interval (RRI), and
-the resource Keep-Alive probability $P_{\mathrm{keep}}$. The MCS
-determines the trade-off between transmission rate and link
-robustness, while the RRI controls the temporal spacing between
-reserved transmission opportunities. The parameter
-$P_{\mathrm{keep}}$ determines whether previously selected sidelink
-resources are retained after expiration of the reselection counter.
+important parameters were jointly considered: the MCS, the RRI, and the
+resource keep-alive probability $P_{\mathrm{keep}}$. The MCS determines the
+trade-off between transmission rate and link robustness, while the RRI
+controls the temporal spacing between reserved transmission opportunities.
+The parameter $P_{\mathrm{keep}}$ determines whether previously selected
+sidelink resources are retained after expiration of the reselection counter.
+
+A Double Deep Q-Network (DDQN)-based resource-allocation mechanism, outlined
+in Algorithm~\ref{alg:ddqn_nrv2x}, was developed to dynamically adapt these
+parameters according to the observed vehicular-network conditions. In
+Algorithm~\ref{alg:ddqn_nrv2x}, $\theta$ and $\theta^{-}$ denote the online
+and target Q-network weights, $\mathcal{D}$ is the experience-replay buffer,
+$M$ is the number of training episodes, $T$ is the number of time steps per
+episode, $\epsilon$ is the $\epsilon$-greedy exploration probability,
+$\gamma$ is the discount factor, $C$ is the target-network synchronization
+period, $(s_j, a_j, r_j, s_{j+1})$ denotes a sampled transition tuple,
+$a_j^{*}$ is the action maximizing the online network at next state
+$s_{j+1}$, and $y_j$ is the temporal-difference target value.
 
 \begin{algorithm}[H]
 \caption{Double Deep Q-Learning for Adaptive Resource Allocation in NR-V2X}
 \label{alg:ddqn_nrv2x}
 \begin{algorithmic}[1]
-
 \State Initialize Q-network with random weights $\theta$
 \State Initialize target Q-network with weights $\theta^{-} \gets \theta$
 \State Initialize replay memory $\mathcal{D}$
-
-\For{episode $=1$ to $M$}
-
+\For{episode $= 1$ to $M$}
     \State Initialize state $s_0$ based on V2X parameters
-
-    \For{$t=1$ to $T$}
-
-        \State With probability $\epsilon$, select a random action
-        \[
-        a_t = (\mathrm{MCS},\mathrm{RRI},P_{\mathrm{keep}})
-        \]
-
-        \State Otherwise, select
-        \[
-        a_t =
-        \arg\max_{a}
-        Q(s_t,a;\theta)
-        \]
-
+    \For{$t = 1$ to $T$}
+        \State With probability $\epsilon$, select a random action $a_t = (\mathrm{MCS}, \mathrm{RRI}, P_{\mathrm{keep}})$
+        \State Otherwise, select $a_t = \arg\max_{a} Q(s_t, a; \theta)$
         \State Execute action $a_t$ in the V2X environment
         \State Observe reward $r_t$ and next state $s_{t+1}$
-
-        \State Store transition
-        \[
-        (s_t,a_t,r_t,s_{t+1})
-        \]
-        in replay memory $\mathcal{D}$
-
-        \State Sample a minibatch of transitions
-        \[
-        (s_j,a_j,r_j,s_{j+1})
-        \]
-        from $\mathcal{D}$
-
-        \State Select the next action using the online Q-network:
-        \[
-        a_j^{*}
-        =
-        \arg\max_{a}
-        Q(s_{j+1},a;\theta)
-        \]
-
+        \State Store transition $(s_t, a_t, r_t, s_{t+1})$ in replay memory $\mathcal{D}$
+        \State Sample a minibatch of transitions $(s_j, a_j, r_j, s_{j+1})$ from $\mathcal{D}$
+        \State Select the next action using the online Q-network: $a_j^{*} = \arg\max_{a} Q(s_{j+1}, a; \theta)$
         \If{$s_{j+1}$ is terminal}
             \State $y_j \gets r_j$
         \Else
-            \State
-            \[
-            y_j
-            \gets
-            r_j
-            +
-            \gamma
-            Q(s_{j+1},a_j^{*};\theta^{-})
-            \]
+            \State $y_j \gets r_j + \gamma Q(s_{j+1}, a_j^{*}; \theta^{-})$
         \EndIf
-
-        \State Update $\theta$ by minimizing
-        \[
-        \left(
-        y_j-Q(s_j,a_j;\theta)
-        \right)^2
-        \]
-
+        \State Update $\theta$ by minimizing $\left(y_j - Q(s_j, a_j; \theta)\right)^2$
         \If{$C$ steps have passed}
-            \State Update target network:
-            \[
-            \theta^{-} \gets \theta
-            \]
+            \State Update target network: $\theta^{-} \gets \theta$
         \EndIf
-
         \State $s_t \gets s_{t+1}$
-
     \EndFor
-
 \EndFor
-
 \end{algorithmic}
 \end{algorithm}
 
-A Double Deep Q-Network (DDQN)-based resource-allocation
-mechanism was developed to dynamically adapt these parameters
-according to the observed vehicular-network conditions. The
-optimization objective balances communication reliability,
-information freshness, and channel congestion through a utility of
-the form
+The optimization objective balances communication reliability, information
+freshness, and channel congestion through a scalar utility of the form
 \begin{equation}
     \Phi =
     \gamma_{1}\,\mathrm{PRR}
@@ -1433,29 +1366,35 @@ the form
     \gamma_{2}\,\mathrm{DA}
     -
     \gamma_{3}\,\mathrm{CBR},
+    \label{eq:aperiodic_utility}
 \end{equation}
-where $\mathrm{PRR}$ denotes the Packet Reception Ratio,
-$\mathrm{DA}$ denotes the Data Age, $\mathrm{CBR}$ denotes the
-Channel Busy Ratio, and $\gamma_{1}$, $\gamma_{2}$, and
-$\gamma_{3}$ determine their relative importance.
+where $\Phi$ denotes the overall network utility, $\mathrm{PRR}$ denotes the
+Packet Reception Ratio, $\mathrm{DA}$ denotes the Data Age, $\mathrm{CBR}$
+denotes the Channel Busy Ratio, and $\gamma_{1}$, $\gamma_{2}$, and
+$\gamma_{3}$ are non-negative weighting coefficients determining their
+relative importance.
 
-The corresponding reinforcement-learning problem is represented as
-a Markov Decision Process. The state contains information describing
-the current channel occupancy, packet-transmission status, timing
-information, and vehicle-position updates. The action taken by the
-learning agent consists of selecting the triplet
+The corresponding reinforcement-learning problem is represented as a Markov
+Decision Process (MDP). The state contains information describing the current
+channel occupancy, packet-transmission status, timing information, and
+vehicle-position updates. The action taken by the learning agent at step $t$
+consists of selecting the parameter triplet
 \begin{equation}
     a_t =
     \left[
     \mathrm{MCS}(t),
     \mathrm{RRI}(t),
     P_{\mathrm{keep}}(t)
-    \right].
+    \right],
+    \label{eq:aperiodic_action}
 \end{equation}
-The reward is derived from the reliability--freshness--congestion
-utility $\Phi$, enabling the agent to learn resource configurations
-that respond to changes in packet generation, packet size, and
-network conditions.
+where $a_t$ is the action vector at decision step $t$, and
+$\mathrm{MCS}(t)$, $\mathrm{RRI}(t)$, and $P_{\mathrm{keep}}(t)$ denote
+the selected MCS index, Resource Reservation Interval, and resource
+retention probability at step $t$, respectively. The reward $r_t$ is derived
+from the reliability--freshness--congestion utility $\Phi$ in~\eqref{eq:aperiodic_utility},
+enabling the agent to learn resource configurations that respond to changes
+in packet generation, packet size, and network conditions.
 
 \begin{figure}[!ht]
     \centering
@@ -1477,27 +1416,27 @@ network conditions.
     \end{subfigure}
 
     \caption{Performance comparison of the proposed method with fixed MCS configurations:
-    (a) packet reception ratio (PRR) versus communication distance, and
+    (a) PRR versus communication distance, and
     (b) data age versus packet size.}
     \label{fig:aperiodic_performance}
 \end{figure}
 
+DDQN was adopted to improve the stability of value-based learning by
+separating action selection from target-value evaluation. A behavior
+Q-network determines the resource-allocation action, while a target network
+is periodically updated to provide stable learning targets. Experience
+replay is used to train the network from previously observed
+state--action--reward transitions.
 
-
-DDQN was adopted to improve the stability of value-based learning
-by separating action selection from target-value evaluation. A
-behavior Q-network determines the resource-allocation action, while
-a target network is periodically updated to provide stable learning
-targets. Experience replay is used to train the network from
-previously observed state--action--reward transitions.
-
-The proposed framework was evaluated using WiLabV2Xsim under
-NR-V2X Mode~2 operation. The experiments considered variations in
-vehicle density, packet size, packet-generation interval, MCS,
-RRI, and resource keep probability. The results showed that
-dynamically adapting these parameters provides a better balance
-between packet-reception reliability and information freshness than
-using fixed parameter configurations.
+The proposed framework was evaluated using WiLabV2Xsim under NR-V2X Mode~2
+operation. The experiments considered variations in vehicle density, packet
+size, packet-generation interval, MCS, RRI, and resource keep probability.
+As shown in Figs.~\ref{fig:aperiodic_performance} and
+\ref{fig:aperiodic_pkeep_performance}, dynamically adapting these parameters
+provides a better balance between packet-reception reliability and
+information freshness than using fixed parameter configurations, while
+Fig.~\ref{fig:aperiodic_training_convergence} demonstrates smooth training
+convergence of both PRR and Data Age across episodes.
 
 \begin{figure}[!ht]
     \centering
@@ -1527,13 +1466,14 @@ using fixed parameter configurations.
     \label{fig:aperiodic_pkeep_performance}
 \end{figure}
 
-In particular, adaptive MCS selection improved packet reception at
-larger communication distances while reducing Data Age for
-different packet sizes. Adaptive selection of $P_{\mathrm{keep}}$
-improved robustness under changing vehicle densities, while dynamic
-RRI adaptation was particularly beneficial for aperiodic traffic,
-where a fixed reservation interval can result in either unused
-resources or delayed information updates.
+In particular, adaptive MCS selection improved packet reception at larger
+communication distances while reducing DA for different packet sizes
+(Fig.~\ref{fig:aperiodic_performance}). Adaptive selection of
+$P_{\mathrm{keep}}$ improved robustness under changing vehicle densities
+(Fig.~\ref{fig:aperiodic_pkeep_performance}), while dynamic RRI adaptation
+was particularly beneficial for aperiodic traffic, where a fixed reservation
+interval can result in either unused resources or delayed information
+updates.
 
 \begin{figure}[!ht]
     \centering
@@ -1555,17 +1495,16 @@ resources or delayed information updates.
     \end{subfigure}
 
     \caption{Training convergence of the proposed method:
-    (a) average packet reception ratio (PRR), and
+    (a) average PRR, and
     (b) data age as a function of training episodes.}
     \label{fig:aperiodic_training_convergence}
 \end{figure}
 
-
-This work extended the earlier parameter-based resource-allocation
-studies toward intelligent and environment-aware radio-resource
-management. It demonstrated that learning-based adaptation can be
-used to modify fundamental NR-V2X Mode~2 scheduling parameters in
-response to heterogeneous and unpredictable vehicular traffic.
+This work extended the earlier parameter-based resource-allocation studies
+toward intelligent and environment-aware radio-resource management. It
+demonstrated that learning-based adaptation can be used to modify
+fundamental NR-V2X Mode~2 scheduling parameters in response to heterogeneous
+and unpredictable vehicular traffic.
 
 % ------------------------------------------------------------
 \subsection{Dynamic Resource and Power Allocation for ISAC-Aided NR-V2X}
@@ -1577,15 +1516,13 @@ operation, communication reliability alone is insufficient to characterize
 the performance of a V2X network. Advanced vehicular applications require
 vehicles to exchange information while simultaneously sensing neighboring
 vehicles and the surrounding environment. This motivates the use of
-Integrated Sensing and Communication (ISAC), where a common waveform,
-spectrum, and radio-frequency front end are exploited for both data
-transmission and environmental sensing.
+ISAC, where a common waveform, spectrum, and radio-frequency front end are
+exploited for both data transmission and environmental sensing.
 
 A dynamic resource- and power-allocation framework was therefore developed
-for an ISAC-aided NR-V2X network, in which the Modulation and Coding Scheme
-(MCS), Subcarrier Spacing (SCS), and transmission power are jointly adapted
-using Deep Reinforcement Learning (DRL)
-\cite{indulekha2024isac}. The objective is to improve communication
+for an ISAC-aided NR-V2X network, in which the MCS, SCS, and transmission
+power are jointly adapted using DRL \cite{indulekha2024isac}, as shown in
+Fig.~\ref{fig:isac_v2x_ddqn}. The objective is to improve communication
 reliability while simultaneously maintaining low channel congestion and
 accurate vehicular sensing.
 
@@ -1593,29 +1530,29 @@ accurate vehicular sensing.
 \subsubsection{ISAC-Aided Vehicular System Model}
 % ------------------------------------------------------------
 
-Consider a vehicular network consisting of $N_v$ vehicles represented by
-
+Consider a vehicular network consisting of $N_v$ vehicles represented by the
+set
 \begin{equation}
 \mathcal{V}
 =
 \left\{
 v_1,v_2,\ldots,v_{N_v}
-\right\}.
+\right\},
 \label{eq:isac_vehicle_set}
 \end{equation}
+where $\mathcal{V}$ denotes the set of active vehicles, $N_v$ is the total
+number of vehicles, and $v_i$ ($i=1,\ldots,N_v$) denotes the $i$th vehicle.
 
 Each vehicle is equipped with an in-band full-duplex transceiver and
-periodically transmits Cooperative Awareness Messages (CAMs). At the same
-time, the backscattered communication waveform is processed for radar
-sensing. Hence, a transmitting vehicle can communicate with neighboring
-vehicles while estimating their range and relative velocity from the
-reflected waveform.
+periodically transmits CAMs. At the same time, the backscattered
+communication waveform is processed for radar sensing. Hence, a transmitting
+vehicle can communicate with neighboring vehicles while estimating their
+range and relative velocity from the reflected waveform.
 
 Let the vehicular density be denoted by $\rho$, representing the number of
-vehicles per unit road length or spatial region considered in the
-simulation. The density directly affects both communication interference and
-radar interference and therefore influences the communication and sensing
-performance simultaneously.
+vehicles per unit road length considered in the simulation. The density
+directly affects both communication interference and radar interference and
+therefore influences communication and sensing performance simultaneously.
 
 \begin{figure}[!ht]
     \centering
@@ -1630,9 +1567,8 @@ performance simultaneously.
 \subsubsection{OFDM-Based ISAC Transmit Signal}
 % ------------------------------------------------------------
 
-The communication waveform is an OFDM signal. For the $m$th OFDM symbol,
-the transmitted baseband waveform is represented as
-
+The communication waveform is an OFDM signal. For the $m$th OFDM symbol, the
+transmitted continuous-time baseband waveform is represented as
 \begin{equation}
 s_m(t)
 =
@@ -1647,16 +1583,17 @@ e^{j2\pi n\Delta f t}
 \right),
 \label{eq:isac_ofdm_tx}
 \end{equation}
-
-where $N$ denotes the number of subcarriers, $\Delta f$ is the
+where $s_m(t)$ is the baseband signal of the $m$th OFDM symbol at continuous
+time $t$, $j=\sqrt{-1}$ is the imaginary unit, $N$ denotes the number of
+subcarriers indexed by $n \in \{0,\ldots,N-1\}$, $\Delta f$ is the
 subcarrier spacing, $T_{\mathrm{sym}}$ is the OFDM symbol duration,
-$P_{n,m}$ denotes the transmit power assigned to the $n$th subcarrier
-of the $m$th OFDM symbol, and $x_{n,m}$ represents the corresponding
-modulated data symbol.
+$P_{n,m}$ denotes the transmit power assigned to the $n$th subcarrier of the
+$m$th OFDM symbol, $x_{n,m}$ represents the corresponding modulated data
+symbol, and $\operatorname{rect}(\cdot)$ denotes the unit-amplitude
+rectangular window function over $[0,1)$.
 
 For $M$ OFDM symbols and $N$ subcarriers, the transmitted symbols can be
-written in matrix form as
-
+collected in matrix form as
 \begin{equation}
 \mathbf{X}
 =
@@ -1664,13 +1601,14 @@ written in matrix form as
 x_{n,m}
 \right]
 \in
-\mathbb{C}^{N\times M}.
+\mathbb{C}^{N\times M},
 \label{eq:isac_symbol_matrix}
 \end{equation}
-
-This signal performs a dual function: it carries vehicular communication
-data over the sidelink and acts as the probing waveform for sensing nearby
-vehicles.
+where $\mathbf{X}$ denotes the $N\times M$ complex transmitted-symbol matrix
+with $(n,m)$th entry $x_{n,m}$, and $\mathbb{C}^{N\times M}$ denotes the
+space of $N\times M$ complex matrices. This signal performs a dual function:
+it carries vehicular communication data over the sidelink and acts as the
+probing waveform for sensing nearby vehicles.
 
 % ------------------------------------------------------------
 \subsubsection{Radar Echo and Target Model}
@@ -1678,30 +1616,28 @@ vehicles.
 
 Consider a neighboring vehicle modeled as a point target located at distance
 $d$ from the sensing vehicle and moving with relative velocity $v$. The
-propagation delay associated with the round-trip radar path is
-
+round-trip propagation delay associated with the radar path is
 \begin{equation}
 \tau
 =
 \frac{2d}{c},
 \label{eq:isac_delay}
 \end{equation}
+where $\tau$ is the round-trip echo delay, $d$ is the target range, and
+$c$ denotes the speed of light.
 
-where $c$ denotes the speed of light.
-
-The corresponding Doppler frequency is
-
+The corresponding Doppler frequency shift is
 \begin{equation}
 f_D
 =
 \frac{2f_c v}{c},
 \label{eq:isac_doppler}
 \end{equation}
+where $f_D$ is the Doppler shift, $f_c$ is the carrier frequency, and $v$ is
+the relative target velocity.
 
-where $f_c$ is the carrier frequency.
-
-The complex-baseband reflected signal can therefore be expressed as
-
+Summing over all $M$ OFDM symbols indexed by $m \in \{0,\ldots,M-1\}$, the
+complex-baseband reflected signal is expressed as
 \begin{equation}
 r(t)
 =
@@ -1713,21 +1649,20 @@ e^{j2\pi f_D mT_{\mathrm{sym}}}
 n(t),
 \label{eq:isac_echo_signal}
 \end{equation}
+where $r(t)$ is the received radar echo signal, $h$ denotes the complex
+target channel coefficient, $s_m(t-\tau)$ is the delayed $m$th transmit
+symbol waveform, and $n(t)$ represents Additive White Gaussian Noise (AWGN).
 
-where $h$ denotes the complex target channel coefficient and $n(t)$
-represents Additive White Gaussian Noise (AWGN).
-
-The target-dependent channel coefficient can be written as
-
+The target-dependent channel coefficient can be written in polar form as
 \begin{equation}
 h
 =
 |h|e^{j\angle h},
 \label{eq:isac_channel_coeff}
 \end{equation}
-
-with magnitude related to the ratio between received and transmitted power,
-
+where $|h|$ and $\angle h$ denote the amplitude and phase of $h$,
+respectively. The channel magnitude is related to the ratio between
+received echo power $P_R$ and transmitted power $P_T$ by
 \begin{equation}
 |h|
 =
@@ -1735,8 +1670,8 @@ with magnitude related to the ratio between received and transmitted power,
 \label{eq:isac_channel_gain}
 \end{equation}
 
-Using the monostatic radar equation, the received echo power is modeled as
-
+Using the monostatic radar equation, the received echo power $P_R$ is modeled
+as
 \begin{equation}
 P_R
 =
@@ -1750,22 +1685,20 @@ G^2
 },
 \label{eq:isac_radar_equation}
 \end{equation}
-
 where $P_T$ denotes the transmitted power, $G$ denotes the antenna gain,
-$\lambda$ is the wavelength, and $\sigma$ denotes the radar cross section
-of the reflecting vehicle.
-
-Equation~\eqref{eq:isac_radar_equation} explicitly demonstrates the
-strong dependence of sensing performance on target range, since the echo
-power decreases approximately as $d^{-4}$.
+$\lambda = c/f_c$ is the carrier wavelength, $\sigma$ denotes the radar
+cross section of the reflecting vehicle, and $d$ is the target distance.
+Equation~\eqref{eq:isac_radar_equation} explicitly demonstrates the strong
+dependence of sensing performance on target range, since the echo power
+decreases proportionally to $d^{-4}$.
 
 % ------------------------------------------------------------
 \subsubsection{Frequency-Domain Radar Observation}
 % ------------------------------------------------------------
 
-After cyclic-prefix removal and FFT processing, the received sample
-corresponding to the $n$th subcarrier and $m$th OFDM symbol can be written as
-
+After cyclic-prefix removal and Fast Fourier Transform (FFT) processing, the
+received frequency-domain sample corresponding to the $n$th subcarrier and
+$m$th OFDM symbol is written as
 \begin{equation}
 y_{n,m}
 =
@@ -1779,11 +1712,11 @@ e^{j2\pi f_DmT_{\mathrm{sym}}}
 z_{n,m},
 \label{eq:isac_fft_observation}
 \end{equation}
+where $y_{n,m}$ is the demodulated sample on subcarrier $n$ and symbol $m$,
+$z_{n,m}$ denotes the corresponding frequency-domain noise sample, and all
+other parameters retain their definitions from~\eqref{eq:isac_ofdm_tx}--\eqref{eq:isac_echo_signal}.
 
-where $z_{n,m}$ denotes the frequency-domain noise sample.
-
-The complete received-symbol matrix is
-
+The complete received-symbol matrix is given by
 \begin{equation}
 \mathbf{Y}
 =
@@ -1791,14 +1724,15 @@ The complete received-symbol matrix is
 y_{n,m}
 \right]
 \in
-\mathbb{C}^{N\times M}.
+\mathbb{C}^{N\times M},
 \label{eq:isac_received_matrix}
 \end{equation}
+where $\mathbf{Y}$ collects the $N\times M$ received frequency-domain
+observations.
 
-Since the transmitted symbols are known at the sensing transmitter, their
-modulation can be removed by element-wise division, producing an estimate of
-the sensing channel-response matrix,
-
+Since the transmitted symbols $\mathbf{X}$ are known at the sensing
+transmitter, their data modulation can be removed by element-wise division,
+producing an estimate of the sensing channel-response matrix:
 \begin{equation}
 \mathbf{H}
 =
@@ -1807,12 +1741,11 @@ the sensing channel-response matrix,
 \mathbf{X},
 \label{eq:isac_channel_response}
 \end{equation}
-
-where $\oslash$ denotes element-wise division.
+where $\mathbf{H} \in \mathbb{C}^{N\times M}$ is the estimated sensing
+channel matrix and $\oslash$ denotes element-wise (Hadamard) division.
 
 The delay--Doppler response is subsequently obtained through a
-two-dimensional periodogram,
-
+two-dimensional periodogram:
 \begin{equation}
 \mathcal{P}(n,m)
 =
@@ -1822,48 +1755,47 @@ two-dimensional periodogram,
 H_{\ell,q}
 e^{-j2\pi qm/M}
 e^{j2\pi \ell n/N}
-\right|^2.
+\right|^2,
 \label{eq:isac_periodogram}
 \end{equation}
+where $\mathcal{P}(n,m)$ denotes the delay--Doppler power spectrum at delay
+bin $n \in \{0,\ldots,N-1\}$ and Doppler bin $m \in \{0,\ldots,M-1\}$,
+$H_{\ell,q}$ is the $(\ell,q)$th entry of $\mathbf{H}$, and $\ell$ and $q$
+denote the subcarrier and OFDM-symbol summation indices, respectively. The
+resulting two-dimensional representation forms a delay--Doppler map whose
+local maxima correspond to potential radar targets.
 
-The resulting two-dimensional representation forms a delay--Doppler map,
-whose local maxima correspond to potential radar targets.
-
-A Cell-Averaging Constant False Alarm Rate (CA-CFAR) detector is employed
-to identify target peaks using an adaptive detection threshold. Let
+A Cell-Averaging Constant False Alarm Rate (CA-CFAR) detector is employed to
+identify target peaks using an adaptive detection threshold. Let
 $(\hat{\tau},\hat{f}_D)$ denote the delay and Doppler estimates obtained
-from the detected peak. The corresponding estimated range is
-
+from the detected peak. By inverting~\eqref{eq:isac_delay}
+and~\eqref{eq:isac_doppler}, the corresponding estimated range $\hat{d}$ is
 \begin{equation}
 \hat{d}
 =
 \frac{c\hat{\tau}}{2},
 \label{eq:isac_range_estimate}
 \end{equation}
-
-and the estimated relative velocity is
-
+and the estimated relative velocity $\hat{v}$ is
 \begin{equation}
 \hat{v}
 =
-\frac{c\hat{f}_D}{2f_c}.
+\frac{c\hat{f}_D}{2f_c},
 \label{eq:isac_velocity_estimate}
 \end{equation}
-
-Therefore, the communication waveform provides not only V2X information
-exchange but also range and relative-speed information about surrounding
-vehicles.
+where $c$ is the speed of light and $f_c$ is the carrier frequency.
+Therefore, the communication waveform provides both V2X data exchange and
+range and relative-speed estimates of surrounding vehicles.
 
 % ------------------------------------------------------------
 \subsubsection{Sensing Accuracy: CRLB for Range and Velocity}
 % ------------------------------------------------------------
 
-The sensing performance is characterized through the
-Cram\'er--Rao Lower Bound (CRLB), which specifies the minimum achievable
-variance of an unbiased estimator under the assumed observation model.
+The sensing performance is characterized through the Cram\'er--Rao Lower
+Bound (CRLB), which specifies the minimum achievable variance of any
+unbiased estimator under the assumed observation model.
 
 For range estimation, the CRLB considered in the framework is
-
 \begin{equation}
 \mathrm{CRLB}_{d}
 =
@@ -1878,12 +1810,13 @@ MN
 },
 \label{eq:isac_crlb_range}
 \end{equation}
-
-where $P_n$ denotes the noise power, $I$ denotes the aggregate interference,
-and $P_R$ denotes the radar echo power.
+where $\mathrm{CRLB}_{d}$ is the range error-variance lower bound, $c$ is
+the speed of light, $P_n$ denotes the noise power, $I$ denotes the aggregate
+interference power, $P_R$ denotes the received radar echo power, $M$ and $N$
+are the numbers of OFDM symbols and subcarriers, and $\Delta f$ is the
+subcarrier spacing.
 
 Similarly, the CRLB for relative-speed estimation is
-
 \begin{equation}
 \mathrm{CRLB}_{v}
 =
@@ -1896,55 +1829,115 @@ f_c^2
 MN
 \left(M^2-1\right)
 T_{\mathrm{sym}}^2
-}.
+},
 \label{eq:isac_crlb_velocity}
 \end{equation}
+where $\mathrm{CRLB}_{v}$ is the relative-velocity error-variance lower
+bound, $f_c$ is the carrier frequency, and $T_{\mathrm{sym}}$ is the OFDM
+symbol duration.
 
-These expressions reveal the principal coupling between the physical-layer
-resource parameters and sensing accuracy. Increasing $P_T$ increases the
-received echo power $P_R$, which can reduce both sensing CRLBs. Similarly,
-the SCS $\Delta f$ directly affects the range-estimation bound, while the
-number of OFDM symbols and the OFDM symbol duration influence Doppler and
-velocity estimation.
+Expressions~\eqref{eq:isac_crlb_range} and~\eqref{eq:isac_crlb_velocity}
+reveal the principal coupling between the physical-layer resource parameters
+and sensing accuracy. Increasing $P_T$ increases the received echo power
+$P_R$, which reduces both sensing CRLBs. Similarly, the SCS $\Delta f$
+directly affects the range-estimation bound, while the number of OFDM
+symbols $M$ and the OFDM symbol duration $T_{\mathrm{sym}}$ govern Doppler
+and velocity estimation.
 
-For reporting sensing accuracy, the corresponding root-CRLB quantities can
-be written as
-
+For reporting sensing accuracy in physical units (meters and meters per
+second), the corresponding Root-CRLB (RCRLB) quantities are written as
 \begin{equation}
 \mathrm{RCRLB}_{d}
 =
 \sqrt{\mathrm{CRLB}_{d}},
 \label{eq:isac_root_crlb_range}
 \end{equation}
-
 and
-
 \begin{equation}
 \mathrm{RCRLB}_{v}
 =
-\sqrt{\mathrm{CRLB}_{v}}.
+\sqrt{\mathrm{CRLB}_{v}},
 \label{eq:isac_root_crlb_velocity}
 \end{equation}
+where $\mathrm{RCRLB}_{d}$ and $\mathrm{RCRLB}_{v}$ denote the minimum
+achievable root-mean-square estimation errors for target range and relative
+velocity, respectively.
+
+\subsection{Example: Radar Echo Power and Range--Velocity CRLB Trade-Off in ISAC NR-V2X}
+\label{subsec:example_isac_crlb}
+
+\begin{example}[\textbf{Evaluating Echo Power and Root-CRLB Numerology Sensitivity}]
+Consider an ISAC-equipped NR-V2X vehicle operating at carrier frequency
+$f_c = 5.9~\mathrm{GHz}$ ($\lambda = c/f_c = 3\times 10^8 / (5.9\times 10^9) \approx 0.05085~\mathrm{m}$)
+sensing a neighboring vehicle at range $d = 50~\mathrm{m}$ and relative
+velocity $v = 20~\mathrm{m/s}$. The transceiver transmits $P_T = 0.2~\mathrm{W}$
+($23~\mathrm{dBm}$) with antenna gain $G = 10$ ($10~\mathrm{dBi}$), target
+radar cross section $\sigma = 10~\mathrm{m}^2$, $N = 64$ subcarriers,
+$M = 14$ OFDM symbols, $\Delta f = 30~\mathrm{kHz}$ (giving
+$T_{\mathrm{sym}} \approx 1/\Delta f = 33.33~\mu\mathrm{s}$), and combined
+noise-plus-interference power $P_n + I = 10^{-12}~\mathrm{W}$ ($-90~\mathrm{dBm}$).
+\begin{enumerate}
+    \item \textbf{Round-Trip Delay, Doppler Shift, and Echo Power:} From
+    Equations~\eqref{eq:isac_delay}, \eqref{eq:isac_doppler}, and
+    \eqref{eq:isac_radar_equation}:
+    \begin{align}
+        \tau &= \frac{2(50)}{3\times 10^8} = 333.33~\mathrm{ns},
+        \qquad
+        f_D = \frac{2(5.9\times 10^9)(20)}{3\times 10^8} = 786.67~\mathrm{Hz},
+        \label{eq:ex_isac_delay_doppler} \\
+        P_R &= \frac{0.2 \times 10^2 \times (0.05085)^2 \times 10}{(4\pi)^3 (50)^4}
+        \approx 4.169 \times 10^{-11}~\mathrm{W} \;\; (-73.80~\mathrm{dBm}),
+        \label{eq:ex_isac_echo_power}
+    \end{align}
+    where $\tau$ is the two-way propagation delay, $f_D$ is the Doppler shift,
+    and $P_R$ is the received radar echo power.
+
+    \item \textbf{Range and Velocity Root-CRLBs:} Substituting these values
+    into Equations~\eqref{eq:isac_crlb_range}--\eqref{eq:isac_root_crlb_velocity}:
+    \begin{equation}
+    \begin{aligned}
+        \mathrm{CRLB}_d &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(14)(64)(64^2-1)(30\times 10^3)^2} \\
+        &\approx 2.484 \times 10^{-2}~\mathrm{m}^2,
+        \qquad
+        \mathrm{RCRLB}_d = \sqrt{2.484 \times 10^{-2}} \approx 0.158~\mathrm{m},
+    \end{aligned}
+    \label{eq:ex_isac_rcrlb_d}
+    \end{equation}
+    \begin{equation}
+    \begin{aligned}
+        \mathrm{CRLB}_v &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(5.9\times 10^9)^2(14)(64)(14^2-1)(33.33\times 10^{-6})^2} \\
+        &\approx 1.214 \times 10^{-2}~\mathrm{m}^2/\mathrm{s}^2,
+        \qquad
+        \mathrm{RCRLB}_v = \sqrt{1.214 \times 10^{-2}} \approx 0.110~\mathrm{m/s}.
+    \end{aligned}
+    \label{eq:ex_isac_rcrlb_v}
+    \end{equation}
+    Doubling the SCS from $\Delta f = 30~\mathrm{kHz}$ to $60~\mathrm{kHz}$
+    (which halves $T_{\mathrm{sym}}$ to $16.67~\mu\mathrm{s}$) reduces
+    $\mathrm{RCRLB}_d$ by half to $0.079~\mathrm{m}$ due to the wider
+    bandwidth $N\Delta f$, while doubling $\mathrm{RCRLB}_v$ to
+    $0.220~\mathrm{m/s}$ because of the shorter coherent observation time
+    $MT_{\mathrm{sym}}$, demonstrating why SCS must be jointly optimized.
+\end{enumerate}
+\end{example}
 
 % ------------------------------------------------------------
 \subsubsection{NR-V2X Sidelink Resource Allocation}
 % ------------------------------------------------------------
 
 The communication component operates over the NR-V2X sidelink. Two
-resource-allocation modes are considered. In Mode~1, the cellular
+resource-allocation modes are considered: in Mode~1, the cellular
 infrastructure assigns sidelink transmission resources, whereas in Mode~2
 vehicles autonomously select resources from the sidelink resource pool.
 
 The considered autonomous allocation follows the sensing-based
 semi-persistent resource-allocation procedure used in the underlying
 simulation framework. A transmitting vehicle reserves resources for several
-consecutive Transport Blocks (TBs), with the reservation periodicity
-controlled by the Resource Reservation Interval (RRI).
+consecutive TBs, with the reservation periodicity controlled by the RRI.
 
 Let $R_i(t)$ denote the sidelink resource selected by vehicle $v_i$ at
-time $t$. The corresponding reservation interval determines the future
-resource occupation according to
-
+time $t$. The corresponding reservation interval determines future resource
+occupation times according to
 \begin{equation}
 t_{i,\ell}
 =
@@ -1957,23 +1950,25 @@ t_i^{(0)}
 0,1,\ldots,C_i-1,
 \label{eq:isac_rri_reservation}
 \end{equation}
+where $t_{i,\ell}$ denotes the $\ell$th reserved transmission instant,
+$t_i^{(0)}$ is the initial transmission time of the current reservation,
+$T_{\mathrm{RRI}}$ is the Resource Reservation Interval duration, $\ell$ is
+the transmission index, and $C_i$ denotes the Reselection Counter associated
+with vehicle $v_i$.
 
-where $C_i$ denotes the Reselection Counter associated with vehicle $v_i$.
-
-The counter evolves after each Transport Block transmission as
-
+The counter evolves after each TB transmission as
 \begin{equation}
 C_i(t+1)
 =
 C_i(t)-1,
 \label{eq:isac_rc_update}
 \end{equation}
-
-until it reaches zero.
+where $C_i(t)$ is the remaining Reselection Counter value at step $t$,
+decremented until it reaches zero.
 
 At reselection, the vehicle either retains or changes the current resource.
-If $P_{\mathrm{keep}}$ denotes the resource-retention probability, then
-
+With resource-retention probability $P_{\mathrm{keep}} \in [0,1]$, the
+probabilities of keeping or changing the selected resource $R_i(t)$ are
 \begin{equation}
 \Pr
 \left[
@@ -1983,9 +1978,7 @@ R_i(t+1)=R_i(t)
 P_{\mathrm{keep}},
 \label{eq:isac_keep_probability}
 \end{equation}
-
-while
-
+and
 \begin{equation}
 \Pr
 \left[
@@ -1998,10 +1991,9 @@ R_i(t+1)\neq R_i(t)
 
 During resource reselection, candidate sidelink resources are identified
 within a selection window. Resources announced by neighboring vehicles
-through Sidelink Control Information (SCI) are removed when their measured
-Reference Signal Received Power (RSRP) exceeds the sensing threshold. The
-remaining candidate resources constitute an available-resource set
-
+through SCI are removed when their measured RSRP exceeds the sensing
+threshold. The remaining candidate resources constitute an
+available-resource set
 \begin{equation}
 \mathcal{L}_1
 =
@@ -2014,35 +2006,33 @@ r\in\mathcal{R}_{\mathrm{SW}}
 \right\},
 \label{eq:isac_candidate_set_l1}
 \end{equation}
+where $\mathcal{L}_1$ is the filtered candidate set, $r$ indexes an
+individual time--frequency resource, $\mathcal{R}_{\mathrm{SW}}$ denotes the
+set of all resources in the selection window, $\mathrm{RSRP}_{r}$ is the
+measured RSRP associated with resource $r$, and $\Gamma_{\mathrm{RSRP}}$
+denotes the RSRP exclusion threshold.
 
-where $\mathcal{R}_{\mathrm{SW}}$ denotes the resources in the selection
-window and $\Gamma_{\mathrm{RSRP}}$ denotes the RSRP exclusion threshold.
-
-If the candidate set is too small, the RSRP threshold is increased and the
-resource-exclusion operation is repeated.
-
-A lower-interference subset can subsequently be represented as
-
+If the candidate set is too small, $\Gamma_{\mathrm{RSRP}}$ is increased
+and the resource-exclusion operation is repeated. A lower-interference
+subset can subsequently be represented as
 \begin{equation}
 \mathcal{L}_2
 \subseteq
 \mathcal{L}_1,
 \label{eq:isac_candidate_set_l2}
 \end{equation}
-
-where the resources in $\mathcal{L}_2$ correspond to candidate resources
-with lower measured Received Signal Strength Indicator (RSSI). The final
-resource is selected from the candidate set according to the decentralized
-selection mechanism.
+where $\mathcal{L}_2$ retains the candidate resources from $\mathcal{L}_1$
+experiencing the lowest measured RSSI. The final transmission resource is
+then selected from $\mathcal{L}_2$ according to the decentralized selection
+mechanism.
 
 % ------------------------------------------------------------
 \subsubsection{Communication Performance Metrics}
 % ------------------------------------------------------------
 
-Communication reliability is characterized using the Packet Reception
-Ratio (PRR). For vehicle $v_i$, the PRR over an observation interval of
-$T$ packet-generation instances is defined as
-
+Communication reliability is characterized using the PRR. For vehicle $v_i$,
+the PRR over an observation interval of $T$ packet-generation instances is
+defined as
 \begin{equation}
 \mathrm{PRR}_{v_i}
 =
@@ -2055,15 +2045,14 @@ P_{\mathrm{total}}^{(i,k)}
 },
 \label{eq:isac_prr}
 \end{equation}
+where $\mathrm{PRR}_{v_i}$ is the average packet reception ratio of vehicle
+$v_i$, $k \in \{1,\ldots,T\}$ indexes the packet-generation instance,
+$P_{\mathrm{received}}^{(i,k)}$ denotes the number of intended neighboring
+receivers that successfully decode the $k$th packet from vehicle $v_i$, and
+$P_{\mathrm{total}}^{(i,k)}$ denotes the total number of intended
+neighboring receivers for that packet.
 
-where $P_{\mathrm{received}}^{(i,k)}$ denotes the number of successfully
-received packets associated with the $k$th observation and
-$P_{\mathrm{total}}^{(i,k)}$ denotes the number of intended neighboring
-receivers.
-
-The Channel Busy Ratio (CBR) is used as an indicator of sidelink
-congestion and is defined as
-
+The CBR is used as an indicator of sidelink congestion and is defined as
 \begin{equation}
 \mathrm{CBR}
 =
@@ -2074,11 +2063,9 @@ T_{\mathrm{total}}
 },
 \label{eq:isac_cbr}
 \end{equation}
-
-where $T_{\mathrm{busy}}$ denotes the duration for which the sidelink
-channel is sensed as occupied and $T_{\mathrm{total}}$ denotes the total
-observation interval.
-
+where $T_{\mathrm{busy}}$ denotes the duration (or fraction of subchannels)
+for which the sidelink channel is sensed as occupied above the RSSI
+threshold and $T_{\mathrm{total}}$ denotes the total observation interval.
 The communication objective therefore seeks a high PRR while simultaneously
 avoiding excessive CBR.
 
@@ -2092,8 +2079,8 @@ and packet-decoding robustness, SCS affects the OFDM time--frequency
 structure and the sensing resolution, and transmission power influences
 both communication coverage and radar echo strength.
 
-To capture these conflicting objectives, the joint utility is defined as
-
+To capture these conflicting objectives, the joint utility $\Psi$ is defined
+as
 \begin{equation}
 \Psi
 =
@@ -2111,13 +2098,15 @@ To capture these conflicting objectives, the joint utility is defined as
 \right),
 \label{eq:isac_joint_utility}
 \end{equation}
-
-where $\delta_1$, $\delta_2$, and $\delta_3$ are weighting coefficients
-that determine the relative importance of communication reliability,
-channel congestion, and sensing accuracy.
+where $\mathrm{PRR}$ and $\mathrm{CBR}$ denote the network-wide Packet
+Reception Ratio and Channel Busy Ratio, $\mathrm{CRLB}_{d}$ and
+$\mathrm{CRLB}_{v}$ are the range and velocity estimation error bounds
+from~\eqref{eq:isac_crlb_range} and~\eqref{eq:isac_crlb_velocity}, and
+$\delta_1$, $\delta_2$, and $\delta_3$ are non-negative weighting
+coefficients determining the relative importance of communication
+reliability, channel congestion, and sensing accuracy.
 
 The corresponding resource- and power-allocation problem is formulated as
-
 \begin{equation}
 \underset{
 M_k,\Delta f,P_T
@@ -2127,9 +2116,7 @@ M_k,\Delta f,P_T
 \Psi,
 \label{eq:isac_optimization}
 \end{equation}
-
-subject to
-
+subject to the physical-layer configuration constraints
 \begin{align}
 M_{k,\min}
 &\leq
@@ -2149,12 +2136,15 @@ P_{T,\min}
 &\leq
 P_T
 \leq
-P_{T,\max}.
+P_{T,\max},
 \label{eq:isac_constraint_power}
 \end{align}
-
-The feasible parameter ranges are constrained by the sidelink
-configuration adopted in the system.
+where $M_k$ denotes the selected MCS index bounded by
+$[M_{k,\min}, M_{k,\max}]$, $\Delta f$ denotes the subcarrier spacing
+bounded by $[\Delta f_{\min}, \Delta f_{\max}]$, and $P_T$ denotes the
+transmit power bounded by $[P_{T,\min}, P_{T,\max}]$. These feasible
+parameter ranges are dictated by the sidelink configuration adopted in the
+system.
 
 % ------------------------------------------------------------
 \subsubsection{Markov Decision Process Formulation}
@@ -2162,10 +2152,7 @@ configuration adopted in the system.
 
 Because vehicular density, packet traffic, interference, and sensing
 conditions vary dynamically, the resource-allocation problem is modeled as
-a Markov Decision Process (MDP).
-
-The state at time $t$ is represented as
-
+an MDP. The state at decision instant $t$ is represented as
 \begin{equation}
 s_t
 =
@@ -2177,18 +2164,13 @@ s_t
 \right\},
 \label{eq:isac_mdp_state}
 \end{equation}
+where $s_t$ denotes the MDP state tuple, $\mathcal{P}(t)$ denotes
+packet-transmission information (such as packet size and PRR),
+$\mathcal{C}(t)$ denotes congestion information (such as CBR),
+$\mathcal{S}(t)$ denotes sensing-quality information (including range and
+speed CRLBs), and $\mathcal{T}(t)$ contains timing-related information.
 
-where $\mathcal{P}(t)$ denotes packet-transmission information,
-$\mathcal{C}(t)$ denotes congestion information,
-$\mathcal{S}(t)$ denotes sensing-quality information, and
-$\mathcal{T}(t)$ contains timing-related information.
-
-The packet-related component can include quantities such as packet size and
-PRR, while the congestion component captures the CBR. The sensing component
-contains the range and speed CRLBs.
-
-The action selected by the learning agent is
-
+The action selected by the learning agent at step $t$ is
 \begin{equation}
 a_t
 =
@@ -2196,12 +2178,12 @@ a_t
 M_k(t),
 \Delta f(t),
 P_T(t)
-\right].
+\right],
 \label{eq:isac_mdp_action}
 \end{equation}
-
-The considered discrete action dimensions are
-
+where $M_k(t)$, $\Delta f(t)$, and $P_T(t)$ are the MCS index, subcarrier
+spacing, and transmit power chosen at time $t$, respectively. The discrete
+action sets considered in the evaluation are
 \begin{equation}
 M_k(t)
 \in
@@ -2210,7 +2192,6 @@ M_k(t)
 \right\},
 \label{eq:isac_action_mcs}
 \end{equation}
-
 \begin{equation}
 \Delta f(t)
 \in
@@ -2220,29 +2201,28 @@ M_k(t)
 \ \mathrm{kHz},
 \label{eq:isac_action_scs}
 \end{equation}
-
 and
-
 \begin{equation}
 P_T(t)
 \in
 \left\{
 10,11,\ldots,23
 \right\}
-\ \mathrm{dBm}.
+\ \mathrm{dBm},
 \label{eq:isac_action_power}
 \end{equation}
+corresponding to $28$ NR MCS levels, $3$ sub-6~GHz NR-V2X numerologies, and
+$14$ discrete transmit-power levels.
 
-The reward is directly derived from the joint communication--sensing
-utility,
-
+The immediate reward $r_t$ is directly equated to the joint
+communication--sensing utility evaluated at step $t$:
 \begin{equation}
 r_t
 =
-\Psi_t.
+\Psi_t,
 \label{eq:isac_mdp_reward}
 \end{equation}
-
+where $\Psi_t$ is the instantaneous value of $\Psi$ in~\eqref{eq:isac_joint_utility}.
 Thus, the agent receives a larger reward when PRR increases and a smaller
 reward when CBR or the sensing CRLBs increase.
 
@@ -2250,13 +2230,14 @@ reward when CBR or the sensing CRLBs increase.
 \subsubsection{DDQN-Based Resource and Power Adaptation}
 % ------------------------------------------------------------
 
-A Double Deep Q-Network (DDQN) is employed to learn the resource-control
-policy. Let $Q(s,a;\boldsymbol{\theta})$ denote the primary Q-network with
-parameters $\boldsymbol{\theta}$, and let
-$Q'(s,a;\boldsymbol{\theta}')$ denote the target network.
+A DDQN is employed to learn the resource-control policy. Let
+$Q(s,a;\boldsymbol{\theta})$ denote the primary Q-network parameterized by
+$\boldsymbol{\theta}$ for state--action pair $(s,a)$, and let
+$Q'(s,a;\boldsymbol{\theta}')$ denote the target network parameterized by
+$\boldsymbol{\theta}'$.
 
-An $\epsilon$-greedy policy is employed during training,
-
+An $\epsilon$-greedy policy is employed during training to select action
+$a_t$ at state $s_t$:
 \begin{equation}
 a_t
 =
@@ -2272,14 +2253,15 @@ Q
 s_t,a;\boldsymbol{\theta}
 \right),
 &
-\text{with probability }1-\epsilon.
+\text{with probability }1-\epsilon,
 \end{cases}
 \label{eq:isac_epsilon_greedy}
 \end{equation}
+where $\epsilon \in [0,1]$ is the exploration probability and $a$ ranges
+over the discrete action space defined by~\eqref{eq:isac_action_mcs}--\eqref{eq:isac_action_power}.
 
-After executing action $a_t$, the agent observes the reward $r_t$ and
-next state $s_{t+1}$. The resulting experience
-
+After executing action $a_t$, the agent observes the reward $r_t$ and next
+state $s_{t+1}$. The resulting experience tuple
 \begin{equation}
 e_t
 =
@@ -2288,12 +2270,10 @@ s_t,a_t,r_t,s_{t+1}
 \right)
 \label{eq:isac_experience_tuple}
 \end{equation}
-
 is stored in an experience-replay buffer $\mathcal{D}$.
 
-For a sampled transition
-$(s_j,a_j,r_j,s_{j+1})$, the target value is computed as
-
+For a sampled transition $(s_j,a_j,r_j,s_{j+1})$ from $\mathcal{D}$, the
+temporal-difference target value $y_j$ is computed as
 \begin{equation}
 y_j
 =
@@ -2317,12 +2297,11 @@ s_{j+1},a';\boldsymbol{\theta}'
 \end{cases}
 \label{eq:isac_ddqn_target}
 \end{equation}
+where $\gamma \in [0,1)$ denotes the discount factor and $a'$ denotes a
+candidate action in next state $s_{j+1}$.
 
-where $\gamma$ denotes the discount factor.
-
-The primary Q-network is trained by minimizing the temporal-difference
-loss
-
+The primary Q-network is trained by minimizing the temporal-difference loss
+for transition $j$:
 \begin{equation}
 \mathcal{L}
 \left(
@@ -2336,12 +2315,12 @@ Q
 \left(
 s_j,a_j;\boldsymbol{\theta}
 \right)
-\right]^2.
+\right]^2,
 \label{eq:isac_ddqn_loss}
 \end{equation}
-
-More generally, over a mini-batch $\mathcal{B}$, the loss can be written as
-
+where $\mathcal{L}(\boldsymbol{\theta})$ is the squared Bellman error.
+More generally, over a mini-batch $\mathcal{B} \subset \mathcal{D}$ of size
+$|\mathcal{B}|$, the empirical loss is written as
 \begin{equation}
 \mathcal{L}
 \left(
@@ -2357,12 +2336,12 @@ Q
 \left(
 s_j,a_j;\boldsymbol{\theta}
 \right)
-\right]^2.
+\right]^2,
 \label{eq:isac_ddqn_batch_loss}
 \end{equation}
+where $j$ indexes the transitions within mini-batch $\mathcal{B}$.
 
-The network parameters are updated through gradient descent,
-
+The primary network parameters are updated through gradient descent:
 \begin{equation}
 \boldsymbol{\theta}
 \leftarrow
@@ -2376,11 +2355,11 @@ The network parameters are updated through gradient descent,
 \right),
 \label{eq:isac_gradient_update}
 \end{equation}
+where $\alpha > 0$ is the learning rate and $\nabla_{\boldsymbol{\theta}}$
+denotes the gradient operator with respect to $\boldsymbol{\theta}$.
 
-where $\alpha$ is the learning rate.
-
-The target network is updated using a soft parameter update,
-
+The target network weights $\boldsymbol{\theta}'$ are updated using a soft
+parameter update rule:
 \begin{equation}
 \boldsymbol{\theta}'
 \leftarrow
@@ -2393,11 +2372,11 @@ The target network is updated using a soft parameter update,
 \boldsymbol{\theta}',
 \label{eq:isac_soft_update}
 \end{equation}
+where $\tau_{\mathrm{DDQN}} \in (0,1]$ denotes the soft target-network
+update coefficient.
 
-where $\tau_{\mathrm{DDQN}}$ denotes the target-network update coefficient.
-
-The exploration probability is gradually reduced during training,
-
+The exploration probability $\epsilon_t$ at step $t$ is gradually annealed
+during training according to
 \begin{equation}
 \epsilon_{t+1}
 =
@@ -2408,16 +2387,17 @@ The exploration probability is gradually reduced during training,
 \right),
 \label{eq:isac_epsilon_decay}
 \end{equation}
-
-where $\kappa_{\epsilon}<1$ is the exploration-decay factor.
+where $\epsilon_{\min} > 0$ is the minimum exploration floor and
+$\kappa_{\epsilon} \in (0,1)$ is the multiplicative exploration-decay
+factor.
 
 % ------------------------------------------------------------
 \subsubsection{Coupling Between Communication and Sensing}
 % ------------------------------------------------------------
 
 The central feature of the proposed framework is the coupling between the
-communication and sensing objectives. In particular,
-
+communication and sensing objectives. In particular, the communication
+metrics depend jointly on the allocated parameters and vehicular density:
 \begin{equation}
 \mathrm{PRR}
 =
@@ -2427,7 +2407,6 @@ M_k,\Delta f,P_T,\rho,\ldots
 \right),
 \label{eq:isac_prr_dependency}
 \end{equation}
-
 \begin{equation}
 \mathrm{CBR}
 =
@@ -2437,9 +2416,8 @@ M_k,\Delta f,P_T,\rho,\ldots
 \right),
 \label{eq:isac_cbr_dependency}
 \end{equation}
-
-while
-
+while the sensing error bounds depend on the shared waveform and channel
+parameters:
 \begin{equation}
 \mathrm{CRLB}_{d}
 =
@@ -2450,9 +2428,7 @@ P_n,I,d,N,M
 \right),
 \label{eq:isac_range_dependency}
 \end{equation}
-
 and
-
 \begin{equation}
 \mathrm{CRLB}_{v}
 =
@@ -2466,27 +2442,29 @@ I,
 d,
 N,
 M
-\right).
+\right),
 \label{eq:isac_velocity_dependency}
 \end{equation}
+where $f_{\mathrm{c}}(\cdot)$, $f_{\mathrm{b}}(\cdot)$, $f_{\mathrm{r}}(\cdot)$,
+and $f_{\mathrm{v}}(\cdot)$ denote the functional mappings governing PRR, CBR,
+range CRLB, and velocity CRLB, respectively, in terms of MCS index $M_k$,
+SCS $\Delta f$, transmit power $P_T$, vehicular density $\rho$, noise power
+$P_n$, interference $I$, distance $d$, carrier frequency $f_c$, symbol
+duration $T_{\mathrm{sym}}$, subcarrier count $N$, and symbol count $M$.
 
 Hence, changing a single radio parameter can simultaneously alter
 communication reliability, channel occupancy, and sensing accuracy. The
 resource-allocation problem therefore cannot generally be decomposed into
-independent communication and sensing optimizations.
-
-For example, increasing $P_T$ may improve communication coverage and
-increase radar echo power,
-
+independent communication and sensing optimizations. For example, increasing
+$P_T$ may improve communication coverage and increase radar echo power
+according to
 \begin{equation}
 P_R
 \propto
 P_T,
 \label{eq:isac_power_echo_relation}
 \end{equation}
-
-which tends to reduce
-
+which directly lowers both sensing bounds via
 \begin{equation}
 \mathrm{CRLB}_{d},
 \,
@@ -2495,13 +2473,15 @@ which tends to reduce
 \frac{1}{P_R}.
 \label{eq:isac_crlb_power_relation}
 \end{equation}
-
+In~\eqref{eq:isac_power_echo_relation} and~\eqref{eq:isac_crlb_power_relation},
+$P_R$ is the received echo power from~\eqref{eq:isac_radar_equation}, $P_T$ is
+the transmit power, and $\mathrm{CRLB}_{d}$ and $\mathrm{CRLB}_{v}$ are the
+bounds from~\eqref{eq:isac_crlb_range} and~\eqref{eq:isac_crlb_velocity}.
 However, larger transmission power can also increase the interference
-experienced by neighboring vehicles and influence the channel occupancy
-conditions. Similarly, modifying $\Delta f$ changes the OFDM waveform,
-resource structure, and the range-estimation CRLB. The DDQN therefore seeks
-a policy that adapts the three control parameters jointly rather than
-optimizing them independently.
+experienced by neighboring vehicles and raise channel occupancy. Similarly,
+modifying $\Delta f$ changes the OFDM waveform, resource structure, and
+range-estimation CRLB. The DDQN therefore seeks a policy that adapts the
+three control parameters jointly rather than optimizing them independently.
 
 
 \begin{figure}[!ht]
@@ -2537,21 +2517,18 @@ optimizing them independently.
 
 The framework was evaluated using an extended WiLabV2Xsim simulator
 incorporating both NR-V2X communication and sensing functionality. The
-simulation considered a road length of $1000$~m, a bandwidth of
-$10$~MHz, packet sizes between $100$ and $1000$~bytes, vehicle densities
-between $10$ and $100$~vehicles/km, transmission powers between
-$10$ and $23$~dBm, and MCS indices between $1$ and $28$. The resource
-keep probability was fixed to
-
+simulation considered a road length of $1000~\mathrm{m}$, a bandwidth of
+$10~\mathrm{MHz}$, packet sizes between $100$ and $1000~\mathrm{bytes}$,
+vehicle densities between $10$ and $100~\mathrm{vehicles/km}$, transmission
+powers between $10$ and $23~\mathrm{dBm}$, and MCS indices between $1$ and
+$28$. The resource keep probability was fixed to
 \begin{equation}
 P_{\mathrm{keep}}
 =
-0.4.
+0.4,
 \label{eq:isac_sim_pkeep}
 \end{equation}
-
-The reward weights were selected as
-
+the reward weights in~\eqref{eq:isac_joint_utility} were selected as
 \begin{equation}
 \left[
 \delta_1,
@@ -2566,15 +2543,16 @@ The reward weights were selected as
 \right],
 \label{eq:isac_reward_weights}
 \end{equation}
-
-and the discount factor was
-
+and the discount factor in~\eqref{eq:isac_ddqn_target} was set to
 \begin{equation}
 \gamma
 =
-0.9.
+0.9,
 \label{eq:isac_discount_factor}
 \end{equation}
+where $P_{\mathrm{keep}}$ controls semi-persistent grant retention,
+$\delta_1,\delta_2,\delta_3$ weight PRR, CBR, and sensing CRLB terms, and
+$\gamma$ weights future discounted returns.
 
 \begin{figure}[!ht]
     \centering
@@ -2598,26 +2576,33 @@ and the discount factor was
     \end{subfigure}
 
     \caption{Communication performance as a function of vehicular density:
-    (a) packet reception ratio for an average packet size of 700~Bytes,
-    and (b) channel busy ratio for an average packet size of 300~Bytes.}
+    (a) PRR for an average packet size of 700~Bytes,
+    and (b) CBR for an average packet size of 300~Bytes.}
     \label{fig:isac_prr_cbr_density}
 \end{figure}
 
-The numerical results showed that dynamically adapting MCS, SCS, and
+As illustrated in Figs.~\ref{fig:isac_prr_performance}--\ref{fig:isac_root_crlb_density}
+and summarized quantitatively in Table~\ref{tab:isac_performance_comparison},
+the numerical results showed that dynamically adapting MCS, SCS, and
 transmission power provided a better balance between communication and
 sensing performance than fixed resource configurations.
 
-At low vehicular density, the reported average PRR increased from
-$0.709$ for SB-SPS to $0.981$ for the proposed strategy. At high
-vehicular density, the corresponding PRR increased from $0.641$ to
-$0.921$. The average CBR decreased from $0.173$ to $0.119$ at low
-density and from $0.477$ to $0.309$ at high density.
+At low vehicular density, the reported average PRR increased from $0.709$
+for SB-SPS to $0.981$ for the proposed strategy
+(Fig.~\ref{fig:isac_prr_performance}). At high vehicular density, the
+corresponding PRR increased from $0.641$ to $0.921$
+(Fig.~\ref{fig:isac_prr_cbr_density}(a)). The average CBR decreased from
+$0.173$ to $0.119$ at low density and from $0.477$ to $0.309$ at high
+density (Fig.~\ref{fig:isac_prr_cbr_density}(b)).
 
-The reported sensing results also showed improvements. The position
-root-CRLB decreased from $0.054$~m to $0.041$~m at low density and
-from $0.140$~m to $0.101$~m at high density. Similarly, the velocity
-root-CRLB decreased from $0.078$~m/s to $0.061$~m/s at low density and
-from $0.186$~m/s to $0.141$~m/s at high density.
+The reported sensing results also showed substantial improvements across
+training episodes, target ranges, and vehicular densities
+(Figs.~\ref{fig:isac_crlb_performance} and~\ref{fig:isac_root_crlb_density}).
+The position Root-CRLB decreased from $0.054~\mathrm{m}$ to
+$0.041~\mathrm{m}$ at low density and from $0.140~\mathrm{m}$ to
+$0.101~\mathrm{m}$ at high density. Similarly, the velocity Root-CRLB
+decreased from $0.078~\mathrm{m/s}$ to $0.061~\mathrm{m/s}$ at low density
+and from $0.186~\mathrm{m/s}$ to $0.141~\mathrm{m/s}$ at high density.
 
 \begin{figure}[!ht]
     \centering
@@ -2683,12 +2668,12 @@ requirements.
 
 \begin{table}[!ht]
 \centering
-\caption{Comparison of performance metrics at low and high densities with percentage improvement.}
+\caption{Comparison of performance metrics at low and high densities with
+percentage improvement.}
 \label{tab:isac_performance_comparison}
-
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|c|c|c|c|c|c|}
-\hline
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
 \textbf{Metric}
 & \textbf{SB-SPS (Low $\rho$)}
 & \textbf{Proposed Method (Low $\rho$)}
@@ -2696,44 +2681,12 @@ requirements.
 & \textbf{SB-SPS (High $\rho$)}
 & \textbf{Proposed Method (High $\rho$)}
 & \textbf{Improvement (\%)} \\
-\hline
-
-\textbf{Average PRR}
-& 0.709
-& 0.981
-& 38.3
-& 0.641
-& 0.921
-& 43.62 \\
-\hline
-
-\textbf{Average CBR}
-& 0.173
-& 0.119
-& 31.25
-& 0.477
-& 0.309
-& 35.2 \\
-\hline
-
-\textbf{CRLB Position (m)}
-& 0.054
-& 0.041
-& 23.6
-& 0.140
-& 0.101
-& 27.83 \\
-\hline
-
-\textbf{CRLB Velocity (m/s)}
-& 0.078
-& 0.061
-& 21.74
-& 0.186
-& 0.141
-& 24.3 \\
-\hline
-
+\midrule
+\textbf{Average PRR} & $0.709$ & $0.981$ & $38.30$ & $0.641$ & $0.921$ & $43.62$ \\
+\textbf{Average CBR} & $0.173$ & $0.119$ & $31.25$ & $0.477$ & $0.309$ & $35.20$ \\
+\textbf{CRLB Position (m)} & $0.054$ & $0.041$ & $23.60$ & $0.140$ & $0.101$ & $27.83$ \\
+\textbf{CRLB Velocity (m/s)} & $0.078$ & $0.061$ & $21.74$ & $0.186$ & $0.141$ & $24.30$ \\
+\bottomrule
 \end{tabular}%
 }
 \end{table}
@@ -2744,26 +2697,20 @@ requirements.
 \label{subsec:ris_fd_mac_nrv2x}
 % ------------------------------------------------------------
 
-The subsequent research extended NR-V2X resource management
-toward an intelligent MAC-layer framework that jointly incorporates
-Reconfigurable Intelligent Surfaces (RISs), full-duplex communication,
-machine-learning-based Quality-of-Service (QoS) prediction, and
-adaptive sidelink resource-retention decisions
-\cite{indulekha2025risfd}.
+Subsequent research extended NR-V2X resource management toward an intelligent
+MAC-layer framework that jointly incorporates RISs, in-band full-duplex
+communication, machine-learning-based QoS prediction, and adaptive sidelink
+resource-retention decisions \cite{indulekha2025risfd}.
 
-The framework is designed for NR-V2X Mode~2 operation, in which
-vehicles autonomously select sidelink resources from a configured
-resource pool. In dense vehicular environments, autonomous sensing
-may fail to identify all interfering transmitters, particularly when
-vehicles are mutually blocked or hidden from one another. This can
-result in persistent resource collisions and reduced Packet Reception
-Ratio (PRR). RIS-assisted propagation and predictive MAC decisions
-are therefore incorporated to improve the reliability of distributed
-sidelink operation.
+As illustrated in Fig.~\ref{fig:ris_fd_v2x_architecture}, the framework is
+designed for NR-V2X Mode~2 operation, in which vehicles autonomously select
+sidelink resources from a configured resource pool. In dense vehicular
+environments, autonomous sensing may fail to identify all interfering
+transmitters, particularly when vehicles are mutually blocked or hidden from
+one another. This can result in persistent resource collisions and reduced
+PRR. RIS-assisted propagation and predictive MAC decisions are therefore
+incorporated to improve the reliability of distributed sidelink operation.
 
-% ------------------------------------------------------------
-% FIGURE PLACEHOLDER 1
-% ------------------------------------------------------------
 \begin{figure}[!t]
     \centering
     \includegraphics[width=0.92\linewidth]
@@ -2777,13 +2724,13 @@ sidelink operation.
 % ------------------------------------------------------------
 
 Consider a transmitting vehicle $v_i$ communicating with a receiving
-vehicle $v_j$. In addition to the direct V2V propagation path, one or
-more RIS panels can provide reflected propagation paths around
-obstructions.
+vehicle $v_j$. In addition to the direct V2V propagation path, $K$ roadside
+or infrastructure-mounted RIS panels can provide reflected propagation paths
+around physical obstructions.
 
-For the $k$th RIS containing $N_k$ reflecting elements, the corresponding
-phase-shift matrix is written as
-
+For the $k$th RIS ($k \in \{1,\ldots,K\}$) containing $N_k$ passive
+reflecting elements, the corresponding diagonal phase-shift matrix is
+written as
 \begin{equation}
 \mathbf{\Phi}_{k}
 =
@@ -2796,13 +2743,14 @@ e^{j\phi_{k,N_k}}
 \right),
 \label{eq:ris_phase_matrix}
 \end{equation}
+where $\mathbf{\Phi}_{k} \in \mathbb{C}^{N_k\times N_k}$ is the phase-shift
+matrix of RIS~$k$, $\operatorname{diag}(\cdot)$ constructs a diagonal matrix
+from its arguments, $j=\sqrt{-1}$ is the imaginary unit, and $\phi_{k,n} \in [0,2\pi)$
+denotes the phase shift introduced by the $n$th reflecting element
+($n = 1,\ldots,N_k$) of RIS~$k$.
 
-where $\phi_{k,n}$ denotes the phase shift introduced by the $n$th
-element of RIS $k$.
-
-The resulting effective V2V channel between vehicles $i$ and $j$ can
-be represented as
-
+The resulting effective baseband V2V channel coefficient between vehicles
+$v_i$ and $v_j$ is represented as
 \begin{equation}
 h_{ij}^{\mathrm{eff}}
 =
@@ -2814,14 +2762,16 @@ h_{ij}^{\mathrm{dir}}
 \mathbf{h}_{iR_k},
 \label{eq:ris_effective_channel}
 \end{equation}
+where $h_{ij}^{\mathrm{eff}}$ is the composite effective channel gain,
+$h_{ij}^{\mathrm{dir}}$ denotes the direct V2V channel between vehicles $i$
+and $j$, $\mathbf{h}_{iR_k} \in \mathbb{C}^{N_k \times 1}$ denotes the
+channel vector between vehicle $i$ and RIS~$k$,
+$\mathbf{h}_{R_kj} \in \mathbb{C}^{N_k \times 1}$ represents the channel
+vector between RIS~$k$ and receiving vehicle $j$, and $(\cdot)^H$ denotes
+Hermitian conjugate transpose.
 
-where $h_{ij}^{\mathrm{dir}}$ denotes the direct V2V channel,
-$\mathbf{h}_{iR_k}$ denotes the channel between vehicle $i$ and RIS
-$k$, and $\mathbf{h}_{R_kj}$ represents the channel between RIS $k$
-and receiving vehicle $j$.
-
-The received signal can consequently be expressed as
-
+The received baseband symbol $y_j$ at vehicle $v_j$ can consequently be
+expressed as
 \begin{equation}
 y_j
 =
@@ -2835,24 +2785,27 @@ h_{\ell j}^{\mathrm{eff}}x_{\ell}
 n_j,
 \label{eq:ris_received_signal}
 \end{equation}
-
-where $P_i$ is the transmission power of vehicle $i$, $x_i$ is the
-transmitted symbol, the summation represents co-channel sidelink
-interference, and $n_j$ denotes receiver noise.
+where $P_i$ is the transmission power of desired vehicle $i$, $x_i$ is its
+unit-energy transmitted symbol, $\ell \neq i$ indexes co-channel interfering
+vehicles with transmit powers $P_{\ell}$, effective channels
+$h_{\ell j}^{\mathrm{eff}}$, and transmitted symbols $x_{\ell}$, and $n_j$
+denotes receiver thermal noise.
 
 % ------------------------------------------------------------
 \subsubsection{Full-Duplex Operation and Residual Self-Interference}
 % ------------------------------------------------------------
 
-Vehicles are assumed to employ full-duplex transceivers so that
-transmission and reception can occur simultaneously over the sidelink.
-Although self-interference cancellation is applied, a residual
-self-interference component remains.
+Vehicles are assumed to employ in-band full-duplex transceivers so that
+transmission and sensing/reception can occur simultaneously over the same
+sidelink resource. Although self-interference cancellation is applied, a
+residual self-interference component remains.
 
 Let $\beta_{\mathrm{SI}}\in[0,1]$ denote the fraction of residual
-self-interference after cancellation. The received SINR at vehicle
-$j$ can then be expressed as
-
+self-interference power remaining after cancellation, and let $P_j$ denote
+the simultaneous transmit power of full-duplex vehicle $v_j$, producing
+residual self-interference power $I_{\mathrm{SI}}(t) = \beta_{\mathrm{SI}} P_j$.
+The received Signal-to-Interference-plus-Noise Ratio (SINR) $\Gamma_{ij}$ at
+vehicle $j$ for transmissions from vehicle $i$ is then expressed as
 \begin{equation}
 \Gamma_{ij}
 =
@@ -2875,26 +2828,27 @@ h_{\ell j}^{\mathrm{eff}}
 },
 \label{eq:ris_fd_sinr}
 \end{equation}
-
-where $\sigma_j^2$ denotes receiver noise power.
+where $\sigma_j^2$ denotes the receiver noise power at vehicle $j$ and all
+other terms retain their definitions from~\eqref{eq:ris_effective_channel}
+and~\eqref{eq:ris_received_signal}.
 
 The residual self-interference term introduces an additional MAC-layer
-trade-off. Full-duplex operation improves simultaneous information
-exchange and resource awareness, but excessive residual interference
-can reduce decoding reliability. This information is therefore also
-considered when deciding whether RIS assistance should be activated.
+trade-off. Full-duplex operation improves simultaneous information exchange
+and resource awareness, but excessive residual interference can reduce
+decoding reliability. This information is therefore also considered when
+deciding whether RIS assistance should be activated.
 
 % ------------------------------------------------------------
 \subsubsection{Predictive QoS Estimation}
 % ------------------------------------------------------------
 
 Conventional autonomous resource selection reacts primarily to currently
-available sensing information. The proposed framework instead introduces
-a predictive layer that estimates the future communication quality before
-the resource-retention decision is made.
+available sensing information. The proposed framework instead introduces a
+predictive Machine Learning (ML) layer that estimates future communication
+quality before the resource-retention decision is made, as illustrated in
+Fig.~\ref{fig:ris_v2x_ml_pipeline}.
 
-Let the input feature vector at decision instant $t$ be
-
+Let the input feature vector observed at decision instant $t$ be
 \begin{equation}
 \mathbf{x}(t)
 =
@@ -2910,13 +2864,16 @@ P_T(t),
 \right]^{T},
 \label{eq:ris_ml_features}
 \end{equation}
+where $\mathbf{x}(t)$ is the feature column vector, $(\cdot)^T$ denotes
+matrix transpose, $\rho(t)$ denotes instantaneous vehicle density,
+$d_{ij}(t)$ denotes inter-vehicle distance, $P_T(t)$ is the transmit power,
+$\mathrm{MCS}(t)$ is the selected MCS index, $\mathrm{CBR}(t)$ and
+$\mathrm{PRR}(t)$ are the current CBR and PRR, and $\Gamma_{ij}(t)$ is
+the received SINR from~\eqref{eq:ris_fd_sinr}.
 
-where $\rho(t)$ denotes vehicle density and $d_{ij}(t)$ denotes the
-inter-vehicle distance.
-
-A supervised-learning model $\mathcal{F}_{\mathrm{ML}}(\cdot)$ maps the
-observed system parameters to predicted QoS metrics,
-
+A supervised-learning regressor $\mathcal{F}_{\mathrm{ML}}(\cdot)$ maps the
+observed system state $\mathbf{x}(t)$ to one-step-ahead predicted QoS
+metrics:
 \begin{equation}
 \left[
 \widehat{\mathrm{PRR}}(t+1),
@@ -2926,19 +2883,16 @@ observed system parameters to predicted QoS metrics,
 \mathcal{F}_{\mathrm{ML}}
 \left(
 \mathbf{x}(t)
-\right).
+\right),
 \label{eq:ris_qos_prediction}
 \end{equation}
+where $\widehat{\mathrm{PRR}}(t+1)$ and $\widehat{\mathrm{CBR}}(t+1)$
+denote the predicted PRR and CBR for the upcoming decision interval $t+1$.
+Four ensemble regressors were evaluated for this prediction task: Random
+Forest, eXtreme Gradient Boosting, CatBoost, and Gradient Boosting
+Regression. Among the evaluated alternatives, Random Forest was selected for
+integration into the MAC framework based on its prediction accuracy.
 
-Four ensemble regressors were considered for this prediction task:
-Random Forest, eXtreme Gradient Boosting, CatBoost, and Gradient
-Boosting Regression. Among the evaluated alternatives, Random Forest
-was selected for integration into the MAC framework based on its
-prediction performance.
-
-% ------------------------------------------------------------
-% FIGURE PLACEHOLDER 2
-% ------------------------------------------------------------
 \begin{figure}[!t]
     \centering
     \includegraphics[width=0.92\linewidth]
@@ -2952,21 +2906,19 @@ prediction performance.
 \subsubsection{QoS-Aware RIS Activation}
 % ------------------------------------------------------------
 
-RIS assistance is invoked only when the predicted operating conditions
-indicate that conventional direct V2V communication may be insufficient.
-A binary RIS-control variable is defined as
-
+RIS assistance is invoked only when predicted operating conditions indicate
+that conventional direct V2V communication may be insufficient. A binary
+RIS-control indicator $u_{\mathrm{RIS}}(t)$ is defined as
 \begin{equation}
 u_{\mathrm{RIS}}(t)
 \in
 \{0,1\},
 \label{eq:ris_activation_variable}
 \end{equation}
+where $u_{\mathrm{RIS}}(t)=1$ denotes RIS-assisted operation and
+$u_{\mathrm{RIS}}(t)=0$ denotes direct V2V transmission.
 
-where $u_{\mathrm{RIS}}(t)=1$ denotes RIS-assisted operation.
-
-A representative activation rule can be written as
-
+A representative threshold-based activation rule can be written as
 \begin{equation}
 u_{\mathrm{RIS}}(t)
 =
@@ -2995,55 +2947,51 @@ I_{\mathrm{SI}}(t)
 \end{cases}
 \label{eq:ris_activation_rule}
 \end{equation}
-
-where $\Gamma_{\mathrm{PRR}}$, $\Gamma_{\mathrm{CBR}}$, and
-$\Gamma_{\mathrm{SI}}$ denote reliability, congestion, and residual
-self-interference thresholds, respectively.
-
-Thus, RIS resources are not continuously activated; instead, they are
-invoked selectively when the predicted link or congestion state indicates
-a potential degradation in sidelink performance.
+where $I_{\mathrm{SI}}(t)$ denotes the instantaneous residual
+self-interference power at time $t$, and $\Gamma_{\mathrm{PRR}}$,
+$\Gamma_{\mathrm{CBR}}$, and $\Gamma_{\mathrm{SI}}$ denote the minimum
+acceptable reliability threshold, maximum congestion threshold, and maximum
+tolerable residual self-interference threshold, respectively. Thus, RIS
+resources are not continuously activated; instead, they are invoked
+selectively when the predicted link or congestion state indicates potential
+degradation in sidelink performance.
 
 % ------------------------------------------------------------
 \subsubsection{Adaptive Beacon-Resource Retention}
 % ------------------------------------------------------------
 
 The predictive QoS information is also used to modify the conventional
-semi-persistent resource-retention decision.
-
-Let $B_i(t)$ denote the Beacon Resource (BR) reserved by vehicle $i$.
-Under satisfactory predicted link conditions, the conventional resource
-keep probability $P_{\mathrm{keep}}$ is applied,
-
+semi-persistent resource-retention decision. Let $B_i(t)$ denote the Beacon
+Resource (BR) reserved by vehicle $i$ at time $t$. Under satisfactory
+predicted link conditions, the conventional resource keep probability
+$P_{\mathrm{keep}}$ is applied:
 \begin{equation}
 \Pr
 \left[
 B_i(t+1)=B_i(t)
 \right]
 =
-P_{\mathrm{keep}}.
+P_{\mathrm{keep}},
 \label{eq:ris_standard_keep}
 \end{equation}
-
-When
-
+where $B_i(t+1)=B_i(t)$ indicates retaining the same BR for the next
+reservation epoch. Conversely, whenever the predicted reliability falls
+below target, i.e.,
 \begin{equation}
 \widehat{\mathrm{PRR}}(t+1)
 <
 \Gamma_{\mathrm{PRR}},
 \label{eq:ris_low_prr_condition}
 \end{equation}
-
-a Markovian reliability assessment is performed before retaining the
-current BR.
+a Markovian long-term reliability assessment is performed before retaining
+the current BR.
 
 % ------------------------------------------------------------
 \subsubsection{DTMC-Based Long-Term Reliability Assessment}
 % ------------------------------------------------------------
 
 The BR reliability is modeled through a two-state Discrete-Time Markov
-Chain (DTMC),
-
+Chain (DTMC) with state space
 \begin{equation}
 \mathcal{S}
 =
@@ -3052,12 +3000,11 @@ S,F
 \right\},
 \label{eq:ris_dtmc_states}
 \end{equation}
+where $\mathcal{S}$ denotes the chain state set, state $S$ represents
+successful packet reception, and state $F$ represents unsuccessful
+reception.
 
-where $S$ represents successful packet reception and $F$ represents
-unsuccessful reception.
-
-The transition matrix is written as
-
+The one-step state transition probability matrix is written as
 \begin{equation}
 \mathbf{P}
 =
@@ -3068,9 +3015,9 @@ p_{FS} & p_{FF}
 \end{bmatrix},
 \label{eq:ris_dtmc_matrix}
 \end{equation}
-
-with
-
+where $\mathbf{P}$ is the $2\times 2$ stochastic matrix whose entry
+$p_{uv}$ ($u,v \in \{S,F\}$) denotes the transition probability from state
+$u$ to state $v$ in one slot, satisfying the row-stochastic constraints
 \begin{equation}
 p_{SS}+p_{SF}=1,
 \qquad
@@ -3079,7 +3026,6 @@ p_{FS}+p_{FF}=1.
 \end{equation}
 
 Let
-
 \begin{equation}
 \boldsymbol{\pi}
 =
@@ -3087,10 +3033,12 @@ Let
 \pi_S,
 \pi_F
 \right]
+\label{eq:ris_stationary_dist}
 \end{equation}
-
-denote the stationary distribution. It satisfies
-
+denote the stationary probability distribution vector of the DTMC, where
+$\pi_S$ and $\pi_F$ represent the steady-state probabilities of successful
+and failed packet reception, respectively. It satisfies the global balance
+and normalization equations
 \begin{equation}
 \boldsymbol{\pi}
 =
@@ -3099,9 +3047,8 @@ denote the stationary distribution. It satisfies
 \pi_S+\pi_F=1.
 \label{eq:ris_stationary_equations}
 \end{equation}
-
-For the two-state chain, the stationary probability of reliable operation is
-
+Solving~\eqref{eq:ris_stationary_equations} for the two-state chain yields
+the stationary probability of reliable operation:
 \begin{equation}
 \pi_S
 =
@@ -3109,16 +3056,16 @@ For the two-state chain, the stationary probability of reliable operation is
 p_{FS}
 }{
 p_{FS}+p_{SF}
-}.
+},
 \label{eq:ris_stationary_success}
 \end{equation}
+where $p_{FS}$ is the recovery probability from failure to success and
+$p_{SF}$ is the degradation probability from success to failure.
 
 The predicted QoS and recent packet-reception history are used to update
 the transition probabilities and hence estimate the long-term reliability
-of the currently reserved BR.
-
-The resource-retention decision can then be represented as
-
+$\pi_S$ of the currently reserved BR. The resource-retention control action
+$a_{\mathrm{BR}}(t)$ can then be represented as
 \begin{equation}
 a_{\mathrm{BR}}(t)
 =
@@ -3137,27 +3084,61 @@ a_{\mathrm{BR}}(t)
 \end{cases}
 \label{eq:ris_dtmc_decision}
 \end{equation}
+where $\Gamma_{\mathrm{DTMC}} \in (0,1]$ denotes the minimum acceptable
+long-term stationary reliability threshold. This mechanism prevents poor
+resources from being repeatedly retained solely because of the conventional
+keep probability.
 
-where $\Gamma_{\mathrm{DTMC}}$ denotes the minimum acceptable
-long-term reliability.
+\subsection{Example: DTMC Stationary Reliability and Beacon-Resource Retention}
+\label{subsec:example_dtmc_retention}
 
-This mechanism prevents poor resources from being repeatedly retained
-solely because of the conventional keep probability.
+\begin{example}[\textbf{Applying the Markovian Retention Criterion Under Interference and RIS Activation}]
+Suppose a vehicle reserves BR $B_i(t)$, observes predicted reliability
+$\widehat{\mathrm{PRR}}(t+1) = 0.72 < \Gamma_{\mathrm{PRR}} = 0.85$ in
+Equation~\eqref{eq:ris_low_prr_condition}, and enforces a DTMC long-term
+reliability threshold $\Gamma_{\mathrm{DTMC}} = 0.65$.
+\begin{enumerate}
+    \item \textbf{Case A (Severe Hidden-Node Interference):} Under unmitigated
+    blockage, recent packet feedback yields $p_{SF} = 0.45$ ($p_{SS} = 0.55$)
+    and $p_{FS} = 0.30$ ($p_{FF} = 0.70$). From
+    Equation~\eqref{eq:ris_stationary_success}, the stationary success
+    probability is
+    \begin{equation}
+        \pi_S = \frac{0.30}{0.30 + 0.45} = 0.40 < \Gamma_{\mathrm{DTMC}} = 0.65.
+        \label{eq:ex_dtmc_case_a}
+    \end{equation}
+    By Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{reselect}$,
+    so the vehicle immediately abandons its congested BR instead of holding
+    a failing grant.
+
+    \item \textbf{Case B (RIS-Assisted Stabilization):} When RIS assistance
+    is activated ($u_{\mathrm{RIS}}(t) = 1$), reflected propagation paths
+    mitigate the hidden-node fade, improving the estimated transition rates
+    to $p_{SF} = 0.08$ ($p_{SS} = 0.92$) and $p_{FS} = 0.72$ ($p_{FF} = 0.28$).
+    Equation~\eqref{eq:ris_stationary_success} then gives
+    \begin{equation}
+        \pi_S = \frac{0.72}{0.72 + 0.08} = 0.90 \geq \Gamma_{\mathrm{DTMC}} = 0.65,
+        \label{eq:ex_dtmc_case_b}
+    \end{equation}
+    where $\pi_S$ is the steady-state packet-success probability. By
+    Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{retain}$,
+    preserving link continuity without unnecessary reselection overhead.
+\end{enumerate}
+\end{example}
 
 % ------------------------------------------------------------
 \subsubsection{Wireless Blind-Spot Probability}
 % ------------------------------------------------------------
 
-A further performance indicator considered in the framework is the
-Wireless Blind-Spot Probability (WBSP). A wireless blind spot occurs
-when two mutually hidden vehicles cannot decode or sense each other's
-resource reservations and consequently continue to select overlapping
-resources.
+A further performance indicator considered in the framework is the Wireless
+Blind-Spot Probability (WBSP). A wireless blind spot occurs when two
+mutually hidden vehicles cannot decode or sense each other's resource
+reservations and consequently continue to select overlapping resources.
 
 Let $\mathcal{B}_{ij}$ denote the event that vehicles $i$ and $j$ are
-mutually hidden and let $\mathcal{C}_{ij}$ denote the event that they
-select conflicting resources. The WBSP can be represented as
-
+mutually hidden (blocked from sensing each other) and let $\mathcal{C}_{ij}$
+denote the event that they select conflicting time--frequency resources.
+The WBSP is represented as
 \begin{equation}
 P_{\mathrm{WBSP}}
 =
@@ -3166,14 +3147,14 @@ P_{\mathrm{WBSP}}
 \mathcal{B}_{ij}
 \cap
 \mathcal{C}_{ij}
-\right).
+\right),
 \label{eq:ris_wbsp}
 \end{equation}
-
-The RIS-assisted propagation path can reduce
-$P_{\mathrm{WBSP}}$ by improving link visibility between vehicles that
-would otherwise experience severe blockage.
-
+where $P_{\mathrm{WBSP}}$ denotes the joint probability of mutual blockage
+and resource collision. The RIS-assisted propagation path reduces
+$P_{\mathrm{WBSP}}$ by improving link visibility between vehicles that would
+otherwise experience severe blockage, as shown in
+Fig.~\ref{fig:ris_wbsp_duration}.
 
 \begin{figure}[!ht]
     \centering
@@ -3182,8 +3163,8 @@ would otherwise experience severe blockage.
         \centering
         \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/RIS PLOT1.png}
-        \caption{WBSP versus wireless blind spot duration for a vehicle density
-        of 240 vehicles/km.}
+        \caption{WBSP versus wireless blind-spot duration for a vehicle density
+        of 240~vehicles/km.}
         \label{fig:ris_wbsp_240}
     \end{subfigure}
     \hfill
@@ -3191,22 +3172,24 @@ would otherwise experience severe blockage.
         \centering
         \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/RIS PLOT2.png}
-        \caption{WBSP versus wireless blind spot duration for a vehicle density
-        of 70 vehicles/km.}
+        \caption{WBSP versus wireless blind-spot duration for a vehicle density
+        of 70~vehicles/km.}
         \label{fig:ris_wbsp_70}
     \end{subfigure}
 
-    \caption{Wireless blind spot probability (WBSP) as a function of wireless
-    blind spot duration under different vehicle densities:
-    (a) 240 vehicles/km and (b) 70 vehicles/km.}
+    \caption{Wireless Blind-Spot Probability (WBSP) as a function of
+    wireless blind-spot duration under different vehicle densities:
+    (a) 240~vehicles/km and (b) 70~vehicles/km.}
     \label{fig:ris_wbsp_duration}
 \end{figure}
+
 % ------------------------------------------------------------
 \subsubsection{Predictive RIS-Assisted MAC Procedure}
 % ------------------------------------------------------------
 
-The overall procedure combines sidelink sensing, QoS prediction,
-RIS activation, and DTMC-based resource-retention control.
+The overall operational procedure combines sidelink sensing, QoS
+prediction, RIS activation, and DTMC-based resource-retention control, as
+summarized in Algorithm~\ref{alg:ris_predictive_mac}.
 
 \begin{algorithm}[!t]
 \caption{Predictive RIS-Assisted Resource Retention for NR-V2X}
@@ -3269,7 +3252,7 @@ $\widehat{\mathrm{PRR}}(t+1)
         \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/RIS PLOT3.png}
         \caption{PRR versus distance for a vehicle density of
-        240 vehicles/km.}
+        240~vehicles/km.}
         \label{fig:ris_prr_240}
     \end{subfigure}
     \hfill
@@ -3278,32 +3261,31 @@ $\widehat{\mathrm{PRR}}(t+1)
         \includegraphics[width=\linewidth]
         {figures/Chapter 9 images/RIS PLOT4.png}
         \caption{PRR versus distance for a vehicle density of
-        70 vehicles/km.}
+        70~vehicles/km.}
         \label{fig:ris_prr_70}
     \end{subfigure}
 
-    \caption{Packet reception ratio (PRR) as a function of communication
+    \caption{Packet Reception Ratio (PRR) as a function of communication
     distance for different vehicle densities:
-    (a) 240 vehicles/km and (b) 70 vehicles/km.}
+    (a) 240~vehicles/km and (b) 70~vehicles/km.}
     \label{fig:ris_prr_distance}
 \end{figure}
 
 The predictive model was trained using data generated through an extended
-WiLabV2Xsim environment. The dataset captures the dependence of PRR and
-CBR on vehicular density, propagation conditions, resource-allocation
-settings, and communication distance.
+WiLabV2Xsim environment. The dataset captures the dependence of PRR and CBR
+on vehicular density, propagation conditions, resource-allocation settings,
+and communication distance.
 
 The proposed framework was compared with conventional sidelink
 resource-retention strategies, including legacy semi-persistent operation,
-adaptive-$P_{\mathrm{keep}}$ scheduling, and immediate resource
-reselection.
-
-The results showed that the joint use of RIS assistance, predictive QoS
+adaptive-$P_{\mathrm{keep}}$ scheduling, and immediate resource reselection.
+As illustrated in Figs.~\ref{fig:ris_wbsp_duration} and~\ref{fig:ris_prr_distance},
+the results showed that the joint use of RIS assistance, predictive QoS
 estimation, and Markovian resource-retention control improves packet
-reception over blocked and interference-limited links. The reduction in
-wireless blind-spot probability is particularly important in dense
-Mode~2 deployments, where local sensing alone cannot completely eliminate
-hidden-node resource conflicts.
+reception over blocked and interference-limited links across both high- and
+moderate-density deployments. The reduction in WBSP is particularly
+important in dense Mode~2 deployments, where local sensing alone cannot
+completely eliminate hidden-node resource conflicts.
 
 The framework therefore extends conventional resource adaptation toward a
 predictive cross-layer MAC design. Instead of changing only radio
@@ -3312,58 +3294,71 @@ full-duplex link awareness, predicted network conditions, and long-term
 resource reliability when determining sidelink resource-retention and
 reselection decisions.
 
-
-
-
 % ============================================================
 \section{Overview of Contributions}
 \label{sec:vehicular_contributions}
 % ============================================================
 
-Research carried out in the Mobile Computing Lab has addressed different
-aspects of vehicular communication networks, with particular emphasis on
-communication under high mobility, safety-message dissemination, and radio
-resource management.
+Research carried out in the Mobile Computing Lab has addressed diverse
+aspects of vehicular communication networks, spanning traffic-safety
+evaluation, autonomous sidelink scheduling, learning-based ISAC co-design,
+and predictive cross-layer MAC protocols:
 
 \begin{itemize}
-
     \item \textbf{Dhananjay Kumar:}
-    Research on routing protocols and dynamic access mechanisms for vehicular
-    networks, with emphasis on communication under rapidly changing network
-    topologies.
+    Investigated traffic-safety evaluation and routing protocols coupled
+    with IEEE 802.11p/WAVE dynamic access mechanisms, demonstrating the
+    direct dependency of road collision rates on beacon rate, transmit
+    power, mobility, and vehicular density.
 
     \item \textbf{Indulekha:}
-    Research on safety-message dissemination and radio resource allocation in
-    V2X networks, addressing the reliability and latency requirements of
-    vehicular communication.
-
+    Developed adaptive NR-V2X sidelink resource-allocation mechanisms
+    spanning flexible numerology selection, DDQN-based adaptation for
+    aperiodic traffic, joint ISAC communication--sensing optimization, and
+    RIS-assisted full-duplex MAC with predictive QoS and DTMC-based
+    beacon-resource retention.
 \end{itemize}
 
-These contributions reflect the broader evolution of vehicular networking
-research from distributed VANET communication toward cellular-assisted and
-resource-aware V2X systems.
+These contributions trace the broader evolution of vehicular networking
+research from distributed VANET safety dissemination toward intelligent,
+sensing-aware, and propagation-assisted 5G and beyond-5G V2X systems.
 
 % ============================================================
-\section{Summary}
+\section{Chapter Summary}
 \label{sec:vehicular_summary}
 % ============================================================
 
-Vehicular networking has progressed from distributed VANET architectures
-toward increasingly sophisticated V2X systems. IEEE 802.11p and DSRC
-established the foundation for direct short-range vehicular communication,
-particularly for safety-message dissemination. However, contention,
-congestion, and limited coordination motivated the investigation of
-cellular-based alternatives.
+This chapter traced the architectural, physical-layer, and MAC-layer
+evolution of vehicular communication networks toward connected automated
+mobility:
 
-LTE-V2X introduced direct PC5 sidelink communication together with both
-network-controlled and autonomous resource allocation. NR-V2X subsequently
-extended this framework to support advanced applications, flexible
-numerologies, unicast and groupcast communication, and more sophisticated
-resource-allocation mechanisms.
+\begin{itemize}
+    \item \textbf{VANET and V2X Foundations:} Introduced V2V, V2I, V2P, and
+    V2N modes alongside legacy DSRC/IEEE 802.11p/WAVE broadcast dissemination,
+    identifying contention, hidden terminals, and congestion bottlenecks in
+    dense traffic.
 
-The continuing evolution toward the Internet of Vehicles is integrating V2X
-communication with sensing, computing, artificial intelligence, and automated
-driving. Reliable safety-message dissemination and efficient radio resource
-allocation therefore remain central problems in the design of future
-vehicular communication networks.
+    \item \textbf{Cellular Sidelink and NR-V2X:} Contrasted network-scheduled
+    (LTE-V2X Mode~3 and NR-V2X Mode~1) and autonomous (LTE-V2X Mode~4 and
+    NR-V2X Mode~2) allocation over the PC5 interface, including flexible NR
+    numerologies, sensing/selection windows, RSRP exclusion, semi-persistent
+    reservation via $P_{\mathrm{keep}}$, re-evaluation, and pre-emption.
+
+    \item \textbf{Learning-Based, ISAC, and RIS-Assisted Frameworks:}
+    Presented DRL/DDQN policies for adapting MCS, RRI, $P_{\mathrm{keep}}$,
+    SCS, and transmit power under aperiodic traffic and joint communication--sensing
+    CRLB constraints, as well as RIS-assisted full-duplex MAC integrating
+    Random Forest QoS prediction and DTMC reliability gating.
+
+    \item \textbf{Internet of Vehicles Evolution:} Highlighted the
+    convergence of sidelink communication, radar sensing, edge intelligence,
+    and cooperative driving in emerging IoV architectures.
+\end{itemize}
+
+Having examined decentralized and infrastructure-assisted sidelink resource
+management across highly dynamic vehicular topologies, we next turn to
+centralized network programmability and control-plane decoupling. In
+Chapter~\ref{sec:chapter_sdn}, we explore Software Defined Networking (SDN)
+and its role in orchestrating flexible, programmable wireless and
+next-generation network architectures.
 
