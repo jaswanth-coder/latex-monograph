@@ -1,209 +1,260 @@
 \chapter{Machine-to-Machine Communication}
 \label{sec:chapter5}
 
-Machine-to-Machine (M2M) communication constitutes the foundational transmission fabric underpinning the Internet of Things (IoT) ecosystem \cite{george2018performance, george2020multipacket}. Encompassing autonomous data exchange between remote physical instrumentation and central processing infrastructure without human intervention, M2M systems power ubiquitous applications including smart electricity and gas utility metering, environmental telemetry, structural health monitoring, smart city asset tracking, and industrial process automation.
+Machine-to-Machine (M2M) communication constitutes the foundational transmission fabric underpinning the Internet of Things (IoT) ecosystem \cite{george2018performance, george2020multipacket}. Encompassing autonomous data exchange between remote physical sensors and central processing infrastructure without human intervention, M2M systems power ubiquitous applications including smart electricity and gas utility metering, environmental telemetry, structural health monitoring, asset tracking, and industrial process automation.
 
-Unlike traditional Human-to-Human (H2H) mobile cellular traffic, which is predominantly downlink-oriented, session-based, and sensitive to continuous throughput, M2M communications exhibit radically divergent traffic attributes:
+Unlike traditional Human-to-Human (H2H) mobile cellular traffic—which is predominantly downlink-oriented, session-based, and sensitive to sustained streaming throughput—M2M communications exhibit radically divergent traffic and hardware attributes:
 \begin{enumerate}
     \item \textbf{Massive Device Densities:} A single gateway or base station must coordinate thousands to hundreds of thousands of low-cost field nodes within its coverage domain.
-    \item \textbf{Uplink-Dominated Bursty Traffic:} Transmissions consist of infrequent, sporadic reporting of small measurement payloads (tens to hundreds of bytes).
-    \item \textbf{Extreme Energy Constraints:} Field nodes are typically battery-powered or rely on energy harvesting, requiring unattended operational lifetimes exceeding 10 to 15 years.
-    \item \textbf{Stringent Protocol Simplicity:} Severe memory and processing constraints preclude computationally intensive scheduling, high-overhead control handshakes, or continuous carrier sensing.
+    \item \textbf{Uplink-Dominated Bursty Traffic:} Transmissions consist of infrequent, sporadic reporting of short measurement payloads ranging from tens to a few hundred bytes.
+    \item \textbf{Extreme Energy Constraints:} Field nodes are predominantly battery-powered or rely on ambient energy harvesting, mandating unattended operational lifetimes exceeding 10 to 15 years.
+    \item \textbf{Stringent Protocol Simplicity:} Severe memory, clock, and processing limits preclude computationally intensive scheduling, heavy control handshakes, or continuous carrier sensing.
 \end{enumerate}
 
-To accommodate these requirements without incurring prohibitive cellular control-plane signaling overheads, 3GPP and IEEE standard architectures aggregate field devices into capillary \textbf{Data Collection Networks (DCNs)}. Within each DCN, a cluster head—designated as the \textbf{Data Collector (DC)}—coordinates uplink channel access for all affiliated user nodes.
+To support these massive machine populations without overwhelming cellular control-plane signaling, Third Generation Partnership Project (3GPP) and IEEE standard architectures aggregate field devices into capillary \textbf{Data Collection Networks (DCNs)}. Within each DCN, a cluster head—designated as the \textbf{Data Collector (DC)}—coordinates uplink channel access for all affiliated user nodes.
 
-For such dense, uncoordinated, and battery-constrained networks, random access protocols based on \textbf{Frame-Slotted ALOHA (FSA)} and its adaptive counterpart, \textbf{Dynamic Frame-Slotted ALOHA (DFSA)}, have emerged as the premier medium access control (MAC) solutions. This chapter presents the comprehensive analytical modeling, algorithm bounds, and physical-layer multi-packet reception extensions developed by Arun George, Arun I.~B., and T.~G.~Venkatesh \cite{george2018performance, george2020multipacket, arun2013order}.
-
----
+For dense, uncoordinated, energy-constrained DCNs, random access protocols derived from \textbf{Frame-Slotted ALOHA (FSA)} and its adaptive counterpart, \textbf{Dynamic Frame-Slotted ALOHA (DFSA)}, serve as premier Medium Access Control (MAC) mechanisms. This chapter develops the analytical performance bounds, IEEE 802.15.4 energy models, and physical-layer multi-packet reception extensions pioneered by Arun George, Arun I.~B., and T.~G.~Venkatesh \cite{george2018performance, george2020multipacket, arun2013order}. Section~\ref{sec:m2m_dfsa} establishes the DFSA protocol architecture, stopping-time bounds via the Karp-Upfal-Wigderson (KUW) inequality, and closed-form throughput bounds. Section~\ref{sec:mpr_dfsa} extends DFSA to Multi-Packet Reception (MPR) channels, deriving optimal frame-scaling laws and super-linear capacity gains. Finally, Section~\ref{sec:m2m_summary} synthesizes the chapter's contributions.
 
 \section{Dynamic Frame-Slotted ALOHA (DFSA) for M2M Data Collection Networks}
 \label{sec:m2m_dfsa}
 
-In classical Frame-Slotted ALOHA (FSA), channel time is structured into successive frames, each comprising a fixed number of slots $m$. Contending nodes pick a slot uniformly at random within the frame. When the population of contending nodes $n$ fluctuates dynamically, a fixed frame length $m$ causes catastrophic throughput collapse: if $m \ll n$, slots suffer severe packet collisions; conversely, if $m \gg n$, the channel is wasted on empty, idle slots.
+In classical FSA, channel time is partitioned into fixed-length frames, each comprising $m$ equal time slots. Contending nodes select one slot uniformly at random within each frame. However, when the population of contending nodes $n$ fluctuates across collection cycles, a static frame length $m$ degrades channel efficiency: if $m \ll n$, excessive packet collisions occur; conversely, if $m \gg n$, airtime is wasted on idle slots.
 
-To achieve maximum channel efficiency, **Dynamic Frame-Slotted ALOHA (DFSA)** dynamically adapts the frame length $m_i$ in each successive contention cycle $i$ based on the estimated number of backlogged nodes $N_i$. 
+To sustain peak channel efficiency, \textbf{Dynamic Frame-Slotted ALOHA (DFSA)} adapts the frame length $m_i$ in each successive contention cycle $i \ge 1$ to match the estimated backlog of unserved nodes $N_i$.
 
 \subsection{DFSA Protocol Architecture and Contention Process}
-The data collection architecture developed by George and Venkatesh \cite{george2018performance} organizes transmission into periodic \textbf{Data Collection Rounds (DCRs)}. As illustrated in Figure~\ref{fig:m2m_dfsa_contention}, each DCR proceeds through the following phases:
+The data collection protocol formulated by George and Venkatesh \cite{george2018performance} organizes uplink access into periodic \textbf{Data Collection Rounds (DCRs)}. As depicted in Figure~\ref{fig:m2m_dfsa_contention}, each DCR consists of iterative Contention Frames (CFs) executed through four phases:
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.75\textwidth]{figures/fig_m2m_dfsa_contention.png}
-    \caption{Contention process and frame length adaptation in DFSA MAC protocol \cite{george2018performance}. Initial node population $n = 5$ adapts across successive contention frames (CFs) until all packets are cleared.}
+    \includegraphics[width=0.78\linewidth]{figures/fig_m2m_dfsa_contention.png}
+    \caption{Contention resolution and frame-length adaptation in the Dynamic Frame-Slotted ALOHA (DFSA) MAC protocol \cite{george2018performance}. An initial population $n = 5$ resolves across successive Contention Frames (CFs).}
     \label{fig:m2m_dfsa_contention}
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Request for Data (RFD):} The DC initiates a DCR by broadcasting an RFD beacon packet. The RFD announces the start of the round and specifies the initial frame length $m_1$ in slots, configured to match the estimated total population $n$ ($m_1 = n$).
-    \item \textbf{Contention Frame (CF):} Each contending node with pending data selects a slot index $k \in \{1, 2, \dots, m_i\}$ uniformly at random:
+    \item \textbf{Request for Data (RFD):} The DC initiates a DCR by broadcasting an RFD beacon. The RFD synchronizes nodes and sets the initial frame length $m_1$ equal to the estimated total active population $n$ ($m_1 = n$).
+    \item \textbf{Contention Frame (CF):} In cycle $i$ with frame length $m_i$ slots, each backlogged node chooses a transmission slot index $k \in \{1, 2, \dots, m_i\}$ independently and uniformly at random:
     \begin{equation}
-        \mathbb{P}(\text{Node chooses slot } k) = \frac{1}{m_i}
+        \mathbb{P}(\text{Node chooses slot } k) = \frac{1}{m_i}, \qquad 1 \le k \le m_i.
+        \label{eq:m2m_slot_choice}
     \end{equation}
-    The node remains in standby mode until slot $k$, transmits its data packet, and immediately enters low-power sleep mode for the remainder of the frame ($m_i - k$ slots), conserving substantial transceiver energy.
-    \item \textbf{Feedback Packet (FBP):} Following the conclusion of each CF, the DC broadcasts a Feedback Packet (FBP). Using 2 bits per slot, the FBP informs the network of the outcome of every slot in the preceding frame (Idle, Success, or Collision). Nodes whose transmissions succeeded enter deep sleep until the subsequent DCR; nodes experiencing collisions remain active and compute the new frame length $m_{i+1}$ specified in the FBP.
-    \item \textbf{DCR Termination and Synchronization:} The DCR terminates when all contending nodes have successfully transmitted their data. Upon hearing the final FBP, all nodes enter synchronized sleep mode until the scheduled start of the next DCR.
+    The node enters low-power standby until slot $k$, transmits its data packet, and sleeps for the remaining $m_i - k$ slots of the frame to conserve energy.
+    \item \textbf{Feedback Packet (FBP):} Immediately after each CF, the DC broadcasts a Feedback Packet (FBP) containing $2$ bits per slot to report every slot outcome (Idle, Success, or Collision). Successful nodes enter deep sleep until the next DCR, while collided nodes remain active and adopt the updated frame length $m_{i+1}$ specified in the FBP.
+    \item \textbf{DCR Termination and Synchronization:} The DCR ends once all contending nodes have succeeded. Upon receiving the final FBP, all nodes sleep until the next scheduled DCR.
 \end{enumerate}
 
 \subsection{Analytical Performance Bounds via Karp-Upfal-Wigderson Inequality}
-A primary challenge in analyzing DFSA has been the non-stationary, iterative nature of the contention process, where the remaining backlog $N_i$ forms a discrete-time Markov chain. George and Venkatesh \cite{george2018performance} solved this problem by treating DFSA as a randomized algorithm and applying the **Karp-Upfal-Wigderson (KUW) inequality** to establish closed-form performance bounds.
+Analyzing DFSA is challenging because the frame size $m_i$ shrinks stochastically with remaining backlog $N_i$, creating a non-stationary Markov chain. George and Venkatesh \cite{george2018performance} resolved this by modeling DFSA as a randomized decrementing algorithm and applying the \textbf{Karp-Upfal-Wigderson (KUW) inequality}.
 
-\begin{lemma}[Terminal State Property \cite{george2018performance}]
+\begin{lemma}[\textbf{Terminal State Property} \cite{george2018performance}]
 \label{lem:dfsa_terminal}
-Let $N_i$ denote the number of contending user nodes in the $i$-th iteration of DFSA with initial population $N_1 = n > 1$. Under ideal channel conditions, the DFSA algorithm terminates when $N_i \le 1$.
+Let $N_i$ denote the number of unserved contending nodes at the start of iteration $i$ of DFSA with initial population $N_1 = n > 1$. Under an ideal collision channel, the DFSA protocol always terminates at $N_i \le 1$.
 \end{lemma}
 \begin{proof}
-Under ideal channel conditions, a transmission fails solely due to multi-packet collision. For a collision to occur in any slot, at least two nodes must select that slot. Consequently, it is impossible for exactly one node to be left unserved ($N_i = 1$) because an unsuccessful slot must produce at least two collided nodes. Hence, starting from $n > 1$, the pending backlog jumps directly from $N_i \ge 2$ to $N_i = 0$. Thus, $N_i \le 1$ constitutes the termination boundary.
+Under an ideal collision channel, a packet fails solely due to multi-node collision, which requires at least two nodes selecting the same slot. Consequently, a contention cycle cannot terminate with exactly one unserved node ($N_i = 1$). Starting from $n > 1$, the remaining backlog must jump directly from $N_i \ge 2$ to $N_{i+1} = 0$, establishing $c = 1$ as the absorbing boundary.
 \end{proof}
 
-Let $T_i$ denote the number of successful node transmissions in cycle $i$ given backlog $N_i = n_i$. Since each node chooses one of the $m_i = n_i$ slots uniformly at random, the conditional expected number of successes is:
+Let $T_i$ denote the random number of successful single-packet transmissions during contention cycle $i$ given current backlog $N_i = n_i$. Setting optimal frame length $m_i = n_i$, the conditional expected number of successes is:
 \begin{equation}
+    \mathbb{E}[T_i \mid N_i = n_i] = n_i \binom{n_i}{1} \frac{1}{n_i} \left( 1 - \frac{1}{n_i} \right)^{n_i - 1} = n_i \left( 1 - \frac{1}{n_i} \right)^{n_i - 1},
     \label{eq:dfsa_E_Ti}
-    \mathbb{E}[T_i \mid N_i = n_i] = n_i \binom{n_i}{1} \frac{1}{n_i} \left( 1 - \frac{1}{n_i} \right)^{n_i - 1} = n_i \left( 1 - \frac{1}{n_i} \right)^{n_i - 1}
 \end{equation}
-Because $(1 - 1/x)^{x-1}$ is a monotonically decreasing function of $x$ for $x \ge 2$ converging asymptotically to $e^{-1}$, we establish the rigorous lower bound:
+where $n_i \ge 2$ is the contending node count in cycle $i$. Because $(1 - 1/x)^{x-1}$ decreases monotonically for $x \ge 2$ toward its asymptotic limit $e^{-1}$, we obtain the strict lower bound:
 \begin{equation}
+    \left( 1 - \frac{1}{n_i} \right)^{n_i - 1} \ge e^{-1}, \qquad \forall n_i \ge 2,
     \label{eq:dfsa_e_bound}
-    \left( 1 - \frac{1}{n_i} \right)^{n_i - 1} \ge e^{-1}, \qquad \forall n_i \ge 2
 \end{equation}
-Therefore, the expected number of successful nodes per contention cycle satisfies:
+where $e \approx 2.71828$ is Euler's number. Thus, the expected decrement per cycle satisfies:
 \begin{equation}
-    \mathbb{E}[T_i \mid N_i = n_i] \ge n_i e^{-1}
+    \mathbb{E}[T_i \mid N_i = n_i] \ge n_i e^{-1}.
+    \label{eq:m2m_eti_bound}
 \end{equation}
 
-\begin{theorem}[Upper Bound on DCR Duration \cite{george2018performance}]
+\begin{theorem}[\textbf{Upper Bound on DCR Duration} \cite{george2018performance}]
 \label{thm:dfsa_Rn_bound}
-Let $R_n$ denote the number of contention cycles required for the DFSA algorithm to resolve $n$ nodes. The average duration in cycles is strictly bounded by:
+Let $R_n$ denote the random number of contention cycles required by DFSA to resolve an initial population of $n > 1$ nodes. The expected resolution duration is strictly upper-bounded by:
 \begin{equation}
+    \mathbb{E}[R_n] \le e \ln n, \qquad \forall n > 1.
     \label{eq:Rn_upper_bound}
-    \mathbb{E}[R_n] \le e \ln n, \qquad \forall n > 1
 \end{equation}
 \end{theorem}
 \begin{proof}
-By the Karp-Upfal-Wigderson (KUW) theorem for randomized algorithms, if a non-negative integer-valued process $N_i$ transitions to $N_{i+1} = N_i - T_i$ with transition decrement $\mathbb{E}[T_i \mid N_i = x] \ge \mu(x)$, the expected stopping time to reach termination state $c$ satisfies:
+By the KUW inequality for randomized algorithms, if a non-negative state variable $N_i$ evolves via $N_{i+1} = N_i - T_i$ with conditional expected decrement $\mathbb{E}[T_i \mid N_i = x] \ge \mu(x)$ down to stopping boundary $c$, the expected number of iterations $R_n$ satisfies:
 \begin{equation}
-    \mathbb{E}[R_n] \le \int_c^n \frac{1}{\mu(x)} dx
+    \mathbb{E}[R_n] \le \int_c^n \frac{1}{\mu(x)} \, \diff x.
+    \label{eq:m2m_kuw_integral}
 \end{equation}
-Setting $c = 1$ (by Lemma~\ref{lem:dfsa_terminal}) and $\mu(x) = x e^{-1}$, we evaluate the definite integral:
+Setting $c = 1$ (by Lemma~\ref{lem:dfsa_terminal}) and lower-bound drift $\mu(x) = x e^{-1}$ (from Equation~\eqref{eq:m2m_eti_bound}) yields:
 \begin{equation}
-    \mathbb{E}[R_n] \le \int_1^n \frac{e}{x} dx = e \ln n
+    \mathbb{E}[R_n] \le \int_1^n \frac{e}{x} \, \diff x = e \ln n,
+    \label{eq:m2m_kuw_eval}
 \end{equation}
-which completes the proof.
+completing the proof.
 \end{proof}
 
-\begin{theorem}[Geometric Backlog Decay \cite{george2018performance}]
+\begin{theorem}[\textbf{Geometric Backlog Decay} \cite{george2018performance}]
 \label{thm:dfsa_backlog_decay}
-For an initial population $n \gg 1$, the expected number of contending nodes $\mathbb{E}[N_i]$ in the $i$-th contention cycle decays geometrically:
+For a large initial population $n \gg 1$, the expected remaining backlog $\mathbb{E}[N_i]$ at the start of cycle $i \ge 1$ decays geometrically as:
 \begin{equation}
+    \mathbb{E}[N_i] \approx n \left( 1 - e^{-1} \right)^{i - 1},
     \label{eq:Ni_decay}
-    \mathbb{E}[N_i] \approx n \left( 1 - e^{-1} \right)^{i - 1}
 \end{equation}
-and the marginal probability $P_i$ that an individual node succeeds in round $i$ is:
+and the marginal probability $P_i$ that a tagged node resolves its packet specifically in cycle $i$ is:
 \begin{equation}
+    P_i \approx \left( 1 - e^{-1} \right)^{i - 1} e^{-1}.
     \label{eq:Pi_prob}
-    P_i \approx \left( 1 - e^{-1} \right)^{i - 1} e^{-1}
 \end{equation}
 \end{theorem}
-
-Theorem~\ref{thm:dfsa_backlog_decay} reveals that in each DFSA frame, approximately $36.8\%$ ($e^{-1}$) of all contending nodes succeed, while the remaining unserved backlog shrinks by a constant decay factor of $(1 - e^{-1}) \approx 0.632$.
+Theorem~\ref{thm:dfsa_backlog_decay} demonstrates that each DFSA frame clears approximately $36.8\%$ ($e^{-1}$) of active contenders, shrinking the unserved backlog by a constant factor of $(1 - e^{-1}) \approx 0.632$ per round.
 
 \subsection{Energy and Delay Modeling under IEEE 802.15.4 Physical Parameters}
-To evaluate practical energy efficiency, George and Venkatesh \cite{george2018performance} mapped the DFSA algorithm onto the standardized IEEE 802.15.4 physical layer model. A node transitions among five distinct operating states: Transmit ($P_{\mathrm{tx}}$), Receive ($P_{\mathrm{rx}}$), Standby ($P_{\mathrm{std}}$), Idle listening ($P_{\mathrm{idle}}$), and Sleep ($P_{\mathrm{sleep}}$).
+To quantify battery lifetime, George and Venkatesh \cite{george2018performance} mapped DFSA onto the IEEE 802.15.4 physical layer, where a node transitions among five transceiver power states: Transmit ($P_{\mathrm{tx}}$), Receive ($P_{\mathrm{rx}}$), Standby ($P_{\mathrm{std}}$), Idle listening ($P_{\mathrm{idle}}$), and Sleep ($P_{\mathrm{sleep}}$).
 
-Let $T_{\mathrm{slot}}$ denote slot duration, $T_{\mathrm{IFS}}$ the inter-frame space, and $T_{\mathrm{FBP}} = 2 N_i / R_D$ the feedback reception duration for data rate $R_D$. The energy consumed by a contending node in round $i$ choosing slot $k \in \{1, \dots, N_i\}$ is:
-\begin{equation}
-    E_{\mathrm{node}, i, N_i}^c = (k - 1) E_{\mathrm{std}} + E_{\mathrm{tx}} + (N_i - k) E_{\mathrm{sleep}} + N_i E_{\mathrm{FBPrx}} + 2 E_{\mathrm{IFS}}
-\end{equation}
-Averaging over the uniform distribution of $k \in \{1, \dots, N_i\}$ and substituting $\mathbb{E}[N_i]$ from Equation~\eqref{eq:Ni_decay}, the expected energy spent by a node during cycle $j$ prior to success evaluates to:
-\begin{equation}
-    \mathbb{E}[E_{\mathrm{node}, j}^c] = \frac{n(1 - e^{-1})^{j-1} - 1}{2} (E_{\mathrm{std}} + E_{\mathrm{sleep}}) + E_{\mathrm{tx}} + n(1 - e^{-1})^{j-1} E_{\mathrm{FBPrx}} + 2 E_{\mathrm{IFS}}
-\end{equation}
+Let $T_{\mathrm{slot}}$ denote the slot duration, $T_{\mathrm{IFS}}$ the Inter-Frame Space (IFS), and $T_{\mathrm{FBP}} = 2 N_i / R_D$ the FBP reception duration at physical data rate $R_D$ (bits/s), where $2 N_i$ feedback bits are transmitted per frame. The corresponding per-event energy terms are:
+\begin{itemize}
+    \item $E_{\mathrm{std}} = P_{\mathrm{std}} T_{\mathrm{slot}}$ and $E_{\mathrm{sleep}} = P_{\mathrm{sleep}} T_{\mathrm{slot}}$: per-slot energies consumed in standby and deep sleep modes, respectively.
+    \item $E_{\mathrm{tx}} = P_{\mathrm{tx}} T_{\mathrm{slot}}$: energy expended during an active packet transmission slot.
+    \item $E_{\mathrm{FBPrx}} = P_{\mathrm{rx}} (2 / R_D)$: energy consumed per 2-bit slot-feedback entry received in the FBP.
+    \item $E_{\mathrm{IFS}} = P_{\mathrm{idle}} T_{\mathrm{IFS}}$: idle listening energy during an inter-frame space.
+\end{itemize}
 
-For a node that has already succeeded, it remains in sleep mode during subsequent frames while periodically waking to receive the FBP:
+A contending node in round $i$ selecting slot $k \in \{1, \dots, N_i\}$ consumes total energy $E_{\mathrm{node}, i, N_i}^c$:
 \begin{equation}
-    \mathbb{E}[E_{\mathrm{node}, j}^s] = n (1 - e^{-1})^{j-1} (E_{\mathrm{sleep}} + E_{\mathrm{FBPrx}}) + 2 E_{\mathrm{IFS}}
+    E_{\mathrm{node}, i, N_i}^c = (k - 1) E_{\mathrm{std}} + E_{\mathrm{tx}} + (N_i - k) E_{\mathrm{sleep}} + N_i E_{\mathrm{FBPrx}} + 2 E_{\mathrm{IFS}}.
+    \label{eq:m2m_node_energy_active}
 \end{equation}
+Averaging over the uniform slot index $k \in \{1, \dots, N_i\}$ and substituting $\mathbb{E}[N_j] \approx n (1 - e^{-1})^{j-1}$ from Equation~\eqref{eq:Ni_decay}, the expected energy expended by a contending node in cycle $j$ prior to success is:
+\begin{equation}
+\begin{aligned}
+    \mathbb{E}[E_{\mathrm{node}, j}^c] &= \frac{n(1 - e^{-1})^{j-1} - 1}{2} (E_{\mathrm{std}} + E_{\mathrm{sleep}}) + E_{\mathrm{tx}} \\
+    &\quad + n(1 - e^{-1})^{j-1} E_{\mathrm{FBPrx}} + 2 E_{\mathrm{IFS}}.
+\end{aligned}
+\label{eq:m2m_node_energy_avg_active}
+\end{equation}
+Once a node succeeds, it remains in sleep mode throughout subsequent frames $j$ of the DCR while waking periodically solely to decode the FBP:
+\begin{equation}
+    \mathbb{E}[E_{\mathrm{node}, j}^s] = n (1 - e^{-1})^{j-1} (E_{\mathrm{sleep}} + E_{\mathrm{FBPrx}}) + 2 E_{\mathrm{IFS}},
+    \label{eq:m2m_node_energy_avg_sleep}
+\end{equation}
+where $\mathbb{E}[E_{\mathrm{node}, j}^s]$ is the expected per-cycle energy consumption of an already-succeeded node.
 
 \subsection{Throughput Lower Bound}
-The system throughput $\mathrm{TP}$ is defined as the ratio of successfully transmitted payload bits to the total average duration of a DCR, $L_{\mathrm{DCR}}$:
+The aggregate system Throughput ($\mathrm{TP}$) in bits per second is defined as the ratio of successfully transmitted payload bits across $n$ nodes to the expected total DCR duration $L_{\mathrm{DCR}}$:
 \begin{equation}
-    \mathrm{TP} = \frac{8 n P_D}{L_{\mathrm{DCR}}}
+    \mathrm{TP} = \frac{8 n P_D}{L_{\mathrm{DCR}}},
+    \label{eq:m2m_tp_def}
 \end{equation}
-where $P_D$ is the payload size in bytes. The expected DCR duration is:
+where $P_D$ is the packet payload size in bytes ($8 P_D$ bits per packet). Summing slot, feedback, and inter-frame durations across all cycles gives the expected DCR duration $L_{\mathrm{DCR}}$:
 \begin{equation}
-    L_{\mathrm{DCR}} = \sum_{i=1}^\infty \mathbb{E}[N_i] (T_{\mathrm{slot}} + T_{\mathrm{FBP}}) + \mathbb{E}[R_n] \cdot 2 T_{\mathrm{IFS}}
+    L_{\mathrm{DCR}} = \sum_{i=1}^\infty \mathbb{E}[N_i] (T_{\mathrm{slot}} + T_{\mathrm{FBP}}) + \mathbb{E}[R_n] \cdot 2 T_{\mathrm{IFS}},
+    \label{eq:m2m_ldcr_sum}
 \end{equation}
-Summing the geometric series $\sum_{i=1}^\infty n(1 - e^{-1})^{i-1} = n e$ and applying the KUW bound $\mathbb{E}[R_n] \le e \ln n$, George and Venkatesh derived the fundamental **closed-form throughput lower bound**:
+where $T_{\mathrm{slot}}$ is slot duration, $T_{\mathrm{FBP}}$ is the per-slot FBP signaling time ($2 / R_D$), and $T_{\mathrm{IFS}}$ is the inter-frame space. Evaluating the geometric series $\sum_{i=1}^\infty n(1 - e^{-1})^{i-1} = n e$ and applying Theorem~\ref{thm:dfsa_Rn_bound} ($\mathbb{E}[R_n] \le e \ln n$) yields the \textbf{closed-form throughput lower bound} \cite{george2018performance}:
 \begin{equation}
+    \mathrm{TP} \ge \frac{8 n P_D}{n e (T_{\mathrm{slot}} + T_{\mathrm{FBP}}) + 2 e T_{\mathrm{IFS}} \ln n}.
     \label{eq:dfsa_tp_bound}
-    \mathrm{TP} \ge \frac{8 n P_D}{n e (T_{\mathrm{slot}} + T_{\mathrm{FBP}}) + 2 e T_{\mathrm{IFS}} \ln n}
 \end{equation}
-For large node populations $n$, the logarithmic signaling overhead becomes negligible, and the asymptotic throughput converges to:
+In the asymptotic regime ($n \to \infty$), the logarithmic IFS overhead vanishes relative to linear data transmission time, converging to:
 \begin{equation}
-    \lim_{n \to \infty} \mathrm{TP} = \frac{8 P_D}{e (T_{\mathrm{slot}} + T_{\mathrm{FBP}})} \approx \frac{1}{e} \cdot \frac{8 P_D}{T_{\mathrm{slot}}} \approx 0.368 \cdot R_D
+    \lim_{n \to \infty} \mathrm{TP} = \frac{8 P_D}{e (T_{\mathrm{slot}} + T_{\mathrm{FBP}})} \approx \frac{1}{e} \cdot \frac{8 P_D}{T_{\mathrm{slot}}} \approx 0.368 \, R_D,
+    \label{eq:m2m_tp_asymp}
 \end{equation}
-which represents the absolute theoretical maximum of single-packet reception ALOHA protocols.
+confirming the fundamental $1/e$ single-packet reception capacity ceiling.
 
----
+\subsection{Example: DCR Duration, Backlog Decay, and Throughput in IEEE 802.15.4 DFSA}
+\label{subsec:m2m_dfsa_example}
+
+\begin{example}[\textbf{DFSA Performance Analysis for $n = 200$ Smart Meters}]
+Consider an IEEE 802.15.4 capillary M2M DCN serving $n = 200$ smart utility meters at physical data rate $R_D = 250~\text{kbps}$. Each packet carries $P_D = 50~\text{bytes}$ ($400~\text{bits}$), slot duration is $T_{\mathrm{slot}} = 1.6~\text{ms}$, inter-frame spacing is $T_{\mathrm{IFS}} = 0.192~\text{ms}$, and per-slot FBP overhead is $T_{\mathrm{FBP}} = 2 / (250 \times 10^3) = 8~\mu\text{s} = 0.008~\text{ms}$.
+
+\begin{enumerate}
+    \item \textbf{Stopping-Time Upper Bound:}
+    From Theorem~\ref{thm:dfsa_Rn_bound} (Equation~\eqref{eq:Rn_upper_bound}), the expected number of contention frames to clear all $200$ nodes is bounded by:
+    \begin{equation}
+        \mathbb{E}[R_{200}] \le e \ln(200) \approx 2.7183 \times 5.2983 \approx 14.40~\text{cycles}.
+        \label{eq:m2m_ex1_rn}
+    \end{equation}
+    
+    \item \textbf{Geometric Backlog Evolution:}
+    From Theorem~\ref{thm:dfsa_backlog_decay} (Equation~\eqref{eq:Ni_decay}), the expected contending backlog across the first three contention frames shrinks as:
+    \begin{align}
+        \mathbb{E}[N_1] &= 200~\text{nodes}, \label{eq:m2m_ex1_n1} \\
+        \mathbb{E}[N_2] &\approx 200 (1 - 0.3679) = 126.4~\text{nodes}, \label{eq:m2m_ex1_n2} \\
+        \mathbb{E}[N_3] &\approx 200 (1 - 0.3679)^2 \approx 79.9~\text{nodes}. \label{eq:m2m_ex1_n3}
+    \end{align}
+    Approximately $120$ meters finish within the first two contention frames.
+    
+    \item \textbf{Closed-Form Throughput Lower Bound:}
+    From Equation~\eqref{eq:dfsa_tp_bound}:
+    \begin{align}
+        \text{Total Payload} &= 8 \times 200 \times 50 = 80{,}000~\text{bits}, \label{eq:m2m_ex1_bits} \\
+        L_{\mathrm{DCR}} &\le 200 \times 2.7183 \times (1.6 + 0.008) + 2 \times 2.7183 \times 0.192 \times 5.2983 \nonumber \\
+        &\approx 874.20~\text{ms} + 5.53~\text{ms} = 879.73~\text{ms}. \label{eq:m2m_ex1_ldcr}
+    \end{align}
+    Hence, the net guaranteed network throughput is:
+    \begin{equation}
+        \mathrm{TP} \ge \frac{80{,}000~\text{bits}}{0.87973~\text{s}} \approx 90.94~\text{kbps},
+        \label{eq:m2m_ex1_tp}
+    \end{equation}
+    representing $36.38\%$ of the raw $250~\text{kbps}$ physical rate—close to the $36.79\%$ asymptotic limit despite distributed control overhead.
+\end{enumerate}
+\end{example}
 
 \section{Multi-Packet Reception Dynamic Frame-Slotted ALOHA (MPR-DFSA)}
 \label{sec:mpr_dfsa}
 
-While classical DFSA maximizes single-packet throughput ($1/e \approx 0.368$), massive IoT deployments require substantially higher capacities. By incorporating physical-layer **Multi-Packet Reception (MPR)** techniques—such as multi-user MIMO beamforming, successive interference cancellation (SIC), or power-domain capture—a base station can decode up to $K \ge 2$ simultaneously colliding packets in the same time-frequency slot.
-
-To exploit physical-layer MPR at the MAC layer, George and Venkatesh \cite{george2020multipacket} developed the **MPR-DFSA protocol**.
+While classical Single-Packet Reception (SPR) DFSA cannot exceed $1/e \approx 0.368$ packets per slot, hyper-dense IoT cells require significantly greater capacity. By equipping the Data Collector with physical-layer \textbf{Multi-Packet Reception (MPR)}—via Multi-User Multiple-Input Multiple-Output (MU-MIMO), Successive Interference Cancellation (SIC), or power-domain capture—the receiver can simultaneously resolve up to $K \ge 2$ colliding packets in a single slot. George and Venkatesh \cite{george2020multipacket} developed and analytically bounded the \textbf{MPR-DFSA protocol}.
 
 \subsection{MPR-DFSA Protocol Mechanism}
-Consider an M2M data collection network where the Data Collector (DC) possesses an MPR decoding threshold $K$:
+Under an ideal $K$-MPR channel at the Data Collector:
 \begin{itemize}
-    \item If $j \le K$ nodes transmit concurrently in a given slot, all $j$ packets are decoded successfully without loss.
-    \item If $j > K$ nodes transmit concurrently, collision occurs, and all packets in that slot fail.
+    \item If $j \le K$ nodes transmit in the same slot, all $j$ packets are decoded without error.
+    \item If $j > K$ nodes transmit concurrently, destructive interference overwhelms the receiver and all $j$ packets fail.
 \end{itemize}
-
-The operational workflow of MPR-DFSA is illustrated in Figures~\ref{fig:mpr_dfsa_working} and \ref{fig:mpr_dfsa_seq_dia}.
+Figures~\ref{fig:mpr_dfsa_working} and \ref{fig:mpr_dfsa_seq_dia} illustrate concurrent multi-packet decoding and frame adaptation in MPR-DFSA (where individual contention frames are denoted as Data Collection Frames, DCFs).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/MPR_DFSA_K2_002.pdf}
-    \caption{The working of MPR-DFSA MAC protocol with MPR threshold $K = 2$ \cite{george2020multipacket}. Nodes 3 and 5 transmit concurrently in slot 1 of DCF 2, but both succeed due to MPR capability.}
+    \includegraphics[width=0.80\linewidth]{figures/MPR_DFSA_K2_002.pdf}
+    \caption{Operational timeline of MPR-DFSA with MPR threshold $K = 2$ \cite{george2020multipacket}. Nodes 3 and 5 transmit simultaneously in slot 1 of DCF~2 and are both decoded successfully.}
     \label{fig:mpr_dfsa_working}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/seq_dia.pdf}
-    \caption{Sequence diagram illustrating execution of MPR-DFSA algorithm for $n = 20$ nodes and MPR threshold $K = 3$ across successive Data Collection Frames (DCFs) \cite{george2020multipacket}.}
+    \includegraphics[width=0.85\linewidth]{figures/seq_dia.pdf}
+    \caption{Sequence diagram of MPR-DFSA execution for $n = 20$ nodes and $K = 3$ across successive Data Collection Frames (DCFs) \cite{george2020multipacket}.}
     \label{fig:mpr_dfsa_seq_dia}
 \end{figure}
 
 \subsection{Optimal Frame Scaling Factor $\beta_K$ and Bounds}
-In classical DFSA ($K = 1$), throughput is maximized when frame length equals the contending population: $m_i = n_i$. In an MPR-enabled system ($K \ge 2$), because each slot can accommodate up to $K$ concurrent packets, sizing the frame as $m_i = n_i$ results in under-utilized slots.
-
-Instead, the optimal frame length must scale as a fraction of the contending population:
+In classical SPR DFSA ($K = 1$), peak throughput requires setting frame length equal to active backlog ($m_i = n_i$). In an MPR system ($K \ge 2$), sizing $m_i = n_i$ severely under-utilizes slots because each slot can decode $K$ packets simultaneously. Instead, the optimal frame length $m_{i, K}$ in cycle $i$ scales down by a fraction $\beta_K \in (0, 1]$ of the remaining contenders $n_{i, K}$:
 \begin{equation}
-    m_{i, K} = \left\lceil \beta_K n_{i, K} \right\rceil
+    m_{i, K} = \left\lceil \beta_K n_{i, K} \right\rceil,
+    \label{eq:m2m_mpr_frame_size}
 \end{equation}
-where $\beta_K \in (0, 1]$ is the **optimal frame scaling factor** for MPR threshold $K$.
+where $\beta_K$ is the \textbf{optimal frame scaling factor} for MPR capability $K$. George and Venkatesh \cite{george2020multipacket} established strict analytical bounds on $\beta_K$:
 
-George and Venkatesh \cite{george2020multipacket} established rigorous bounds on $\beta_K$:
-\begin{lemma}[Bounds on Optimal Scaling Factor $\beta_K$ \cite{george2020multipacket}]
+\begin{lemma}[\textbf{Bounds on Optimal Scaling Factor $\beta_K$} \cite{george2020multipacket}]
 \label{lem:beta_K_bounds}
-For an M2M data collection network with MPR threshold $K$, the optimal frame scaling factor $\beta_K$ satisfies:
+For an M2M data collection network with MPR capability $K \ge 1$, the throughput-maximizing frame scaling factor $\beta_K$ satisfies:
 \begin{equation}
+    \frac{1}{K} < \beta_K < \frac{1}{(K!)^{1/K}}.
     \label{eq:beta_K_bounds}
-    \frac{1}{K} < \beta_K < \frac{1}{(K!)^{1/K}}
 \end{equation}
 \end{lemma}
 
-For representative values of MPR threshold $K$, the optimal scaling factors and corresponding parameters are tabulated in Table~\ref{tab:mpr_scaling_params}.
+Representative values of optimal scaling $\beta_K$, individual attempt success probability $B_K$, and peak normalized throughput $\mathrm{TP}_K^*$ (in packets/slot) are listed in Table~\ref{tab:mpr_scaling_params}.
 
 \begin{table}[htbp]
 \centering
-\caption{Optimal Frame Scaling Parameters for MPR-DFSA Networks \cite{george2020multipacket}}
+\caption{Optimal Frame Scaling Parameters for MPR-DFSA Networks \cite{george2020multipacket}.}
 \label{tab:mpr_scaling_params}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{ccccc}
 \toprule
-\textbf{MPR Threshold $K$} & \textbf{Optimal Scaling $\beta_K$} & \textbf{Success Prob. $B_K$} & \textbf{Peak Throughput $\mathrm{TP}_K^*$} & \textbf{Throughput Gain over SPR} \\
+\textbf{MPR Threshold $K$} & \textbf{Optimal Scaling $\beta_K$} & \textbf{Success Prob. $B_K$} & \textbf{Peak Throughput $\mathrm{TP}_K^*$} & \textbf{Gain over SPR} \\
 \midrule
 1 (SPR) & $1.0000$ & $0.3679$ ($e^{-1}$) & $0.3679$ & $1.00\times$ (Baseline) \\
 2 & $0.5820$ & $0.4881$ & $0.8386$ & $2.28\times$ \\
@@ -211,60 +262,95 @@ For representative values of MPR threshold $K$, the optimal scaling factors and 
 4 & $0.3180$ & $0.6231$ & $1.9594$ & $5.33\times$ \\
 5 & $0.2590$ & $0.6687$ & $2.5818$ & $7.02\times$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Transmission Success Probability and Backlog Dynamics}
-Let $B_K$ denote the probability that an individual node's transmission attempt in a frame of size $m_i = \beta_K n_i$ succeeds. Success occurs if at most $K - 1$ other nodes choose the same slot:
+Let $B_K$ denote the probability that a tagged node's transmission succeeds in a frame of length $m_i = \beta_K n_i$. Success occurs when at most $K - 1$ of the remaining $n_i - 1$ contending nodes select the same slot:
 \begin{equation}
-    B_K = \sum_{j=0}^{K-1} \binom{n_i - 1}{j} \left( \frac{1}{m_i} \right)^j \left( 1 - \frac{1}{m_i} \right)^{n_i - j - 1}
+    B_K = \sum_{j=0}^{K-1} \binom{n_i - 1}{j} \left( \frac{1}{m_i} \right)^j \left( 1 - \frac{1}{m_i} \right)^{n_i - j - 1},
+    \label{eq:m2m_bk_binomial}
 \end{equation}
-Applying the Poisson limit approximation $(1 - 1/m_i)^{n_i} \approx e^{-n_i / m_i} = e^{-1/\beta_K}$ and $\binom{n_i - 1}{j} (1/m_i)^j \approx \frac{1}{j! \beta_K^j}$, the success probability $B_K$ simplifies to an invariant constant independent of backlog size $n_i$:
+where $j$ counts the number of co-slot interfering nodes. Using the Poisson limit $(1 - 1/m_i)^{n_i} \approx e^{-n_i / m_i} = e^{-1/\beta_K}$ and $\binom{n_i - 1}{j} (1/m_i)^j \approx \frac{1}{j! \beta_K^j}$ for large $n_i$, $B_K$ simplifies to an invariant constant independent of $n_i$:
 \begin{equation}
+    B_K = \sum_{j=0}^{K-1} \frac{1}{j! \, \beta_K^j} \exp\left( -\frac{1}{\beta_K} \right).
     \label{eq:BK_formula}
-    B_K = \sum_{j=0}^{K-1} \frac{1}{j! \beta_K^j} \exp\left( -\frac{1}{\beta_K} \right)
 \end{equation}
 
-From Equation~\eqref{eq:BK_formula}, the following operational properties are established:
+Equation~\eqref{eq:BK_formula} yields three fundamental performance laws for MPR-DFSA:
 \begin{itemize}
-    \item \textbf{Single-Node Resolution Probability:} The probability $P_{i, K}$ that a node resolves its packet precisely in the $i$-th iteration is:
+    \item \textbf{Single-Node Resolution Probability:} The probability $P_{i, K}$ that a node succeeds in iteration $i$ is:
     \begin{equation}
-        P_{i, K} = (1 - B_K)^{i - 1} B_K
+        P_{i, K} = (1 - B_K)^{i - 1} B_K.
+        \label{eq:m2m_pik}
     \end{equation}
-    \item \textbf{Backlog Shrinkage Rate:} The remaining contending population in iteration $i$ is:
+    \item \textbf{Backlog Shrinkage Rate:} The expected unserved backlog $\mathbb{E}[N_{i, K}]$ entering iteration $i$ starting from initial population $n$ is:
     \begin{equation}
-        \mathbb{E}[N_{i, K}] \approx n (1 - B_K)^{i - 1}
+        \mathbb{E}[N_{i, K}] \approx n (1 - B_K)^{i - 1}.
+        \label{eq:m2m_nik_decay}
     \end{equation}
-    As shown in Table~\ref{tab:mpr_scaling_params}, while classical DFSA leaves $63.2\%$ of nodes unserved per cycle ($1 - B_1 = 0.632$), an MPR threshold of $K = 4$ slashes the residual unserved ratio to just $37.7\%$ ($1 - B_4 = 0.377$).
-    \item \textbf{KUW Stopping Time Bound:} The expected number of iterations $R_{n, K}$ to clear all $n$ nodes satisfies:
+    While SPR ($K = 1$) leaves $63.2\%$ of nodes unserved per cycle, $K = 4$ MPR reduces the residual unserved fraction to just $37.7\%$.
+    \item \textbf{KUW Stopping-Time Bound:} Applying the KUW inequality down to terminal threshold $K$, the expected total resolution cycles $R_{n, K}$ satisfies \cite{george2020multipacket}:
     \begin{equation}
+        \mathbb{E}[R_{n, K}] \le \frac{1}{B_K} \ln\left( \frac{n}{K} \right).
         \label{eq:RnK_kuw_bound}
-        \mathbb{E}[R_{n, K}] \le \frac{1}{B_K} \ln\left( \frac{n}{K} \right)
     \end{equation}
 \end{itemize}
 
 \subsection{Asymptotic Throughput and Energy Conservation}
-The average length of a DCR in units of slots is:
+The total expected duration $L_{\mathrm{DCR}, K}$ of a DCR in units of slots under $K$-MPR is obtained by summing scaled frame lengths across cycles:
 \begin{equation}
-    L_{\mathrm{DCR}, K} = \sum_{i=1}^\infty \beta_K \mathbb{E}[N_{i, K}] = \beta_K n \sum_{i=1}^\infty (1 - B_K)^{i - 1} = \frac{\beta_K n}{B_K}
+    L_{\mathrm{DCR}, K} = \sum_{i=1}^\infty \beta_K \mathbb{E}[N_{i, K}] = \beta_K n \sum_{i=1}^\infty (1 - B_K)^{i - 1} = \frac{\beta_K n}{B_K},
+    \label{eq:m2m_ldcr_k}
 \end{equation}
-The asymptotic per-slot throughput $\mathrm{TP}_K^*$ evaluates to:
+where $n$ is the initial contending population. The asymptotic normalized throughput $\mathrm{TP}_K^*$ (packets successfully decoded per slot) evaluates to:
 \begin{equation}
+    \mathrm{TP}_K^* = \frac{n}{L_{\mathrm{DCR}, K}} = \frac{B_K}{\beta_K}.
     \label{eq:mpr_tp_peak}
-    \mathrm{TP}_K^* = \frac{n}{L_{\mathrm{DCR}, K}} = \frac{B_K}{\beta_K}
 \end{equation}
-As documented in Table~\ref{tab:mpr_scaling_params}, increasing the physical-layer MPR threshold from $K = 1$ to $K = 4$ boosts system throughput from $0.368$ to $1.959\text{~packets/slot}$—a super-linear gain of **$5.33\times$**.
+As seen in Table~\ref{tab:mpr_scaling_params}, upgrading from $K = 1$ to $K = 4$ elevates throughput from $0.3679$ to $1.9594~\text{packets/slot}$—a super-linear gain of \textbf{$5.33\times$}. Moreover, compressing frame lengths ($m_{i, K} = \beta_K n_i$) and cutting resolution cycles (Equation~\eqref{eq:RnK_kuw_bound}) reduces device active duty cycles by up to $78\%$, supporting multi-decade battery operation \cite{george2020multipacket}.
 
-Furthermore, because contending nodes resolve their packets in substantially fewer cycles (Equation~\eqref{eq:RnK_kuw_bound}) and frames are substantially shorter ($m_{i, K} = \beta_K n_i$), transceiver active duty cycles are slashed by up to $78\%$, enabling multi-decade battery life for subterranean and deep-indoor IoT utility sensors \cite{george2020multipacket}.
+\subsection{Example: Throughput Multiplication and Stopping-Time Compression in 4-MPR DFSA}
+\label{subsec:m2m_mpr_example}
 
+\begin{example}[\textbf{Comparison of Classical DFSA vs. 4-MPR DFSA for $n = 500$ Nodes}]
+Consider a dense agricultural sensor DCN with $n = 500$ nodes. We compare baseline SPR DFSA ($K = 1$) against 4-MPR DFSA ($K = 4$) using the optimal scaling parameters from Table~\ref{tab:mpr_scaling_params} ($\beta_1 = 1.0, B_1 = 0.3679$; $\beta_4 = 0.3180, B_4 = 0.6231$).
 
+\begin{enumerate}
+    \item \textbf{Scaling Bounds Verification (Lemma~\ref{lem:beta_K_bounds}):}
+    For $K = 4$, Lemma~\ref{lem:beta_K_bounds} predicts:
+    \begin{equation}
+        \frac{1}{4} < \beta_4 < \frac{1}{(24)^{1/4}} \implies 0.2500 < \beta_4 < 0.4518.
+        \label{eq:m2m_ex2_bounds}
+    \end{equation}
+    The exact numerical optimum $\beta_4 = 0.3180$ falls squarely inside the analytical bounds.
+    
+    \item \textbf{Initial Frame Length and Stopping Time:}
+    From Equations~\eqref{eq:m2m_mpr_frame_size} and \eqref{eq:RnK_kuw_bound}:
+    \begin{align}
+        m_{1, 1} &= \lceil 1.0 \times 500 \rceil = 500~\text{slots}, & \mathbb{E}[R_{500, 1}] &\le \frac{\ln(500)}{0.3679} \approx 16.89~\text{cycles}, \label{eq:m2m_ex2_k1} \\
+        m_{1, 4} &= \lceil 0.3180 \times 500 \rceil = 159~\text{slots}, & \mathbb{E}[R_{500, 4}] &\le \frac{\ln(500/4)}{0.6231} \approx 7.75~\text{cycles}. \label{eq:m2m_ex2_k4}
+    \end{align}
+    MPR cuts the initial frame duration by $68.2\%$ and slashes total resolution cycles by more than half.
+    
+    \item \textbf{Expected DCR Length and Throughput:}
+    From Equations~\eqref{eq:m2m_ldcr_k} and \eqref{eq:mpr_tp_peak}:
+    \begin{align}
+        L_{\mathrm{DCR}, 1} &= \frac{1.0 \times 500}{0.3679} \approx 1359.1~\text{slots}, & \mathrm{TP}_1^* &= \frac{500}{1359.1} = 0.3679~\text{pkts/slot}, \label{eq:m2m_ex2_tp1} \\
+        L_{\mathrm{DCR}, 4} &= \frac{0.3180 \times 500}{0.6231} \approx 255.2~\text{slots}, & \mathrm{TP}_4^* &= \frac{500}{255.2} = 1.9594~\text{pkts/slot}. \label{eq:m2m_ex2_tp4}
+    \end{align}
+    Consequently, 4-MPR clears all $500$ sensors in $255.2$ slots instead of $1359.1$ slots, delivering a $5.33\times$ speedup in collection time and throughput.
+\end{enumerate}
+\end{example}
 
-\section{Conclusions}
+\section{Chapter Summary}
 \label{sec:m2m_summary}
 
-This chapter synthesized medium access control protocols for machine-to-machine and personal area networks:
-\begin{enumerate}
-    \item \textbf{DFSA Algorithm Bounds:} By leveraging the Karp-Upfal-Wigderson inequality, the average duration of a Data Collection Round was proven to satisfy $\mathbb{E}[R_n] \le e \ln n$, with backlog decaying geometrically as $\mathbb{E}[N_i] \approx n(1-e^{-1})^{i-1}$, establishing the fundamental throughput lower bound $\mathrm{TP} \ge \frac{8 n P_D}{n e(T_{\mathrm{slot}} + T_{\mathrm{FBP}}) + 2e T_{\mathrm{IFS}} \ln n}$ \cite{george2018performance}.
-    \item \textbf{MPR-DFSA Optimization:} Sizing contention frames using the optimal scaling factor $\beta_K$ ($\frac{1}{K} < \beta_K < \frac{1}{(K!)^{1/K}}$) enables physical-layer multi-packet reception to achieve super-linear throughput gains ($5.33\times$ at $K=4$) while reducing device energy consumption by over $75\%$ \cite{george2020multipacket}.
-   
-\end{enumerate}
+This chapter investigated medium access control protocols engineered for high-density, energy-constrained Machine-to-Machine (M2M) data collection networks:
+\begin{itemize}
+    \item \textbf{DFSA Bounds and Backlog Decay:} Modeling Dynamic Frame-Slotted ALOHA via the Karp-Upfal-Wigderson (KUW) inequality established the stopping-time bound $\mathbb{E}[R_n] \le e \ln n$, geometric backlog decay $\mathbb{E}[N_i] \approx n(1 - e^{-1})^{i-1}$, and the closed-form IEEE 802.15.4 throughput lower bound converging to $e^{-1} \approx 0.368$ \cite{george2018performance}.
+    \item \textbf{MPR-DFSA Optimization:} Sizing contention frames proportionally by optimal scaling factor $\beta_K \in (1/K, (K!)^{-1/K})$ enables physical-layer multi-packet reception to deliver super-linear throughput gains ($5.33\times$ at $K = 4$) while reducing sensor active radio duty cycles by over $75\%$ \cite{george2020multipacket}.
+\end{itemize}
+
+While M2M protocols coordinate dense, homogeneous sensor nodes sharing dedicated spectrum, growing RF congestion forces secondary devices to share licensed frequency bands opportunistically. In Chapter~\ref{sec:chapter6}, we examine Cognitive Radio Networks, focusing on dynamic spectrum access, spectrum sensing, and opportunistic MAC protocols.
