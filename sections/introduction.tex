@@ -803,7 +803,18 @@ The Laplace transform of the interference, $\mathcal{L}_I(s) = \mathbb{E}[e^{-sI
     \label{eq:interference_laplace}
 \end{equation}
 
-This chapter has provided an overview of the foundational mathematical preliminaries, stochastic modeling tools, Markov chains, queueing formulations, and spatial geometry techniques required for the analytical modeling and performance evaluation of wireless networks and MAC protocols.
+\section{Chapter Summary}
+\label{sec:math_prelim_summary}
+
+This chapter has established the foundational mathematical, stochastic, and analytical toolkit required for modeling and evaluating wireless Medium Access Control (MAC) protocols throughout this monograph:
+\begin{itemize}
+    \item We reviewed discrete and continuous probability theory, including characteristic functions, Moment Generating Functions (MGFs), Laplace-Stieltjes Transforms (LSTs), and order statistics, which underpin interference and packet-capture analysis.
+    \item We formulated Discrete-Time Markov Chains (DTMCs), Continuous-Time Markov Chains (CTMCs), and renewal-reward processes, providing the exact mathematical machinery used to derive steady-state backoff distributions and saturation throughput.
+    \item We introduced classical and priority queueing systems ($M/M/1$, $M/G/1$, and $G/G/1$) alongside fixed-point and fluid-limit approximations for analyzing large-scale coupled contention networks.
+    \item Finally, we presented the fundamentals of stochastic geometry—spatial Poisson Point Processes (PPPs), Campbell's theorem, and Probability Generating Functionals (PGFLs)—to characterize aggregate interference and coverage probability in spatially random wireless topologies.
+\end{itemize}
+
+Equipped with these mathematical preliminaries, Chapter~\ref{sec:chapter_wlan} examines the Medium Access Control (MAC) architectures of Wireless Local Area Networks (WLANs), tracing the evolution from the IEEE 802.11 Distributed Coordination Function (DCF) to Quality of Service (QoS) differentiation in IEEE 802.11e and directional 60~GHz millimeter-wave protocols in IEEE 802.11ad.
 
 \chapter{Wireless Local Area Networks MAC Protocols: IEEE 802.11, 802.11e, and 802.11ad}
 \label{sec:chapter_wlan}

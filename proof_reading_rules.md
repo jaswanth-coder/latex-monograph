@@ -70,7 +70,14 @@ All visual and mathematical elements must strictly respect the page margins (`\l
 
 ---
 
-## 8. Build Verification & Repository Hygiene
+## 8. Mandatory Chapter Summary Verification
+- **Presence Check:** Every chapter MUST conclude with a dedicated `\section{Chapter Summary}` (with a unique `\label{sec:..._summary}`). Verify that no chapter is missing its summary section.
+- **Synthesis of Contributions:** Summarize the chapter's main analytical frameworks, mathematical models, protocol mechanisms, and numerical insights concisely.
+- **Forward Transition:** End with a forward-looking transition paragraph that introduces the next chapter and references its exact LaTeX label (`\ref{...}`), verifying during compilation that zero undefined reference warnings occur.
+
+---
+
+## 9. Build Verification & Repository Hygiene
 - Compile using `pdflatex` through multiple passes to ensure table of contents, citations, and cross-references resolve with 0 errors.
-- Check `main.log` to confirm no severe `Overfull \hbox` remains in the processed chapters.
+- Check `main.log` to confirm no severe `Overfull \hbox` or undefined reference warnings remain in the processed chapters.
 - Commit clean, descriptive messages to Git and push updates to GitHub.
