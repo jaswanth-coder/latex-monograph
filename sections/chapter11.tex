@@ -1,45 +1,107 @@
 \chapter{Application of Game Theory to Wireless Networking}
 \label{sec:chapter11}
 
-In modern wireless networks, autonomous network entities---such as mobile user equipments (UEs), wireless local area network (WLAN) stations, and small cell base stations---frequently compete for shared, scarce radio resources. Centralized coordination of massive numbers of distributed nodes incurs severe signaling overhead, latency penalties, and scalability bottlenecks. Consequently, decentralized and distributed decision-making frameworks are essential.
+In modern wireless networks, autonomous network entities---such as mobile
+User Equipment (UE) terminals, Wireless Local Area Network (WLAN) stations,
+and small-cell Base Stations (BSs)---frequently compete for shared, scarce
+radio resources. Centralized coordination of massive numbers of distributed
+nodes incurs severe signaling overhead, latency penalties, and scalability
+bottlenecks. Consequently, decentralized and distributed decision-making
+frameworks are essential.
 
-Game theory provides a rigorous mathematical framework for modeling and analyzing strategic interactions among independent, rational decision-makers. In these formulations, each node acts as a player seeking to maximize its individual performance objective (utility function), taking into account the anticipated actions of competing nodes. A classical problem in networking is to design efficient techniques for fair allocation of scarce resources (such as spectrum, power, and computing capacity) among contenders. In particular, the use of game theory in addressing resource allocation issues in wireless networks (e.g., congestion control, power control, medium access control, routing, and mobile edge computing) has grown significantly.
+Game theory provides a rigorous mathematical framework for modeling and
+analyzing strategic interactions among independent, rational
+decision-makers. In these formulations, each node acts as a player seeking
+to maximize its individual performance objective (utility function) while
+taking into account the anticipated actions of competing nodes. A classical
+problem in networking is designing efficient mechanisms for fair allocation
+of scarce resources---such as spectrum, power, and computing capacity---among
+contenders. In particular, game theory has been widely applied to wireless
+congestion control, power control, Medium Access Control (MAC), routing,
+and mobile edge computing.
 
-Recently, non-conventional game-theoretic models (such as Minority Games) have attracted significant attention to overcome several practical limitations of conventional game models in large-scale networks, including:
+Recently, non-conventional game-theoretic models such as the Minority Game
+(MG) have attracted significant attention for overcoming key practical
+limitations of classical complete-information game models in large-scale
+networks, namely:
 \begin{enumerate}
-    \item[(a)] excessive signaling overhead related to data exchange between players,
-    \item[(b)] high energy consumption due to computational complexity,
-    \item[(c)] idealized assumptions of complete rationality among distributed players, and
-    \item[(d)] theoretical complexity in characterizing large equilibrium sets.
+    \item[(a)] excessive signaling overhead for exchanging state information
+    among players,
+    \item[(b)] high energy consumption driven by centralized or iterative
+    computational complexity,
+    \item[(c)] idealized assumptions of complete rationality among distributed
+    nodes, and
+    \item[(d)] theoretical complexity in characterizing and selecting among
+    large equilibrium sets.
 \end{enumerate}
 
-This chapter explores game-theoretic modeling in wireless communications, focusing on non-cooperative games, the minority game framework for mobile data offloading, and distributed contention control.
+This chapter presents game-theoretic modeling in wireless communications,
+focusing on strategic-form non-cooperative games and pricing mechanisms
+(Section~\ref{sec:gt_modeling}), the MG framework with exponential learning
+for mobile data offloading (Section~\ref{sec:minority_game_offloading}), and
+distributed contention-window and power-control games
+(Section~\ref{sec:noncoop_contention_power}).
 
 % ============================================================
 \section{Game-Theoretic Modeling in Wireless Networks}
 \label{sec:gt_modeling}
 % ============================================================
 
-\subsection{Strategic Form Games and Nash Equilibrium}
-A strategic (normal) form game is formally defined by the triplet $\mathcal{G} = (\mathcal{N}, \{\mathcal{S}_i\}_{i \in \mathcal{N}}, \{u_i\}_{i \in \mathcal{N}})$, where:
+\subsection{Strategic-Form Games and Nash Equilibrium}
+\label{subsec:strategic_form_games}
+A strategic-form (normal-form) game is formally defined by the triplet
+$\mathcal{G} = (\mathcal{N}, \{\mathcal{S}_i\}_{i \in \mathcal{N}},
+\{u_i\}_{i \in \mathcal{N}})$, where:
 \begin{itemize}
-    \item $\mathcal{N} = \{1, 2, \dots, N\}$ is the finite set of participating players (e.g., contending stations or mobile devices).
-    \item $\mathcal{S}_i$ denotes the strategy set (action space) available to player $i$. An action profile is represented as $\mathbf{s} = (s_i, \mathbf{s}_{-i}) \in \mathcal{S} = \prod_{i=1}^N \mathcal{S}_i$, where $\mathbf{s}_{-i}$ represents the strategies chosen by all players other than $i$.
-    \item $u_i(\mathbf{s}) : \mathcal{S} \to \mathbb{R}$ is the utility (payoff) function of player $i$, reflecting its throughput, energy consumption, delay penalty, or monetary cost.
+    \item $\mathcal{N} = \{1, 2, \dots, N\}$ is the finite set of $N$
+    participating players (e.g., contending wireless stations or mobile
+    devices).
+    \item $\mathcal{S}_i$ denotes the pure strategy set (action space)
+    available to player $i$. A joint action profile is represented as
+    $\mathbf{s} = (s_i, \mathbf{s}_{-i}) \in \mathcal{S} =
+    \prod_{i=1}^N \mathcal{S}_i$, where $s_i \in \mathcal{S}_i$ is player
+    $i$'s action and $\mathbf{s}_{-i}$ denotes the strategy profile chosen
+    by all players other than $i$.
+    \item $u_i(\mathbf{s}) : \mathcal{S} \to \mathbb{R}$ is the utility
+    (payoff) function of player $i$, capturing metrics such as throughput,
+    energy efficiency, delay penalty, or monetary cost.
 \end{itemize}
 
-A central solution concept in non-cooperative games is the \emph{Nash Equilibrium} (NE). A strategy profile $\mathbf{s}^* = (s_1^*, s_2^*, \dots, s_N^*)$ constitutes a pure-strategy Nash equilibrium if no player can unilaterally improve its utility by deviating from its chosen strategy:
+A central solution concept in non-cooperative games is the \emph{Nash
+Equilibrium} (NE). A strategy profile
+$\mathbf{s}^* = (s_1^*, s_2^*, \dots, s_N^*)$ constitutes a pure-strategy
+NE if no player can unilaterally improve its utility by deviating from its
+chosen strategy $s_i^*$ while all opponents' strategies $\mathbf{s}_{-i}^*$
+remain fixed:
 \begin{equation}
-    u_i(s_i^*, \mathbf{s}_{-i}^*) \ge u_i(s_i, \mathbf{s}_{-i}^*), \quad \forall s_i \in \mathcal{S}_i, \quad \forall i \in \mathcal{N}.
+    u_i(s_i^*, \mathbf{s}_{-i}^*) \ge u_i(s_i, \mathbf{s}_{-i}^*),
+    \qquad \forall s_i \in \mathcal{S}_i, \quad \forall i \in \mathcal{N},
+    \label{eq:gt_nash_eq}
 \end{equation}
-When pure equilibria do not exist, players may adopt mixed strategies, selecting actions according to probability distributions $p_i(s_i)$, leading to mixed-strategy Nash equilibria.
+where $u_i$ is player $i$'s utility, $s_i$ is any alternative strategy in
+$\mathcal{S}_i$, and $\mathbf{s}_{-i}^*$ represents the equilibrium actions
+of all players $j \neq i$. When pure-strategy equilibria do not exist,
+players may adopt mixed strategies by selecting pure actions $s_i \in
+\mathcal{S}_i$ according to probability distributions $p_i(s_i)$, leading to
+mixed-strategy Nash equilibria.
 
 \subsection{Pricing Mechanisms and Incentive Design}
-In competitive wireless environments, selfish behavior often leads to the ``tragedy of the commons,'' where aggressive spectrum access collapses overall network efficiency (e.g., severe collisions in random access channels). To guide selfish nodes toward socially desirable equilibria, network operators introduce pricing mechanisms. The net utility function of player $i$ becomes:
+\label{subsec:pricing_incentive}
+In competitive wireless environments, selfish behavior often leads to the
+``tragedy of the commons,'' where aggressive spectrum access collapses
+overall network efficiency (e.g., severe collisions in random-access
+channels). To guide selfish nodes toward socially desirable equilibria,
+network operators introduce pricing penalties. Under linear pricing, the net
+utility function $U_i(\mathbf{s})$ of player $i$ becomes
 \begin{equation}
     U_i(\mathbf{s}) = u_i(\mathbf{s}) - P_i(\mathbf{s}),
+    \label{eq:gt_pricing_utility}
 \end{equation}
-where $P_i(\mathbf{s})$ is the cost charged by the network. By dynamically adjusting price parameters based on network congestion or interference levels, distributed nodes can be steered toward Pareto-optimal resource allocation.
+where $u_i(\mathbf{s})$ is player $i$'s gross transmission utility under
+action profile $\mathbf{s}$ and $P_i(\mathbf{s})$ denotes the congestion or
+interference price charged by the network. By dynamically adjusting price
+parameters based on measured congestion or interference levels, distributed
+nodes can be steered toward Pareto-efficient resource allocation.
 
 % ============================================================
 \section{Mobile Data Offloading via Minority Game Framework}
@@ -47,115 +109,299 @@ where $P_i(\mathbf{s})$ is the cost charged by the network. By dynamically adjus
 % ============================================================
 
 \subsection{The Data Offloading Problem}
-The explosion of mobile data traffic driven by high-definition video streaming, augmented reality, and cloud computing places severe strain on cellular licensed spectrum. Mobile data offloading channelizes a fraction of cellular traffic over complementary, unlicensed wireless local area networks (e.g., IEEE 802.11 Wi-Fi).
+\label{subsec:data_offloading_problem}
+The rapid growth of mobile data traffic driven by high-definition video
+streaming, augmented reality, and cloud services places severe strain on
+licensed cellular spectrum. Mobile data offloading diverts a fraction of
+cellular traffic over complementary, unlicensed WLAN technologies (e.g.,
+IEEE 802.11 Wi-Fi).
 
-However, uncoordinated offloading can lead to herd behavior: when numerous mobile devices simultaneously offload their traffic to a nearby Wi-Fi Access Point (AP), severe contention and collisions degrade Wi-Fi throughput below that of the cellular network. Conversely, if too few devices offload, cellular spectrum remains heavily congested while Wi-Fi resources are underutilized.
+However, uncoordinated offloading can trigger herd behavior: when too many
+mobile devices simultaneously offload traffic to a nearby Wi-Fi Access Point
+(AP), severe contention and collisions degrade Wi-Fi throughput below that
+of the cellular link. Conversely, if too few devices offload, cellular
+spectrum remains heavily congested while Wi-Fi capacity is underutilized.
 
-\subsection{The Minority Game (MG) Formulation}
+\subsection{The Minority Game Formulation}
+\label{subsec:mg_formulation}
+The MG is a class of non-cooperative games well suited to modeling
+decentralized resource-allocation problems. The canonical MG was
+conceptualized by Challet and Zhang \cite{Challet23}, inspired by Arthur's
+El Farol bar problem \cite{Arthur22}. In the binary MG, an odd number of
+agents choose between two alternatives in each round, and the group of agents
+in the minority wins that round; thus, each agent aims to anticipate crowd
+behavior and select the less congested option. Subsequent variants include
+the Evolutionary Minority Game, Minority Game with exponential learning, and
+Multiple-Choice Minority Game, alongside extensive statistical-mechanics
+analyses from the econophysics community \cite{MGBook_33}.
 
-Minority Game (MG) is a type of non-cooperative games, which has recently gained 
-the research community's attention to model distributed resource allocation based problems. 
-The original version of MG was mathematically conceptualized by Challet and Zhang \cite{Challet23}, 
-being inspired by the famous El Farol bar problem \cite{Arthur22} by Arthur. 
-In the binary version of MG, an odd number of agents select between two alternatives in 
-each round of the game. The group of agents, which is minority in strength, is declared as 
-the winner of that round. Therefore, the aim of each agent is to fall into the minority group, in each round.
-The enriched literature of MG includes several variants of MG like, Evolutionary Minority Game, Minority Game with exponential learning, Multiple-choice Minority Game, and so on. There has been a growing interest in the statistical mechanics-based analysis of MG to study its dynamics. Over the last decade, extensive research related to MG has been carried out by researchers from the econophysics community \cite{MGBook_33}. 
+Consider a group of cellular users within the coverage area of a Wi-Fi AP
+seeking to offload part of their traffic onto the high-bandwidth unlicensed
+WLAN. If only a minority of users attempt to offload simultaneously, they
+enjoy ample bandwidth with minimal contention and act as winners. Conversely,
+if a majority of users offload at the same time, they experience poor
+Quality of Service (QoS) and waste energy in channel contention, while the
+minority who deferred offloading avoid collisions and conserve energy.
+Because every rational user prefers to belong to the uncongested minority,
+distributed mobile data offloading naturally maps onto the MG framework.
 
-To motivate the reader on how the framework of MG can be used to solve distributed resource allocation problem, we take the example of mobile data offloading. Consider a set of cellular users in the vicinity of a WiFi hotspot, attempting to offload some of its traffic through WLAN, since it is not only free of cost but it offers high bandwidth. If a minority of the users attempt to offload, they get a good share of offered bandwidth and hence considered as winners. On the other hand, if at any given time, a majority of users attempt to offload, they not only get poor QoS but also lose energy due to contention. Here again the minority group that differ to offload win by at least  conserving the energy. Thus, the goal of every user in a group that contend for scarce resource is to be a part of the minority group. Therefore, the resource allocation problem can be suitably formulated as a Minority game.
-
-To achieve decentralized, self-organizing load balancing without continuous central signaling, the offloading process can be modeled using the \emph{Minority Game} (MG) paradigm. Originally introduced in econophysics, the minority game models systems where $N$ players repeatedly choose between two alternative actions, and those who choose the less crowded (minority) option win a payoff.
-
-In the context of mobile data offloading, let $N$ mobile users choose between two transmission technologies:
+In this setting, let $N$ mobile users choose at round $t$ between two
+transmission technologies:
 \begin{equation}
-    a_i \in \{-1, +1\},
+    a_i(t) \in \{-1, +1\},
+    \label{eq:mg_binary_action}
 \end{equation}
-where $a_i = -1$ corresponds to retaining the transmission on the cellular link, and $a_i = +1$ corresponds to offloading to Wi-Fi. Let $A(t) = \sum_{i=1}^N a_i(t)$ denote the aggregate action sum at decision round $t$. The minority outcome occurs when the chosen alternative has fewer occupants than a defined capacity threshold.
+where $a_i(t) = -1$ corresponds to retaining transmission on the cellular
+BS link, and $a_i(t) = +1$ corresponds to offloading onto the Wi-Fi AP. The
+aggregate crowd action sum at round $t$ is $A(t) = \sum_{i=1}^N a_i(t)$,
+and the minority outcome occurs when the number of offloading users stays
+below a capacity threshold $N_{\mathrm{threshold}}$.
 
-A detailed description of the mechanism involved in Exponential Minority Game-Mobile data offloading ( EMG-MDO) is given below:
+The detailed operational steps of the Exponential Minority Game for Mobile
+Data Offloading (EMG-MDO) are as follows:
 \begin{enumerate}
-    \item Each of $N$ nodes independently takes a decision whether to send their packets via BS, or WiFi AP in each cycle \textit{t} using Algorithm 1. Let us denote the action of transmission via AP by \textit{bit 1}, whereas \textit{bit 0} denotes choosing BS.
-    \item Nodes use strategies, that suggest the action to follow
-in any given round, based on past outcomes of the game
-(denoted by history string, $\mathbf{h_t}$, to be defined later). A
-strategy can be represented in the form of a table as
-shown in Table 1.
-\item Before the game begins, each node $i$ independently selects
-$s$ such tables (or strategies), forming the collection $S_i$. Each table is drawn randomly, where 1 or 0 is equiprobable to appear as the suggested action against each of the rows of the tables.
-Tables for
-a player remain unchanged during the upcoming series of
-rounds.
-\item Each node $i$ selects in every slot $t$ an action denoted as ${\hat{\beta}}_{i,t}$, following the procedure outlined in step 9.
-\item Based on the actions selected by all the players in a given
-round, a feedback of the winning action is sent to all
-nodes at the end of each cycle. 
-%Since K��MPR channel
-%model is being followed,
-Winning Action is 1, if number  of nodes which have selected WiFi AP for packet transmission $\leq N_{Threshold}$, otherwise 0 is the winning action.
-
-\item \textit{History String}- All nodes maintain a record of past
-$M$ latest occurrences of winning actions in the form of
-history string $\mathbf{h_t}$, and update the same after receiving
-feedback information $W(t)$.
-\item Each node $i$ maintains for each strategy $j$ a score  representing the accumulated reward points, denoted as $V_{i,j}$.
-\item After the declaration of winning action $W(t)$, each strategy $j$
-belonging to player $i$ is awarded a positive reward point
-(say, +1) if the strategy’s prediction $\beta_{(i,j)}(\mathbf{h_t})$
-matches the winning
-action $W(t)$, irrespective of the fact that whether the strategy
-was being followed or not in the given round. Otherwise,
-no point is being awarded. 
-Following this step, each node
-ranks all its strategies based on their current scores, i.e.,
-the sum of accumulated reward points by each strategy.
-\item When the next cycle begins, node $i$
-selects 
- a strategy ${\hat{\beta}}_{i,t}$, from the distribution $\{P_{i,j}(t)\}$, $j\in[1,s]$, where 
- \begin{equation}
- P_{i,j}(t)=\frac{e^{{\gamma} V_{i,j}(t)}}{\sum_{\forall l\in S_i}^{} e^{{\gamma} V_{i,l}(t)}}
-  %${\beta}_i(t)= \arg\max_{\beta \in S} V_{i,s}$
-  \end{equation}
-, and follows the action corresponding
-to the row (matching with its current $h_t$) of the table/strategy chosen.
-In the case of pure MG , each nodes chooses its best strategy (one with the highest score). In contrast, the exponential MG chooses the strategy using a Boltzmann-like distribution, where parameter $\gamma$ is the inverse of temperature.   
+    \item In each decision cycle $t$, each of the $N$ nodes independently
+    decides whether to transmit via the cellular BS (action bit $0$) or the
+    Wi-Fi AP (action bit $1$).
+    \item Nodes maintain local lookup strategies that map recent global game
+    outcomes---represented by a binary history string $\mathbf{h}_t$ of
+    length $M$---to a recommended binary action ($0$ or $1$).
+    \item Before the game begins, each node $i$ independently initializes a
+    set $S_i$ of $s$ strategy lookup tables by sampling each entry
+    equiprobably from $\{0, 1\}$. These strategy tables remain fixed across
+    subsequent rounds.
+    \item In slot $t$, node $i$ selects a strategy and executes the
+    corresponding action $\hat{\beta}_{i,t} \in \{0, 1\}$ dictated by row
+    $\mathbf{h}_t$ using the probabilistic rule in Step~9.
+    \item Based on all players' choices, the global winning action
+    $W(t) \in \{0, 1\}$ is broadcast as feedback at the end of cycle $t$:
+    specifically, $W(t) = 1$ if the number of nodes selecting the Wi-Fi AP
+    is at most $N_{\mathrm{threshold}}$, and $W(t) = 0$ otherwise.
+    \item \textbf{History String Update:} All nodes maintain a sliding window
+    of the $M$ most recent winning actions in the history vector
+    $\mathbf{h}_t$ and append $W(t)$ after feedback arrives.
+    \item Each node $i$ maintains a cumulative virtual score $V_{i,j}(t)$ for
+    each of its $s$ candidate strategies $j \in \{1, \dots, s\}$.
+    \item Upon observing $W(t)$, strategy $j$ of player $i$ earns a unit
+    score increment ($+1$) if its predicted action
+    $\beta_{(i,j)}(\mathbf{h}_t)$ matches $W(t)$ (regardless of whether
+    strategy $j$ was actually played in round $t$), and receives zero points
+    otherwise.
+    \item At the start of the next cycle, node $i$ picks a strategy index
+    $j \in \{1, \dots, s\}$ from the Boltzmann probability distribution
+    $\{P_{i,j}(t)\}_{j=1}^s$:
+    \begin{equation}
+        P_{i,j}(t) = \frac{e^{\gamma V_{i,j}(t)}}{\sum_{l \in S_i} e^{\gamma V_{i,l}(t)}},
+        \label{eq:emg_boltzmann_choice}
+    \end{equation}
+    and executes the binary action corresponding to row $\mathbf{h}_t$ of
+    the chosen strategy table. In~\eqref{eq:emg_boltzmann_choice},
+    $P_{i,j}(t)$ is the probability that node $i$ selects strategy $j$ at
+    cycle $t$, $V_{i,j}(t)$ is the accumulated reward score of strategy $j$,
+    $S_i$ is node $i$'s strategy pool, $l$ indexes all strategies in $S_i$,
+    and $\gamma > 0$ denotes the inverse-temperature learning parameter. While
+    a standard MG always selects the single highest-scoring strategy, the
+    exponential MG uses the Boltzmann distribution~\eqref{eq:emg_boltzmann_choice}
+    to preserve exploration.
 \end{enumerate}
 
 \subsection{Exponential Learning Dynamics and Target Pricing}
-To adapt their decisions under non-stationary traffic, nodes implement an exponential learning reinforcement scheme. Each node maintains virtual scores $U_{i, k}(t)$ for a portfolio of heuristic decision strategies $k \in \mathcal{K}_i$. At each round, the strategy is selected according to a Gibbs-Boltzmann soft-max probability distribution:
+\label{subsec:exp_learning_pricing}
+To adapt decisions continuously under non-stationary traffic, nodes
+implement an exponential reinforcement-learning scheme. Each node maintains
+virtual scores $U_{i, k}(t)$ over its heuristic strategy portfolio
+$k \in \mathcal{K}_i$ and selects strategy $k$ at round $t$ via the
+Gibbs--Boltzmann soft-max distribution:
 \begin{equation}
-    \pi_{i, k}(t) = \frac{\exp\left( \frac{U_{i, k}(t)}{T_c} \right)}{\sum_{k' \in \mathcal{K}_i} \exp\left( \frac{U_{i, k'}(t)}{T_c} \right)},
+    \pi_{i, k}(t) = \frac{\exp\!\left( \frac{U_{i, k}(t)}{T_c} \right)}{\sum_{k' \in \mathcal{K}_i} \exp\!\left( \frac{U_{i, k'}(t)}{T_c} \right)},
+    \label{eq:emg_softmax_policy}
 \end{equation}
-where $T_c$ is a temperature coefficient governing the exploration-versus-exploitation trade-off.
+where $\pi_{i, k}(t)$ denotes the probability of choosing strategy $k$ at
+time $t$, $U_{i, k}(t)$ is its accumulated virtual utility score,
+$\mathcal{K}_i$ is node $i$'s strategy set indexed by $k'$, and $T_c > 0$
+is a temperature coefficient governing the exploration--exploitation
+trade-off (corresponding to $\gamma = 1/T_c$ in~\eqref{eq:emg_boltzmann_choice}).
 
-After transmission, strategies that favored the winning (uncongested) resource receive score increments, while those that led to congestion are penalized. To align user decisions with operator revenue and QoS targets, a \emph{Target Pricing scheme} is incorporated:
+After transmission, strategies favoring the uncongested resource receive
+score increments, whereas those leading to congestion are penalized. To
+align user decisions with operator revenue and QoS targets, a \emph{Target
+Pricing} update adjusts the offloading price dynamically:
 \begin{equation}
-    b(t+1) = b(t) + \beta \left( \bar{S}_{\text{WiFi}}(t) - S^*_{\text{target}} \right),
+    b(t+1) = b(t) + \beta \left( \bar{S}_{\mathrm{WiFi}}(t) - S^*_{\mathrm{target}} \right),
+    \label{eq:mg_target_pricing}
 \end{equation}
-where $b(t)$ is the dynamic unit price parameter, $\beta > 0$ is a learning step size, and $S^*_{\text{target}}$ is the optimal target Wi-Fi throughput.
+where $b(t)$ is the dynamic unit price at cycle $t$, $b(t+1)$ is the
+updated price for cycle $t+1$, $\beta > 0$ is the price-adaptation step
+size, $\bar{S}_{\mathrm{WiFi}}(t)$ is the observed average per-node Wi-Fi
+throughput, and $S^*_{\mathrm{target}}$ is the target Wi-Fi throughput.
 
-By coupling minority game dynamics with dynamic pricing, distributed mobile nodes self-balance across cellular and Wi-Fi networks in heterogeneous environments, stabilizing system throughput near theoretical capacity even under dynamic user arrival and departure patterns.
+By coupling MG dynamics with dynamic pricing, distributed mobile nodes
+self-balance across cellular and Wi-Fi networks in heterogeneous
+environments, stabilizing system throughput near capacity even under dynamic
+user arrivals and departures.
+
+\subsection{Example: Boltzmann Strategy Selection and Target Pricing Update}
+\label{subsec:example_emg_pricing}
+
+\begin{example}[\textbf{Evaluating Exponential MG Choice Probabilities and Price Adaptation}]
+Consider an EMG-MDO mobile node $i$ maintaining $s = 2$ strategy tables with
+accumulated virtual scores $V_{i,1}(t) = 6$ and $V_{i,2}(t) = 4$, and
+inverse-temperature parameter $\gamma = 0.5$. Simultaneously, the operator
+tracks Wi-Fi utilization using Target Pricing with current price
+$b(t) = 2.0$, step size $\beta = 0.25$, target throughput
+$S^*_{\mathrm{target}} = 18~\mathrm{Mbps}$, and observed throughput
+$\bar{S}_{\mathrm{WiFi}}(t) = 12~\mathrm{Mbps}$.
+\begin{enumerate}
+    \item \textbf{Boltzmann Strategy Probabilities:} Substituting into
+    Equation~\eqref{eq:emg_boltzmann_choice}:
+    \begin{align}
+        P_{i,1}(t) &= \frac{e^{0.5(6)}}{e^{0.5(6)} + e^{0.5(4)}}
+        = \frac{e^3}{e^3 + e^2} = \frac{1}{1 + e^{-1}} \approx 0.7311,
+        \label{eq:ex_emg_p1} \\
+        P_{i,2}(t) &= 1 - P_{i,1}(t) \approx 0.2689,
+        \label{eq:ex_emg_p2}
+    \end{align}
+    where $P_{i,1}(t)$ and $P_{i,2}(t)$ are the probabilities of selecting
+    strategy $1$ and strategy $2$, respectively. Because $V_{i,1}(t)$ leads
+    by $2$ points, node $i$ favors strategy $1$ ($73.11\%$) while retaining
+    a $26.89\%$ exploration chance on strategy $2$.
+
+    \item \textbf{Dynamic Target Price Update:} Applying
+    Equation~\eqref{eq:mg_target_pricing}:
+    \begin{equation}
+        b(t+1) = 2.0 + 0.25 \left(12 - 18\right) = 2.0 - 1.50 = 0.50,
+        \label{eq:ex_mg_price}
+    \end{equation}
+    where $b(t+1)$ is the updated unit offloading price. Since observed
+    Wi-Fi throughput ($12~\mathrm{Mbps}$) lies below the target
+    ($18~\mathrm{Mbps}$), the price decreases from $2.0$ to $0.50$ to
+    incentivize additional users to offload onto Wi-Fi in round $t+1$.
+\end{enumerate}
+\end{example}
 
 % ============================================================
 \section{Non-Cooperative Contention and Power Control}
 \label{sec:noncoop_contention_power}
 % ============================================================
 
-\subsection{Contention Window Adaptation Games}
-In random access protocols such as CSMA/CA, nodes choose their backoff parameters (minimum contention window $CW_{\min}$). If modeled as a non-cooperative game where each node seeks to maximize individual throughput:
+\subsection{Contention-Window Adaptation Games}
+\label{subsec:cw_adaptation_games}
+In random-access protocols such as Carrier-Sense Multiple Access with
+Collision Avoidance (CSMA/CA), contending stations select their backoff
+parameters, notably the minimum contention window $CW_{\min}$. Modeled as a
+non-cooperative game in which each node $i \in \{1,\dots,N\}$ aims to
+maximize its individual successful-transmission throughput, the utility is
 \begin{equation}
-    u_i(\tau_i, \boldsymbol{\tau}_{-i}) = \frac{\tau_i \prod_{j \neq i} (1 - \tau_j)}{\bar{L}_{\text{slot}}},
+    u_i(\tau_i, \boldsymbol{\tau}_{-i})
+    = \frac{\tau_i \prod_{j \neq i} (1 - \tau_j)}{\bar{L}_{\mathrm{slot}}},
+    \label{eq:gt_contention_utility}
 \end{equation}
-nodes have an incentive to transmit with transmission probability $\tau_i \to 1$ ($CW_{\min} \to 0$). This dominant strategy results in continuous collisions, driving aggregate network utility to zero. Game-theoretic penalty functions and utility proportional fair pricing enforce socially efficient backoff parameters, preventing malicious starvation.
+where $u_i(\tau_i, \boldsymbol{\tau}_{-i})$ denotes node $i$'s normalized
+slot throughput, $\tau_i \in [0, 1]$ is the per-slot transmission attempt
+probability of node $i$, $\boldsymbol{\tau}_{-i}$ is the vector of attempt
+probabilities of all competing nodes $j \neq i$, and
+$\bar{L}_{\mathrm{slot}}$ denotes the mean slot duration. Without external
+incentives, each selfish player maximizes~\eqref{eq:gt_contention_utility}
+by pushing $\tau_i \to 1$ ($CW_{\min} \to 0$). This dominant strategy induces
+continuous collisions and drives aggregate network throughput toward zero.
+Game-theoretic penalty functions and utility-proportional fair pricing
+enforce socially efficient backoff choices, preventing mutual starvation.
 
 \subsection{Power Control and Interference Games}
-In co-channel wireless deployments, transmitters choose power levels $p_i \in [0, P_{\max}]$ to maximize their Signal-to-Interference-plus-Noise Ratio (SINR):
+\label{subsec:power_control_games}
+In co-channel wireless deployments, each transmitter $i \in \{1,\dots,N\}$
+chooses a transmit power $p_i \in [0, P_{\max}]$ (bounded by maximum power
+$P_{\max}$) to optimize its received Signal-to-Interference-plus-Noise Ratio
+(SINR):
 \begin{equation}
-    \gamma_i(\mathbf{p}) = \frac{h_{ii} p_i}{\sigma^2 + \sum_{j \neq i} h_{ji} p_j}.
+    \gamma_i(\mathbf{p}) = \frac{h_{ii} p_i}{\sigma^2 + \sum_{j \neq i} h_{ji} p_j},
+    \label{eq:gt_sinr}
 \end{equation}
-A standard utility function balances achievable rate and power dissipation:
-\begin{equation}
-    u_i(\mathbf{p}) = \ln(1 + \gamma_i(\mathbf{p})) - \alpha_i p_i,
-\end{equation}
-where $\alpha_i$ represents the unit energy cost. The best-response update rule yields supermodular games whose fixed points guarantee the existence and uniqueness of the Nash equilibrium power allocation vector.
+where $\gamma_i(\mathbf{p})$ is the received SINR on link $i$ under the joint
+power profile $\mathbf{p} = (p_1, \dots, p_N)$, $h_{ii}$ denotes the direct
+channel power gain of link $i$, $h_{ji}$ denotes the interfering cross-channel
+gain from transmitter $j$ to receiver $i$, $p_j$ is the transmit power of
+interfering node $j \neq i$, and $\sigma^2$ is the additive receiver noise
+power.
 
-This chapter illustrated how game theoretic technique can be used to solve complex scheduling problems in the domain of wireless networks.
+A standard net utility function balances achievable logarithmic Shannon rate
+against linear transmit-energy dissipation:
+\begin{equation}
+    u_i(\mathbf{p}) = \ln\!\bigl(1 + \gamma_i(\mathbf{p})\bigr) - \alpha_i p_i,
+    \label{eq:gt_power_utility}
+\end{equation}
+where $u_i(\mathbf{p})$ is player $i$'s net payoff and $\alpha_i > 0$
+represents its unit energy cost per Watt. The resulting best-response
+power-update rule yields a supermodular game whose fixed points guarantee
+both existence and uniqueness of the NE power-allocation vector.
+
+\subsection{Example: Random-Access Throughput Collapse and SINR Power Control}
+\label{subsec:example_gt_cw_power}
+
+\begin{example}[\textbf{Comparing Symmetric Equilibrium vs. Greedy Contention and Evaluating SINR Utility}]
+Consider two illustrative game-theoretic evaluations from Equations~\eqref{eq:gt_contention_utility}--\eqref{eq:gt_power_utility}:
+\begin{enumerate}
+    \item \textbf{Contention Collapse:} Suppose $N = 4$ symmetric nodes share
+    a normalized contention slot ($\bar{L}_{\mathrm{slot}} = 1$). Under
+    cooperative symmetric access ($\tau_i = 1/N = 0.25$ for all $i$),
+    Equation~\eqref{eq:gt_contention_utility} gives per-node success rate
+    \begin{equation}
+        u_i^{\mathrm{coop}} = 0.25 \times (1 - 0.25)^3 = 0.25 \times 0.421875 \approx 0.1055,
+        \label{eq:ex_gt_cw_coop}
+    \end{equation}
+    yielding aggregate channel efficiency $4 \times 0.1055 = 0.4219$. In
+    contrast, if greedy competition pushes every station toward $\tau_i = 0.90$,
+    Equation~\eqref{eq:gt_contention_utility} drops to
+    \begin{equation}
+        u_i^{\mathrm{greedy}} = 0.90 \times (1 - 0.90)^3 = 0.0009,
+        \label{eq:ex_gt_cw_greedy}
+    \end{equation}
+    collapsing total efficiency to $0.0036$ ($>99\%$ loss).
+
+    \item \textbf{Two-Link Interference Power Game:} Consider two interfering
+    transmitters with $p_1 = p_2 = 0.5~\mathrm{W}$, direct gain
+    $h_{11} = 1.0$, cross-link interference gain $h_{21} = 0.2$, noise power
+    $\sigma^2 = 0.05~\mathrm{W}$, and unit energy price
+    $\alpha_1 = 0.5~\mathrm{W}^{-1}$. From~\eqref{eq:gt_sinr} and
+    \eqref{eq:gt_power_utility}:
+    \begin{align}
+        \gamma_1(\mathbf{p}) &= \frac{1.0 \times 0.5}{0.05 + 0.2 \times 0.5}
+        = \frac{0.5}{0.15} \approx 3.3333,
+        \label{eq:ex_gt_sinr} \\
+        u_1(\mathbf{p}) &= \ln(1 + 3.3333) - 0.5(0.5) \approx 1.2163,
+        \label{eq:ex_gt_sinr_u1}
+    \end{align}
+    where $\gamma_1(\mathbf{p})$ is link~$1$'s SINR and $u_1(\mathbf{p})$ is
+    its net logarithmic payoff balancing rate against power expenditure.
+\end{enumerate}
+\end{example}
+
+% ============================================================
+\section{Chapter Summary}
+\label{sec:game_theory_summary}
+% ============================================================
+
+This chapter demonstrated how game-theoretic formulations provide a rigorous
+foundation for decentralized decision-making in wireless networks:
+\begin{itemize}
+    \item \textbf{Strategic-Form Games and Pricing:} Defined pure- and
+    mixed-strategy NEs and showed how congestion and interference pricing
+    penalties $P_i(\mathbf{s})$ guide selfish agents away from inefficient
+    spectrum collapse.
+    \item \textbf{Minority Game for Mobile Data Offloading:} Formulated
+    EMG-MDO using binary strategy lookup tables over global winning-history
+    strings $\mathbf{h}_t$, Boltzmann soft-max exploration, and dynamic
+    Target Pricing to self-balance mobile users between cellular BSs and
+    Wi-Fi APs without centralized coordination.
+    \item \textbf{Contention and Power-Control Games:} Illustrated why greedy
+    transmission attempts ($\tau_i \to 1$) cause random-access throughput
+    collapse and how energy-priced SINR utility formulations yield unique
+    NE power allocations.
+\end{itemize}
+
+While game theory models strategic adaptation among rational or boundedly
+rational agents when payoffs are known, modern wireless environments often
+involve unknown channel dynamics, high-dimensional sensory inputs, and
+complex traffic patterns that must be learned directly from data. In
+Chapter~\ref{sec:chapter_ml}, we explore the Application of Machine Learning
+to Wireless Communication and Networking.
