@@ -249,7 +249,7 @@ Consider a cognitive WLAN operating under DIFS-based QP-CSMA/CA with $P_{\mathrm
     \end{equation}
     
     \item \textbf{Maximum Feasible $N_{\mathrm{DIFS}}^*$:}
-    Enforcing $\mathbb{E}[T_{\mathrm{inf}}] \approx \frac{1}{2} N_{\mathrm{DIFS}} \mathbb{E}[T_{\mathrm{DIFS}}] \le \bar{T}_{\mathrm{inf}} = 25~\text{ms}$:
+    Enforcing the primary protection bound $\mathbb{E}[T_{\mathrm{inf}}] \approx \frac{1}{2} N_{\mathrm{DIFS}} \mathbb{E}[T_{\mathrm{DIFS}}] \le \bar{T}_{\mathrm{inf}} = 25~\text{ms}$ yields:
     \begin{equation}
         N_{\mathrm{DIFS}} \le \frac{2 \times 25~\text{ms}}{0.82~\text{ms}} \approx 60.98 \implies N_{\mathrm{DIFS}}^* = 60.
         \label{eq:cr_ex3_ndifs}
@@ -362,14 +362,18 @@ Consider a CWLAN of $N = 10$ SUs operating over a licensed channel with exponent
     For $N = 10$ and $\tau^* = 0.05$:
     \begin{align}
         P_{\mathrm{busy}} &= 1 - (1 - 0.05)^{10} \approx 1 - 0.5987 = 0.4013, \label{eq:cr_ex4_pbusy} \\
-        P_{\mathrm{succ}} &= 10 \times 0.05 \times (1 - 0.05)^9 (1 - 0.00075) \approx 0.5 \times 0.6302 \times 0.99925 \approx 0.3149. \label{eq:cr_ex4_psucc}
+        P_{\mathrm{succ}} &= 10 \times 0.05 \times (1 - 0.05)^9 (1 - 0.00075) \nonumber \\
+        &\approx 0.5 \times 0.6302 \times 0.99925 \approx 0.3149. \label{eq:cr_ex4_psucc}
     \end{align}
     
     \item \textbf{CWLAN Saturation Throughput:}
     From Equation~\eqref{eq:cr_throughput_formula}:
     \begin{equation}
-        S = \frac{0.80 \times (1 - 0.08) \times 0.3149 \times 8000~\text{bits}}{(1 - 0.4013)(0.02~\text{ms}) + 0.4013(1.2~\text{ms})} = \frac{1854.13~\text{bits}}{0.01197~\text{ms} + 0.48156~\text{ms}} \approx 3.76~\text{Mbps}.
-        \label{eq:cr_ex4_sat_tp}
+    \begin{aligned}
+        S &= \frac{0.80 \times (1 - 0.08) \times 0.3149 \times 8000~\text{bits}}{(1 - 0.4013)(0.02~\text{ms}) + 0.4013(1.2~\text{ms})} \\
+        &= \frac{1854.13~\text{bits}}{0.01197~\text{ms} + 0.48156~\text{ms}} \approx 3.76~\text{Mbps}.
+    \end{aligned}
+    \label{eq:cr_ex4_sat_tp}
     \end{equation}
     False alarms alone forfeit $8\%$ of available PU white spaces, underscoring why tight false-alarm control is essential.
 \end{enumerate}
