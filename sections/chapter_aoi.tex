@@ -8,7 +8,7 @@ This chapter presents the mathematical foundations, queueing disciplines, and an
 \section{Age of Information Fundamentals}
 \label{sec:aoi_fundamentals}
 
-\subsection{Definition of Age of Information}
+\subsection{Age of Information Definition}
 Consider a status-update link in which a sensor node samples a time-varying physical process and transmits update packets over a wireless network to a monitor. Let $t_i$ denote the generation (sampling) timestamp of the $i$-th status packet ($i \ge 1$), and let $t'_i \ge t_i$ denote its arrival (completion) timestamp at the monitor.
 
 At any observation instant $t \ge 0$, let $U(t)$ denote the generation timestamp of the freshest status update successfully received by the destination up to time $t$:
@@ -58,7 +58,7 @@ where $t'^+_i$ denotes the instant immediately following delivery $t'_i$, and $T
 \label{fig:aoi_sawtooth}
 \end{figure}
 
-\subsection{Average Age and Peak Age of Information}
+\subsection{Average and Peak Age Metrics}
 Over an observation horizon $(0, \mathcal{T})$, the long-run \textbf{time-average Age of Information} $\bar{\Delta}$ is defined as:
 \begin{equation}
     \bar{\Delta} = \lim_{\mathcal{T} \to \infty} \frac{1}{\mathcal{T}} \int_0^{\mathcal{T}} \Delta(t) \, \diff t,
@@ -85,7 +85,7 @@ AoI differs fundamentally from conventional end-to-end packet delay:
     \item \textbf{Age of Information ($\Delta(t)$):} Jointly captures both sampling frequency and network latency. Over-sampling floods the transmission queue and inflates $T_i$, whereas under-sampling widens inter-delivery gaps $t'_k - t'_{k-1}$. Minimizing AoI thus identifies an optimal intermediate update rate.
 \end{itemize}
 
-\subsection{Example: AoI Saw-Tooth Trajectory and Peak AoI Calculation}
+\subsection{Example: AoI Trajectory and Peak Age}
 \label{subsec:aoi_sawtooth_example}
 
 \begin{example}[\textbf{Exact Time-Average and Peak AoI over a Finite Sample Path}]
@@ -120,7 +120,7 @@ Consider a sensor network beginning at $t = 0$ with initial age $\Delta(0) = 2~\
 
 Buffer management policies inside sensor nodes dictate how queued updates compete for wireless channel access and strongly govern the resulting AoI.
 
-\subsection{First-Come-First-Serve (FCFS) Baseline}
+\subsection{FCFS Queueing Baseline}
 Under standard First-Come-First-Serve (FCFS) service, updates are transmitted strictly in arrival order. For an $M/M/1$ FCFS queue with Poisson arrival rate $\lambda$, exponential service rate $\mu$, and server utilization $\rho = \lambda / \mu < 1$, the exact average AoI derived by Kaul et al.\ is:
 \begin{equation}
     \bar{\Delta}_{M/M/1} = \frac{1}{\mu} \left( 1 + \frac{1}{\rho} + \frac{\rho^2}{1 - \rho} \right).
@@ -128,7 +128,7 @@ Under standard First-Come-First-Serve (FCFS) service, updates are transmitted st
 \end{equation}
 Equation~\eqref{eq:aoi_mm1_fcfs} exhibits a classic U-shaped curve: as $\rho \to 0$, $\bar{\Delta}_{M/M/1} \to \infty$ due to stale inter-arrival gaps; as $\rho \to 1$, queue backlog diverges ($\frac{\rho^2}{1-\rho} \to \infty$), causing severe staleness. The minimum FCFS AoI occurs at optimal utilization $\rho^* \approx 0.53$.
 
-\subsection{Last-Come-First-Serve (LCFS) and Preemption}
+\subsection{Preemptive LCFS Disciplines}
 To prioritize fresh information, Last-Come-First-Serve (LCFS) policies displace older queued updates:
 \begin{enumerate}
     \item \textbf{LCFS without Preemption ($M/M/1/2$):} A single waiting slot holds the most recent update, replacing any older queued update upon arrival while allowing the in-service packet to finish.
@@ -140,7 +140,7 @@ To prioritize fresh information, Last-Come-First-Serve (LCFS) policies displace 
     where $\rho = \lambda / \mu$. Unlike FCFS, $\bar{\Delta}_{\mathrm{LCFS\text{-}PR}}$ decreases monotonically as $\lambda \to \infty$, converging asymptotically to the minimum service duration $1/\mu$.
 \end{enumerate}
 
-\subsection{Example: FCFS Congestion Explosion vs. Preemptive LCFS Freshness}
+\subsection{Example: FCFS vs. Preemptive LCFS}
 \label{subsec:aoi_queue_example}
 
 \begin{example}[\textbf{Comparing $M/M/1$ FCFS and LCFS-PR Across Load Regimes}]
@@ -168,7 +168,7 @@ Consider a wireless telemetry link with exponential service rate $\mu = 10~\text
 Under heavy traffic ($\rho = 0.90$), FCFS AoI degrades nearly $5\times$ worse than LCFS-PR ($1.021~\text{s}$ vs.\ $0.211~\text{s}$) due to queueing backlog.
 \end{example}
 
-\section{Stochastic Hybrid Systems (SHS) for AoI Analysis}
+\section{Stochastic Hybrid Systems for AoI}
 \label{sec:shs_framework}
 
 When sensor networks feature packet drops, parallel links, or out-of-order arrivals, direct geometric decomposition of the AoI saw-tooth trajectory becomes algebraically intractable. The \textbf{Stochastic Hybrid Systems (SHS)} framework computes exact stationary AoI moments systematically using linear algebra.
@@ -208,7 +208,7 @@ where $\mathcal{L}_q = \{l \in \mathcal{L} : q_l = q\}$ is the set of transition
     \label{eq:aoi_shs_sum}
 \end{equation}
 
-\subsection{Example: Exact SHS Derivation of $M/M/1/1^*$ LCFS-PR AoI}
+\subsection{Example: SHS Analysis of $M/M/1/1^*$}
 \label{subsec:aoi_shs_example}
 
 \begin{example}[\textbf{Solving Dynkin's Linear System for Preemptive Single-Server AoI}]
@@ -242,7 +242,7 @@ Consider an $M/M/1/1^*$ (LCFS-PR) queue with Poisson arrival rate $\lambda$ and 
 \section{Proactive Obsolete Packet Management (POPMAN)}
 \label{sec:popman_mechanisms}
 
-\subsection{The Out-of-Order Delivery Dilemma in Parallel Server Systems}
+\subsection{Out-of-Order Parallel Servers}
 In multi-path sensor fields and multi-radio IoT gateways, status updates traverse parallel channels or heterogeneous servers with distinct service rates $(\mu_1, \mu_2)$. While parallel servers increase total capacity, they introduce \textbf{out-of-order packet delivery} (Figure~\ref{fig:aoi_popman}).
 
 \begin{figure}[htbp]
@@ -290,7 +290,7 @@ SHS analysis of work-conservative FCFS parallel servers ($\mathrm{FCFS\text{-}WC
     where $c \in [1.0, 1.05]$ is an empirically calibrated proportionality constant.
 \end{itemize}
 
-\subsection{Example: Parallel-Server Overtaking and POPMAN Gains}
+\subsection{Example: Parallel-Server POPMAN}
 \label{subsec:aoi_popman_example}
 
 \begin{example}[\textbf{Eliminating Stale Wastage via POPMAN in Heterogeneous Parallel Paths}]
@@ -305,7 +305,7 @@ A dual-radio IoT sensor gateway transmits status updates simultaneously over a n
 \end{enumerate}
 \end{example}
 
-\section{Multi-Hop, Multi-Source, and Priority Sensor Networks}
+\section{Multi-Hop and Priority Sensor Networks}
 \label{sec:multihop_multisource_priority}
 
 Large-scale industrial and environmental monitoring networks combine multiple sensor sources over multi-hop topologies with differentiated Quality of Service (QoS) urgency:

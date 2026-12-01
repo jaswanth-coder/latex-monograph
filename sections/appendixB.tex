@@ -34,7 +34,7 @@ experimental platforms in wireless networking research:
     and cross-level emulation in Cooja \cite{osterlind2006cross}.
 \end{enumerate}
 
-\section{Software-Defined Radio Testbeds and USRP Platforms}
+\section{SDR Testbeds and USRP Platforms}
 \label{sec:sdr_usrp}
 
 Traditional radio communication systems rely on Application-Specific
@@ -51,7 +51,7 @@ Processors (DSPs), or FPGAs \cite{bloessl2013ieee}. Physical hardware is
 thereby reduced to a generic RF front end that translates analog radio
 signals to and from digitized baseband IQ sample streams.
 
-\subsection{Hardware Architecture of the USRP}
+\subsection{USRP Hardware Architecture}
 The \textbf{USRP} family, originated by Ettus Research (now National
 Instruments), represents a widely adopted research SDR platform. The
 internal architecture of a modern USRP (such as the USRP X310, N310, or B210)
@@ -111,7 +111,7 @@ Figure~\ref{fig:usrp_architecture}:
     Compressed Header Data Radio (CHDR) framing.
 \end{enumerate}
 
-\subsection{The Software Ecosystem: UHD, GNU Radio, and Protocol Stacks}
+\subsection{UHD, GNU Radio, and Protocol Stacks}
 The software pipeline controlling the USRP consists of three distinct layers:
 \begin{itemize}
     \item \textbf{USRP Hardware Driver (UHD):} The low-level C++ Application
@@ -183,7 +183,7 @@ int main() {
 }
 \end{lstlisting}
 
-\subsection{Testbed Topologies, Clock Synchronization, and Latency Dilemma}
+\subsection{Synchronization and Latency Constraints}
 Deploying multi-node SDR testbeds requires addressing two critical physical
 challenges:
 \begin{enumerate}
@@ -211,7 +211,7 @@ challenges:
     retaining scheduling policies in host software.
 \end{enumerate}
 
-\section{Wireless Embedded Hardware Platforms and Sensor Boards}
+\section{Embedded Sensor Hardware Platforms}
 \label{sec:embedded_boards}
 
 While SDR platforms excel at physical-layer waveform research, experiments
@@ -222,12 +222,12 @@ battery-powered or energy-harvesting devices must operate unattended for
 years, necessitating ultra-low-power microcontrollers and duty-cycled
 transceivers.
 
-\subsection{Architectural Evolution of Sensor Motes}
+\subsection{Sensor Mote Evolution}
 The evolution of wireless sensor hardware spans four platform classes
 characterized by expanding compute capacity and strictly managed sleep
 states:
 
-\subsubsection{1. First Generation: TelosB / TMote Sky}
+\subsubsection{First Generation: TelosB / TMote Sky}
 The TelosB mote (and its commercial twin, the TMote Sky) represents a
 canonical benchmark platform for IEEE 802.15.4 WSN research
 \cite{dunkels2004contiki}:
@@ -246,7 +246,7 @@ canonical benchmark platform for IEEE 802.15.4 WSN research
     Assessment (CCA).
 \end{itemize}
 
-\subsubsection{2. Second Generation: Zolertia Z1 and Firefly}
+\subsubsection{Second Generation: Zolertia Z1 and Firefly}
 To alleviate the memory limits of early 16-bit motes, Zolertia introduced
 platforms tailored for IPv6-based IoT deployments:
 \begin{itemize}
@@ -261,7 +261,7 @@ platforms tailored for IPv6-based IoT deployments:
     (SHA-256), and Elliptic Curve Cryptography (ECC).
 \end{itemize}
 
-\subsubsection{3. Third Generation: OpenMote Platform}
+\subsubsection{Third Generation: OpenMote Platform}
 The \textbf{OpenMote} platform was created by researchers at UC Berkeley and
 Universitat Oberta de Catalunya for the Internet Engineering Task Force
 (IETF) IPv6 over Time-Slotted Channel Hopping (6TiSCH) industrial IoT stack
@@ -276,7 +276,7 @@ Universitat Oberta de Catalunya for the Internet Engineering Task Force
     \cite{openmote_alvil}.
 \end{itemize}
 
-\subsubsection{4. Commercial Edge Platforms: ESP32 and Single-Board Computers}
+\subsubsection{Commercial Edge Platforms: ESP32 and SBCs}
 Modern heterogeneous testbeds also incorporate edge computing nodes:
 \begin{itemize}
     \item \textbf{ESP32 (Espressif Systems):} A dual-core Xtensa 32-bit LX6
@@ -328,7 +328,7 @@ dissipation:
     lifetime beyond $5$~years under aggressive duty cycling ($>99\%$ sleep).
 \end{itemize}
 
-\subsection{Example: Host-to-Radio IQ Bandwidth and Duty-Cycled Battery Budgets}
+\subsection{Example: SDR Bandwidth and Battery Life}
 \label{subsec:example_appB_budgets}
 
 \begin{example}[\textbf{Sizing SDR Streaming Links and Calculating Sensor Mote Battery Life}]
@@ -375,7 +375,7 @@ and~\ref{sec:embedded_boards}:
 \end{enumerate}
 \end{example}
 
-\section{Contiki OS, Contiki-NG, and the Cooja Simulation Platform}
+\section{Contiki-NG OS and Cooja Emulator}
 \label{sec:contiki_cooja}
 
 General-purpose OSs (such as Linux or Windows) require megabytes of memory
@@ -385,7 +385,7 @@ memory-constrained microcontrollers, Adam Dunkels et al.\ developed
 \textbf{Contiki OS} (and its modern evolution, \textbf{Contiki-NG})
 \cite{dunkels2004contiki}.
 
-\subsection{Architectural Philosophy: Event-Driven Kernel and Protothreads}
+\subsection{Event Kernel and Protothreads}
 Contiki is built around an event-driven kernel where processes communicate
 via synchronous and asynchronous events. However, writing complex,
 multi-stage state machines purely through event callbacks leads to inversion
@@ -456,7 +456,7 @@ PROCESS_THREAD(sensor_node_process, ev, data)
 }
 \end{lstlisting}
 
-\subsection{The Low-Power Wireless Protocol Stack in Contiki}
+\subsection{Low-Power Protocol Stack}
 Contiki-NG implements a comprehensive, standard-compliant protocol stack
 optimized for low-power lossy networks:
 \begin{itemize}
@@ -477,7 +477,7 @@ optimized for low-power lossy networks:
     from its routing table without centralized signaling overhead.
 \end{itemize}
 
-\subsection{Cross-Level Emulation in Cooja}
+\subsection{Cross-Level Cooja Simulation}
 Developing wireless sensor software directly on physical boards is
 time-consuming: flashing microcontrollers is slow, hardware debugging
 lacks visibility, and tracing packet drops across large multi-hop
@@ -512,7 +512,7 @@ modes:
     \end{itemize}
 \end{enumerate}
 
-\subsection{Instrumentation, Timeline Analysis, and Validation Workflow}
+\subsection{Timeline Analysis and Portability}
 Cooja provides comprehensive graphical diagnostic instrumentation:
 \begin{itemize}
     \item \textbf{Timeline View:} Displays microsecond-accurate radio state

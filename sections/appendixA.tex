@@ -38,7 +38,7 @@ utilized in wireless network research:
     network simulation architecture.
 \end{enumerate}
 
-\section{Fundamentals of Discrete-Event Network Simulation}
+\section{Discrete-Event Simulation Fundamentals}
 \label{sec:des_fundamentals}
 
 A \textbf{Discrete-Event Simulation (DES)} models the operation of a system
@@ -49,7 +49,7 @@ or acknowledgment reception). Between consecutive events, no state changes
 occur, allowing simulation time to jump directly to the next scheduled event
 timestamp.
 
-\subsection{Core Components of a DES Engine}
+\subsection{Core DES Architecture}
 Every DES engine consists of five fundamental architectural elements:
 \begin{itemize}
     \item \textbf{Simulation Clock:} A state variable maintaining the current
@@ -75,7 +75,7 @@ Every DES engine consists of five fundamental architectural elements:
     collision ratios.
 \end{itemize}
 
-\subsection{Statistical Rigor: Warm-Up Periods and Confidence Intervals}
+\subsection{Warm-Up and Confidence Intervals}
 Because network simulations are driven by Pseudo-Random Number Generators
 (PRNGs), simulation outputs are random variables subject to statistical
 variance. Valid scientific performance evaluation requires rigorous
@@ -104,7 +104,7 @@ experimental design:
     quantile of Student's $t$-distribution with $M - 1$ degrees of freedom.
 \end{enumerate}
 
-\subsection{Example: Computing Simulation Confidence Intervals Across Replications}
+\subsection{Example: Multi-Replication Confidence Interval}
 \label{subsec:example_appA_ci}
 
 \begin{example}[\textbf{Estimating Mean Channel Throughput and 95\% Confidence Bounds}]
@@ -175,7 +175,7 @@ from analytical models (e.g., Markov chain steady-state vectors, fixed-point
 equations, and fluid-flow differential equations), and (ii) executing Monte
 Carlo simulations of medium access contention.
 
-\subsection{Solving Non-Linear Fixed-Point Systems and Fluid Flow ODEs}
+\subsection{Nonlinear Solvers and Fluid ODEs}
 Throughout this monograph, analytical MAC models culminate in non-linear
 coupled systems that lack closed-form algebraic inversions. For example, in
 Chapter~\ref{sec:chapter_wlan}, Bianchi's slotted Carrier-Sense Multiple
@@ -270,7 +270,7 @@ function S = simulate_csma(N_nodes, CW_min, CW_max, max_slots)
 end
 \end{lstlisting}
 
-\subsection{Communications, WLAN, and 5G Toolboxes}
+\subsection{WLAN and 5G Toolboxes}
 For high-fidelity PHY-layer modeling, MATLAB provides specialized
 standard-compliant toolboxes:
 \begin{itemize}
@@ -295,7 +295,7 @@ Developed through the VINT collaboration (UC Berkeley, LBL, USC/ISI, and
 Xerox PARC), NS-2 introduced a split-programming model designed to decouple
 protocol execution efficiency from simulation configuration flexibility.
 
-\subsection{The Dual-Language Architecture (C++ and OTcl)}
+\subsection{Dual C++ and OTcl Architecture}
 NS-2 separates its codebase into two distinct languages linked by an
 object-oriented binding mechanism called \textbf{TclCL} (Tcl with C++
 Classes), as illustrated in Figure~\ref{fig:ns2_arch}:
@@ -330,7 +330,7 @@ public:
 \label{fig:ns2_arch}
 \end{figure}
 
-\subsection{Wireless Networking Architecture in NS-2}
+\subsection{NS-2 Wireless Stack}
 The mobile wireless extension in NS-2 (contributed by the Monarch project
 at Carnegie Mellon University) organizes mobile nodes into structured
 protocol stacks:
@@ -415,7 +415,7 @@ $ns_ at 10.1 "finish"
 $ns_ run
 \end{lstlisting}
 
-\subsection{Trace Analysis and Post-Processing}
+\subsection{Trace File Analysis}
 NS-2 logs all packet transitions into an ASCII trace file (\texttt{.tr}).
 In wireless trace format, each entry records the event type (\texttt{s} for
 send, \texttt{r} for receive, \texttt{d} for drop, \texttt{f} for forward),
@@ -433,7 +433,7 @@ END { printf("PDR = %.2f%%\n", (received / sent) * 100); }
 ' wireless_out.tr
 \end{lstlisting}
 
-\section{NetSim (by Tetcos)}
+\section{NetSim Platform}
 \label{sec:netsim_platform}
 
 NetSim, developed by Tetcos (Bangalore, India), is a commercial
@@ -477,7 +477,7 @@ implemented in C. Its modular engine is organized hierarchically:
     XML reports.
 \end{itemize}
 
-\subsection{The Five-Event Discrete-Event Execution Model}
+\subsection{Five-Event Execution Model}
 At the core of NetSim's MAC and PHY engines is a standardized five-event
 lifecycle governing packet transmission and timer expiration:
 \begin{enumerate}
@@ -502,7 +502,7 @@ lifecycle governing packet transmission and timer expiration:
     broadcast periods, and TSCH time-slot boundaries.
 \end{enumerate}
 
-\subsection{Advanced Emulation and Hardware-in-the-Loop}
+\subsection{Hardware-in-the-Loop Emulation}
 A distinguishing feature of NetSim is its \textbf{Emulation Server}. NetSim
 can bind simulated virtual nodes to physical Network Interface Cards (NICs)
 on the host workstation. Real physical Internet Protocol (IP) traffic
@@ -519,7 +519,7 @@ simulation runs can be streamed dynamically to Wireshark for deep
 frame-level inspection, while complex beamforming and channel-estimation
 routines can be delegated to MATLAB via native C-MEX bindings.
 
-\section{SimPy: Process-Oriented Simulation in Python}
+\section{SimPy Simulation Framework}
 \label{sec:simpy_framework}
 
 SimPy (Simulation in Python) is an open-source, process-oriented DES
@@ -529,7 +529,7 @@ context-switching overhead, SimPy leverages \textbf{Python generator
 functions} (\texttt{yield}) to model concurrent active components as
 lightweight, cooperative coroutines.
 
-\subsection{The Process-Oriented Paradigm and Core Primitives}
+\subsection{Process Primitives in SimPy}
 In SimPy, simulation entities (e.g., mobile stations, wireless channels,
 and access points) are modeled as concurrent Python processes. The core
 primitives include:
@@ -548,7 +548,7 @@ primitives include:
     finite packet buffers, producer--consumer queues, and message mailboxes.
 \end{itemize}
 
-\subsection{MAC Protocol Evaluation Using SimPy: IITM Mobile Computing Lab}
+\subsection{SimPy Case Study: MAC Evaluation}
 In 2010, C.~Hemanth, T.~G.~Venkatesh, and Sriram V.~Iyer pioneered the
 application of SimPy for evaluating next-generation wireless MAC protocols
 \cite{hemanth2010simpy}. They demonstrated that while C++ simulators (such
@@ -659,7 +659,7 @@ tens of thousands of simultaneous nodes. However, for topologies with tens
 to hundreds of nodes, SimPy delivers exceptional development speed and
 analytical transparency.
 
-\section{Network Simulator 3 (NS-3) and Comparative Assessment}
+\section{NS-3 and Tool Comparison}
 \label{sec:ns3_summary}
 
 NS-3 is the modern successor to NS-2, engineered from the ground up as a
@@ -667,7 +667,7 @@ pure C++ library with optional Python bindings \cite{henderson2008network}.
 Unlike NS-2, NS-3 completely abandons OTcl, eliminating the architectural
 impedance mismatch of the dual-language model.
 
-\subsection{Key Architectural Innovations of NS-3}
+\subsection{NS-3 Architectural Design}
 \begin{itemize}
     \item \textbf{Exact Byte-Level Packet Buffers:} In NS-3, the
     \texttt{ns3::Packet} class manages an exact serialized byte buffer
@@ -689,7 +689,7 @@ impedance mismatch of the dual-language model.
     (5G-LENA) module supports full 3GPP NR Release~16 features.
 \end{itemize}
 
-\subsection{Comparative Summary and Tool Selection Matrix}
+\subsection{Simulator Selection Matrix}
 Selecting the appropriate evaluation platform depends directly on the
 research objective, as summarized in Table~\ref{tab:tool_selection_guide}.
 

@@ -282,7 +282,7 @@ safety applications \cite{lyu2018momac}, while Time-Division Multiple Access
 to provide more predictable broadcast access \cite{omar2013vemac}.
 
 % ============================================================
-\section{Cellular Vehicle-to-Everything Communications}
+\section{Cellular V2X (C-V2X) Communications}
 \label{sec:cv2x}
 % ============================================================
 
@@ -458,7 +458,7 @@ procedures are important aspects of NR-V2X resource allocation
 \cite{ali2021mode2}.
 
 % ============================================================
-\section{Mobility Challenges and Safety Message Dissemination}
+\section{Mobility and Safety Dissemination Challenges}
 \label{sec:mobility_challenges}
 % ============================================================
 
@@ -519,7 +519,7 @@ Hybrid schemes can additionally exploit infrastructure assistance while
 retaining distributed resource-selection capability.
 
 % ------------------------------------------------------------
-\subsection{Sidelink Resource Pools and Resource Selection}
+\subsection{Sidelink Resource Pools}
 \label{subsec:sidelink_resource_pools}
 % ------------------------------------------------------------
 
@@ -575,7 +575,7 @@ timeliness of Channel State Information (CSI), traffic information, vehicle
 position, and interference measurements.
 
 % ------------------------------------------------------------
-\subsection{Autonomous Resource Allocation and LTE-V2X Mode~4}
+\subsection{Autonomous Access and LTE-V2X Mode~4}
 \label{subsec:autonomous_ra_mode4}
 % ------------------------------------------------------------
 
@@ -745,7 +745,7 @@ distinction is important because NR-V2X resource selection should not be
 interpreted simply as the LTE Mode~4 SB-SPS procedure operating with a
 different numerology.
 
-\subsection{Example: Sidelink Resource Retention and Exclusion in NR-V2X Mode~2}
+\subsection{Example: Mode~2 Retention and Exclusion}
 \label{subsec:example_mode2_sps}
 
 \begin{example}[\textbf{Calculating Reselection Probability and RSRP Threshold Relaxation}]
@@ -781,7 +781,7 @@ contains $20$ candidate single-subchannel resources, and at least $20\%$
 \end{example}
 
 % ------------------------------------------------------------
-\subsection{Resource Reservation, Reselection, and RRI}
+\subsection{Reservation, Reselection, and RRI}
 \label{subsec:rri_reselection}
 % ------------------------------------------------------------
 
@@ -809,7 +809,7 @@ transmission cannot satisfy its latency requirement, or when new sensing
 information indicates that the selected resource is no longer suitable.
 
 % ------------------------------------------------------------
-\subsection{Re-Evaluation and Pre-Emption in NR-V2X}
+\subsection{Re-Evaluation and Pre-Emption}
 \label{subsec:reevaluation_preemption}
 % ------------------------------------------------------------
 
@@ -855,7 +855,7 @@ other scheduling parameters. Congestion-aware operation is therefore closely
 coupled with both PHY-layer configuration and MAC-layer resource reservation.
 
 % ------------------------------------------------------------
-\subsection{Spatial Reuse and Interference-Aware Allocation}
+\subsection{Spatial Reuse and Interference Control}
 \label{subsec:spatial_reuse_ra}
 % ------------------------------------------------------------
 
@@ -955,7 +955,7 @@ particular emphasis on adaptive radio-resource allocation and support for
 advanced vehicular services.
 
 % ------------------------------------------------------------
-\subsection{Traffic-Safety Evaluation of IEEE 802.11p/WAVE Networks}
+\subsection{WAVE Traffic-Safety Evaluation}
 \label{subsec:wave_safety_evaluation}
 % ------------------------------------------------------------
 
@@ -1092,7 +1092,7 @@ investigations of more coordinated C-V2X technologies and adaptive
 radio-resource management mechanisms.
 
 % ------------------------------------------------------------
-\subsection{Performance Analysis and Adaptive Resource Allocation in Cellular V2X}
+\subsection{Adaptive Numerology in C-V2X}
 \label{subsec:cv2x_performance_resource_allocation}
 % ------------------------------------------------------------
 
@@ -1267,7 +1267,7 @@ evaluating resource-allocation strategies for highly dynamic vehicular
 networks.
 
 % ------------------------------------------------------------
-\subsection{Learning-Based Resource Allocation for Aperiodic NR-V2X Traffic}
+\subsection{Deep RL for Aperiodic NR-V2X}
 \label{subsec:drl_nrv2x_resource_allocation}
 % ------------------------------------------------------------
 
@@ -1507,7 +1507,7 @@ fundamental NR-V2X Mode~2 scheduling parameters in response to heterogeneous
 and unpredictable vehicular traffic.
 
 % ------------------------------------------------------------
-\subsection{Dynamic Resource and Power Allocation for ISAC-Aided NR-V2X}
+\subsection{ISAC-Aided NR-V2X Resource Allocation}
 \label{subsec:isac_nrv2x_resource_power}
 % ------------------------------------------------------------
 
@@ -1862,64 +1862,6 @@ and
 where $\mathrm{RCRLB}_{d}$ and $\mathrm{RCRLB}_{v}$ denote the minimum
 achievable root-mean-square estimation errors for target range and relative
 velocity, respectively.
-
-\subsection{Example: Radar Echo Power and Range--Velocity CRLB Trade-Off in ISAC NR-V2X}
-\label{subsec:example_isac_crlb}
-
-\begin{example}[\textbf{Evaluating Echo Power and Root-CRLB Numerology Sensitivity}]
-Consider an ISAC-equipped NR-V2X vehicle operating at carrier frequency
-$f_c = 5.9~\mathrm{GHz}$ ($\lambda = c/f_c = 3\times 10^8 / (5.9\times 10^9) \approx 0.05085~\mathrm{m}$)
-sensing a neighboring vehicle at range $d = 50~\mathrm{m}$ and relative
-velocity $v = 20~\mathrm{m/s}$. The transceiver transmits $P_T = 0.2~\mathrm{W}$
-($23~\mathrm{dBm}$) with antenna gain $G = 10$ ($10~\mathrm{dBi}$), target
-radar cross section $\sigma = 10~\mathrm{m}^2$, $N = 64$ subcarriers,
-$M = 14$ OFDM symbols, $\Delta f = 30~\mathrm{kHz}$ (giving
-$T_{\mathrm{sym}} \approx 1/\Delta f = 33.33~\mu\mathrm{s}$), and combined
-noise-plus-interference power $P_n + I = 10^{-12}~\mathrm{W}$ ($-90~\mathrm{dBm}$).
-\begin{enumerate}
-    \item \textbf{Round-Trip Delay, Doppler Shift, and Echo Power:} From
-    Equations~\eqref{eq:isac_delay}, \eqref{eq:isac_doppler}, and
-    \eqref{eq:isac_radar_equation}:
-    \begin{align}
-        \tau &= \frac{2(50)}{3\times 10^8} = 333.33~\mathrm{ns},
-        \qquad
-        f_D = \frac{2(5.9\times 10^9)(20)}{3\times 10^8} = 786.67~\mathrm{Hz},
-        \label{eq:ex_isac_delay_doppler} \\
-        P_R &= \frac{0.2 \times 10^2 \times (0.05085)^2 \times 10}{(4\pi)^3 (50)^4}
-        \approx 4.169 \times 10^{-11}~\mathrm{W} \;\; (-73.80~\mathrm{dBm}),
-        \label{eq:ex_isac_echo_power}
-    \end{align}
-    where $\tau$ is the two-way propagation delay, $f_D$ is the Doppler shift,
-    and $P_R$ is the received radar echo power.
-
-    \item \textbf{Range and Velocity Root-CRLBs:} Substituting these values
-    into Equations~\eqref{eq:isac_crlb_range}--\eqref{eq:isac_root_crlb_velocity}:
-    \begin{equation}
-    \begin{aligned}
-        \mathrm{CRLB}_d &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(14)(64)(64^2-1)(30\times 10^3)^2} \\
-        &\approx 2.484 \times 10^{-2}~\mathrm{m}^2,
-        \qquad
-        \mathrm{RCRLB}_d = \sqrt{2.484 \times 10^{-2}} \approx 0.158~\mathrm{m},
-    \end{aligned}
-    \label{eq:ex_isac_rcrlb_d}
-    \end{equation}
-    \begin{equation}
-    \begin{aligned}
-        \mathrm{CRLB}_v &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(5.9\times 10^9)^2(14)(64)(14^2-1)(33.33\times 10^{-6})^2} \\
-        &\approx 1.214 \times 10^{-2}~\mathrm{m}^2/\mathrm{s}^2,
-        \qquad
-        \mathrm{RCRLB}_v = \sqrt{1.214 \times 10^{-2}} \approx 0.110~\mathrm{m/s}.
-    \end{aligned}
-    \label{eq:ex_isac_rcrlb_v}
-    \end{equation}
-    Doubling the SCS from $\Delta f = 30~\mathrm{kHz}$ to $60~\mathrm{kHz}$
-    (which halves $T_{\mathrm{sym}}$ to $16.67~\mu\mathrm{s}$) reduces
-    $\mathrm{RCRLB}_d$ by half to $0.079~\mathrm{m}$ due to the wider
-    bandwidth $N\Delta f$, while doubling $\mathrm{RCRLB}_v$ to
-    $0.220~\mathrm{m/s}$ because of the shorter coherent observation time
-    $MT_{\mathrm{sym}}$, demonstrating why SCS must be jointly optimized.
-\end{enumerate}
-\end{example}
 
 % ------------------------------------------------------------
 \subsubsection{NR-V2X Sidelink Resource Allocation}
@@ -2692,8 +2634,66 @@ percentage improvement.}
 \end{table}
 
 
+\subsection{Example: ISAC Echo Power and CRLB Trade-Off}
+\label{subsec:example_isac_crlb}
+
+\begin{example}[\textbf{Evaluating Echo Power and Root-CRLB Numerology Sensitivity}]
+Consider an ISAC-equipped NR-V2X vehicle operating at carrier frequency
+$f_c = 5.9~\mathrm{GHz}$ ($\lambda = c/f_c = 3\times 10^8 / (5.9\times 10^9) \approx 0.05085~\mathrm{m}$)
+sensing a neighboring vehicle at range $d = 50~\mathrm{m}$ and relative
+velocity $v = 20~\mathrm{m/s}$. The transceiver transmits $P_T = 0.2~\mathrm{W}$
+($23~\mathrm{dBm}$) with antenna gain $G = 10$ ($10~\mathrm{dBi}$), target
+radar cross section $\sigma = 10~\mathrm{m}^2$, $N = 64$ subcarriers,
+$M = 14$ OFDM symbols, $\Delta f = 30~\mathrm{kHz}$ (giving
+$T_{\mathrm{sym}} \approx 1/\Delta f = 33.33~\mu\mathrm{s}$), and combined
+noise-plus-interference power $P_n + I = 10^{-12}~\mathrm{W}$ ($-90~\mathrm{dBm}$).
+\begin{enumerate}
+    \item \textbf{Round-Trip Delay, Doppler Shift, and Echo Power:} From
+    Equations~\eqref{eq:isac_delay}, \eqref{eq:isac_doppler}, and
+    \eqref{eq:isac_radar_equation}:
+    \begin{align}
+        \tau &= \frac{2(50)}{3\times 10^8} = 333.33~\mathrm{ns},
+        \qquad
+        f_D = \frac{2(5.9\times 10^9)(20)}{3\times 10^8} = 786.67~\mathrm{Hz},
+        \label{eq:ex_isac_delay_doppler} \\
+        P_R &= \frac{0.2 \times 10^2 \times (0.05085)^2 \times 10}{(4\pi)^3 (50)^4}
+        \approx 4.169 \times 10^{-11}~\mathrm{W} \;\; (-73.80~\mathrm{dBm}),
+        \label{eq:ex_isac_echo_power}
+    \end{align}
+    where $\tau$ is the two-way propagation delay, $f_D$ is the Doppler shift,
+    and $P_R$ is the received radar echo power.
+
+    \item \textbf{Range and Velocity Root-CRLBs:} Substituting these values
+    into Equations~\eqref{eq:isac_crlb_range}--\eqref{eq:isac_root_crlb_velocity}:
+    \begin{equation}
+    \begin{aligned}
+        \mathrm{CRLB}_d &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(14)(64)(64^2-1)(30\times 10^3)^2} \\
+        &\approx 2.484 \times 10^{-2}~\mathrm{m}^2,
+        \qquad
+        \mathrm{RCRLB}_d = \sqrt{2.484 \times 10^{-2}} \approx 0.158~\mathrm{m},
+    \end{aligned}
+    \label{eq:ex_isac_rcrlb_d}
+    \end{equation}
+    \begin{equation}
+    \begin{aligned}
+        \mathrm{CRLB}_v &= \frac{3(3\times 10^8)^2(10^{-12})}{8\pi^2(4.169\times 10^{-11})(5.9\times 10^9)^2(14)(64)(14^2-1)(33.33\times 10^{-6})^2} \\
+        &\approx 1.214 \times 10^{-2}~\mathrm{m}^2/\mathrm{s}^2,
+        \qquad
+        \mathrm{RCRLB}_v = \sqrt{1.214 \times 10^{-2}} \approx 0.110~\mathrm{m/s}.
+    \end{aligned}
+    \label{eq:ex_isac_rcrlb_v}
+    \end{equation}
+    Doubling the SCS from $\Delta f = 30~\mathrm{kHz}$ to $60~\mathrm{kHz}$
+    (which halves $T_{\mathrm{sym}}$ to $16.67~\mu\mathrm{s}$) reduces
+    $\mathrm{RCRLB}_d$ by half to $0.079~\mathrm{m}$ due to the wider
+    bandwidth $N\Delta f$, while doubling $\mathrm{RCRLB}_v$ to
+    $0.220~\mathrm{m/s}$ because of the shorter coherent observation time
+    $MT_{\mathrm{sym}}$, demonstrating why SCS must be jointly optimized.
+\end{enumerate}
+\end{example}
+
 % ------------------------------------------------------------
-\subsection{RIS-Assisted Full-Duplex MAC with Predictive QoS for NR-V2X}
+\subsection{RIS-Assisted Full-Duplex Predictive MAC}
 \label{subsec:ris_fd_mac_nrv2x}
 % ------------------------------------------------------------
 
@@ -3089,43 +3089,6 @@ long-term stationary reliability threshold. This mechanism prevents poor
 resources from being repeatedly retained solely because of the conventional
 keep probability.
 
-\subsection{Example: DTMC Stationary Reliability and Beacon-Resource Retention}
-\label{subsec:example_dtmc_retention}
-
-\begin{example}[\textbf{Applying the Markovian Retention Criterion Under Interference and RIS Activation}]
-Suppose a vehicle reserves BR $B_i(t)$, observes predicted reliability
-$\widehat{\mathrm{PRR}}(t+1) = 0.72 < \Gamma_{\mathrm{PRR}} = 0.85$ in
-Equation~\eqref{eq:ris_low_prr_condition}, and enforces a DTMC long-term
-reliability threshold $\Gamma_{\mathrm{DTMC}} = 0.65$.
-\begin{enumerate}
-    \item \textbf{Case A (Severe Hidden-Node Interference):} Under unmitigated
-    blockage, recent packet feedback yields $p_{SF} = 0.45$ ($p_{SS} = 0.55$)
-    and $p_{FS} = 0.30$ ($p_{FF} = 0.70$). From
-    Equation~\eqref{eq:ris_stationary_success}, the stationary success
-    probability is
-    \begin{equation}
-        \pi_S = \frac{0.30}{0.30 + 0.45} = 0.40 < \Gamma_{\mathrm{DTMC}} = 0.65.
-        \label{eq:ex_dtmc_case_a}
-    \end{equation}
-    By Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{reselect}$,
-    so the vehicle immediately abandons its congested BR instead of holding
-    a failing grant.
-
-    \item \textbf{Case B (RIS-Assisted Stabilization):} When RIS assistance
-    is activated ($u_{\mathrm{RIS}}(t) = 1$), reflected propagation paths
-    mitigate the hidden-node fade, improving the estimated transition rates
-    to $p_{SF} = 0.08$ ($p_{SS} = 0.92$) and $p_{FS} = 0.72$ ($p_{FF} = 0.28$).
-    Equation~\eqref{eq:ris_stationary_success} then gives
-    \begin{equation}
-        \pi_S = \frac{0.72}{0.72 + 0.08} = 0.90 \geq \Gamma_{\mathrm{DTMC}} = 0.65,
-        \label{eq:ex_dtmc_case_b}
-    \end{equation}
-    where $\pi_S$ is the steady-state packet-success probability. By
-    Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{retain}$,
-    preserving link continuity without unnecessary reselection overhead.
-\end{enumerate}
-\end{example}
-
 % ------------------------------------------------------------
 \subsubsection{Wireless Blind-Spot Probability}
 % ------------------------------------------------------------
@@ -3293,6 +3256,43 @@ parameters, the proposed mechanism jointly exploits propagation control,
 full-duplex link awareness, predicted network conditions, and long-term
 resource reliability when determining sidelink resource-retention and
 reselection decisions.
+
+\subsection{Example: DTMC Beacon-Resource Retention}
+\label{subsec:example_dtmc_retention}
+
+\begin{example}[\textbf{Applying the Markovian Retention Criterion Under Interference and RIS Activation}]
+Suppose a vehicle reserves BR $B_i(t)$, observes predicted reliability
+$\widehat{\mathrm{PRR}}(t+1) = 0.72 < \Gamma_{\mathrm{PRR}} = 0.85$ in
+Equation~\eqref{eq:ris_low_prr_condition}, and enforces a DTMC long-term
+reliability threshold $\Gamma_{\mathrm{DTMC}} = 0.65$.
+\begin{enumerate}
+    \item \textbf{Case A (Severe Hidden-Node Interference):} Under unmitigated
+    blockage, recent packet feedback yields $p_{SF} = 0.45$ ($p_{SS} = 0.55$)
+    and $p_{FS} = 0.30$ ($p_{FF} = 0.70$). From
+    Equation~\eqref{eq:ris_stationary_success}, the stationary success
+    probability is
+    \begin{equation}
+        \pi_S = \frac{0.30}{0.30 + 0.45} = 0.40 < \Gamma_{\mathrm{DTMC}} = 0.65.
+        \label{eq:ex_dtmc_case_a}
+    \end{equation}
+    By Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{reselect}$,
+    so the vehicle immediately abandons its congested BR instead of holding
+    a failing grant.
+
+    \item \textbf{Case B (RIS-Assisted Stabilization):} When RIS assistance
+    is activated ($u_{\mathrm{RIS}}(t) = 1$), reflected propagation paths
+    mitigate the hidden-node fade, improving the estimated transition rates
+    to $p_{SF} = 0.08$ ($p_{SS} = 0.92$) and $p_{FS} = 0.72$ ($p_{FF} = 0.28$).
+    Equation~\eqref{eq:ris_stationary_success} then gives
+    \begin{equation}
+        \pi_S = \frac{0.72}{0.72 + 0.08} = 0.90 \geq \Gamma_{\mathrm{DTMC}} = 0.65,
+        \label{eq:ex_dtmc_case_b}
+    \end{equation}
+    where $\pi_S$ is the steady-state packet-success probability. By
+    Equation~\eqref{eq:ris_dtmc_decision}, $a_{\mathrm{BR}}(t) = \mathrm{retain}$,
+    preserving link continuity without unnecessary reselection overhead.
+\end{enumerate}
+\end{example}
 
 % ============================================================
 \section{Overview of Contributions}

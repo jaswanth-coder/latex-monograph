@@ -21,7 +21,7 @@ However, shifting from quasi-omnidirectional broadcast coverage to sharp directi
 
 This chapter synthesizes the foundational analytical and protocol contributions developed by Lokesh Bommisetty, Sagar Pawar, and T.~G.~Venkatesh \cite{pawar2023high, bommisetty2023connection, bommisetty2022mmwave, bommisetty2024contextual}. Section~\ref{sec:5g_preamble_design} develops modified Alltop (mALL) high-capacity preamble sequences and Constant False-Alarm Rate (CFAR) receiver detection for mMTC. Section~\ref{sec:5g_connection_beamforming} formulates directional connection establishment queueing dynamics and stability bifurcations. Section~\ref{sec:5g_mmwave_blockage} derives Three-Dimensional (3D) obstacle blockage models via an $M/G/\infty$ queueing analogy coupled with directional interference statistics. Section~\ref{sec:5g_adaptive_numerology} presents contextual bandit-based adaptive numerology for initial access. Finally, Section~\ref{sec:5g_summary} synthesizes the chapter's contributions.
 
-\section{High-Capacity Preamble Sequence Design for 5G IoT Networks}
+\section{High-Capacity Preambles for 5G IoT}
 \label{sec:5g_preamble_design}
 
 Random access is the foundational handshake protocol enabling an uncoordinated UE to establish uplink frame synchronization, request uplink shared channel grants, and transition from idle or inactive state to connected mode.
@@ -60,7 +60,7 @@ where $v \in \{0, 1, \dots, \lfloor L_{\mathrm{RA}} / N_{\mathrm{CS}} \rfloor - 
 
 In standard 5G NR cells, only 64 preambles are configured per PRACH occasion. When $N_{\mathrm{CS}}$ accommodates moderate cell radii (e.g., $N_{\mathrm{CS}} = 13$ for $L_{\mathrm{RA}} = 139$, or $N_{\mathrm{CS}} = 119$ for $L_{\mathrm{RA}} = 839$), few preambles exist per root. In mMTC bursts where thousands of IoT devices wake simultaneously, 64 preambles suffer collision rates exceeding $50\%$. Although Modified ZC (mZC) and Augmented ZC (aZC) sequences expand sequence counts, modulating quadratic and affine phase parameters $(\lambda, w, \mu)$ causes multiple tuples to yield identical correlation peaks, creating severe detection ambiguities and capping usable capacity around $10^5$ sequences—short of the $10^6~\text{devices/km}^2$ 5G density target \cite{pawar2023high}.
 
-\subsection{Construction of Modified Alltop (mALL) Preamble Sequences}
+\subsection{Modified Alltop (mALL) Preambles}
 To overcome the CAZAC capacity bottleneck, Pawar, Bommisetty, and Venkatesh \cite{pawar2023high} developed a family of multi-parameter sequences termed \textbf{modified Alltop (mALL)} sequences.
 
 For prime sequence length $L_{\mathrm{RA}} \ge 5$, a cubic-phase Alltop sequence $a_{\lambda, w}^{(l)}[n]$ parameterized by cubic index $l$, quadratic index $\lambda$, and linear index $w$ is defined as:
@@ -132,7 +132,7 @@ Augmented ZC (aZC) & Cubic + Affine Phase & $1.92 \times 10^5$ & $3.64 \times 10
 
 As documented in Table~\ref{tab:preamble_capacity_comp}, for $L_{\mathrm{RA}} = 139$ and $N_{\mathrm{CS}} = 13$, legacy ZC sequences yield only $1{,}380$ candidate preambles cell-wide, whereas mALL delivers over $2.68 \times 10^7$ unique preambles—a $> 19{,}000\times$ expansion that practically eliminates random access preamble collisions in mMTC deployments.
 
-\subsection{Receiver Architecture and Constant False-Alarm Rate (CFAR) Detection}
+\subsection{Receiver Design and CFAR Detection}
 To detect contending preambles with low receiver complexity, Pawar et al.~\cite{pawar2023high} designed a frequency-domain Constant False-Alarm Rate (CFAR) pipeline exploiting multi-antenna diversity.
 
 \begin{figure}[htbp]
@@ -179,7 +179,7 @@ The receiver workflow in Figure~\ref{fig:5g_pdp_detection} proceeds in four step
 
 Simulations under Additive White Gaussian Noise (AWGN) and Rayleigh fading channels demonstrate that mALL achieves $99\%$ detection probability ($P_{\mathrm{det}} \ge 0.99$) at a Signal-to-Noise Ratio (SNR) of $-6.5~\text{dB}$ for $1$-Transmit (TX), $1$-Receive (RX) antennas, trailing ZC by only $0.3~\text{dB}$, and reaches $P_{\mathrm{det}} \ge 0.99$ at $-10.2~\text{dB}$ with $N_{\mathrm{Ant}} = 2$ \cite{pawar2023high}.
 
-\subsection{Peak-to-Average Power Ratio (PAPR) and Cubic Metric}
+\subsection{PAPR and Cubic Metric Analysis}
 Because uplink preambles are transmitted by battery-limited IoT devices, low envelope fluctuation is crucial to preserve Radio Frequency (RF) power amplifier efficiency. The Peak-to-Average Power Ratio (PAPR) of a continuous-time preamble waveform $s(t)$ over preamble duration $T$ is:
 \begin{equation}
     \mathrm{PAPR} = \frac{\max_{0 \le t \le T} |s(t)|^2}{\frac{1}{T} \int_0^T |s(t)|^2 \, \diff t}.
@@ -187,7 +187,7 @@ Because uplink preambles are transmitted by battery-limited IoT devices, low env
 \end{equation}
 Complementary Cumulative Distribution Function (CCDF) measurements at the $99\%$ level ($\mathrm{CCDF} = 10^{-2}$) show that mALL achieves a PAPR of $7.1~\text{dB}$ (compared to $7.4~\text{dB}$ for mZC and $7.2~\text{dB}$ for ZC), and matches ZC's $1.52~\text{dB}$ 3GPP Cubic Metric (CM) \cite{pawar2023high}.
 
-\subsection{Example: Preamble Capacity and Collision Elimination in Massive IoT}
+\subsection{Example: Massive IoT Preamble Capacity}
 \label{subsec:5g_preamble_example}
 
 \begin{example}[\textbf{ZC vs. mALL Capacity and Collision Scaling in mMTC}]
@@ -217,12 +217,12 @@ Consider a smart-utility cell of radius $1~\text{km}$ employing PRACH preamble l
 \end{enumerate}
 \end{example}
 
-\section{5G NR Connection Establishment Under Directional Beamforming}
+\section{Beamformed 5G NR Initial Access}
 \label{sec:5g_connection_beamforming}
 
 At high FR1 and FR2 mmWave frequencies, omnidirectional coverage fails due to excessive path loss. Consequently, 5G NR relies on directional beam sweeping during cell discovery and initial access. Bommisetty and Venkatesh \cite{bommisetty2023connection} developed a comprehensive queueing analytical framework capturing the interplay among directional beam sweeping, preamble contention, and beam migration.
 
-\subsection{Synchronization Signal Block (SSB) and SS Burst Architecture}
+\subsection{SSB and SS Burst Architecture}
 Initial synchronization in 5G NR centers on the \textbf{Synchronization Signal Block (SSB)}, depicted in Figure~\ref{fig:5g_ssb_structure}.
 
 \begin{figure}[htbp]
@@ -250,7 +250,7 @@ To cover an entire angular sector, multiple directional SSBs are swept sequentia
 \end{equation}
 The periodicity of SS Burst sweeping is configured as $T_{\mathrm{SSB}}$, defaulting to $20~\text{ms}$ for initial access.
 
-\subsection{Random Access Procedure and SSB-to-PRACH Occasion Mapping}
+\subsection{SSB-to-PRACH Occasion Mapping}
 After decoding an SSB, MIB, and SIB1, the UE selects the strongest downlink beam (SSB index) via Reference Signal Received Power (RSRP) and transmits its PRACH preamble in a corresponding uplink PRACH Occasion (RO).
 
 \begin{figure}[htbp]
@@ -330,7 +330,7 @@ Dividing through by $R$ and defining the normalized arrival rate per preamble as
     \label{eq:fixed_point_master}
 \end{equation}
 
-\subsection{Fixed-Point Bifurcation, Stability Regimes, and Inflection Points}
+\subsection{Fixed-Point Stability and Bifurcation}
 Equation~\eqref{eq:fixed_point_master} has no closed-form algebraic inverse. As shown graphically in Figure~\ref{fig:fixed_point_bifurcation}, the left-hand side $f/r$ forms a ray through the origin with slope $1/r$, while the right-hand side $g(f)$ is a non-linear characteristic curve determined strictly by $T_{\max}$.
 
 \begin{figure}[htbp]
@@ -394,7 +394,7 @@ $r_2$ (Lower limit of congested collapse) & $0.375$ & $0.375$ & $0.375$ \\
 }
 \end{table}
 
-\subsection{Performance Metrics: Joining Rate and Joining Latency Moments}
+\subsection{Joining Rate and Latency Moments}
 Given the equilibrium success probability $f$ from Equation~\eqref{eq:fixed_point_master}:
 \begin{enumerate}
     \item \textbf{Average Joining Rate:} The throughput of successful UEs entering per slot per SSB is $J_{\mathrm{SSB}}$:
@@ -446,7 +446,7 @@ Given the equilibrium success probability $f$ from Equation~\eqref{eq:fixed_poin
     \end{equation}
 \end{enumerate}
 
-\subsection{Example: FR2 Association Period and PRACH Bifurcation Control}
+\subsection{Example: FR2 PRACH Stability Control}
 \label{subsec:5g_beam_example}
 
 \begin{example}[\textbf{Beam Sweeping Association Period and Monostable Operating Design}]
@@ -477,12 +477,12 @@ Consider a 28~GHz mmWave FR2 gNB deploying $L_{\max} = 64$ directional SSBs. The
 \end{enumerate}
 \end{example}
 
-\section{Performance Analysis of 5G Millimeter-Wave Random Access: Blockage, Shadowing, and Mobility}
+\section{Millimeter-Wave Random Access Analysis}
 \label{sec:5g_mmwave_blockage}
 
 Physical propagation in FR2 mmWave bands is acutely sensitive to environmental obstructions. Bommisetty, Pawar, and Venkatesh \cite{bommisetty2022mmwave} coupled 3GPP random access with Three-Dimensional (3D) obstacle geometry, lognormal shadowing, and terminal mobility.
 
-\subsection{3D Obstacle Blockage Modeling via $M/G/\infty$ Queueing Analogy}
+\subsection{3D Obstacle Blockage via $M/G/\infty$ Queues}
 Consider a mmWave cellular sector of radius $R_c$ served by a gNB synthesizing directional beams of half-power beamwidth $\theta$, with a tagged UE located at planar distance $r$ from the gNB.
 
 \begin{figure}[htbp]
@@ -543,7 +543,7 @@ Integrating $P_b(r)$ over the uniform spatial distribution $2r/R_c^2$ yields the
     \label{eq:Pb_average}
 \end{equation}
 
-\subsection{Directional Beamforming and Interference Statistics}
+\subsection{Directional Interference Statistics}
 Antenna radiation patterns are modeled using sectored approximations. Let $G(\phi)$ denote the transmit ($G_{\mathrm{tx}}(\phi)$) or receive ($G_{\mathrm{rx}}(\phi)$) antenna gain at off-boresight angle $\phi$ relative to beamwidth $\theta$:
 \begin{equation}
     G(\phi) = \begin{cases}
@@ -581,7 +581,7 @@ When two identically distributed LoS fading factors are parameterized directly b
 
 Averaging over the spatial distribution of interferers and misalignment angles gives the individual mean interference $\mathbb{E}[I_k]$ and variance $\operatorname{Var}(I_k)$.
 
-\subsection{Coverage and Preamble Detection Success Probabilities}
+\subsection{Coverage and Detection Probabilities}
 In a sector with $M$ active interfering UEs, a tagged UE's preamble meets the physical SINR threshold $\beta$ if normalized aggregate interference satisfies $\sum_{k=1}^M I_k \le 1/\beta$. Applying the Central Limit Theorem (CLT) yields the \textbf{coverage probability} $P_{\mathrm{cov}}$:
 \begin{equation}
     P_{\mathrm{cov}} = \mathbb{P}\left( \sum_{k=1}^M I_k \le \frac{1}{\beta} \right) \approx 1 - \mathcal{Q}\left( \frac{1/\beta - M \mathbb{E}[I_k]}{\sqrt{M \operatorname{Var}(I_k)}} \right),
@@ -617,7 +617,7 @@ mmWave links face additional degradation from user velocity dynamics and human b
     \end{equation}
 \end{itemize}
 
-\subsection{Example: Blockage Probability and Joint Success in a 28~GHz Urban Sector}
+\subsection{Example: 28~GHz Urban Blockage Analysis}
 \label{subsec:5g_mmwave_example}
 
 \begin{example}[\textbf{Distance-Dependent Blockage and Joint PRACH Success in mmWave}]
@@ -651,7 +651,7 @@ Consider a 28~GHz mmWave cell of radius $R_c = 150~\text{m}$ with beamwidth $\th
 \end{enumerate}
 \end{example}
 
-\section{Contextual Bandit-Based Adaptive Numerology for 5G NR Initial Access}
+\section{Bandit-Based Adaptive NR Numerology}
 \label{sec:5g_adaptive_numerology}
 
 A defining innovation of the 5G NR physical layer is scalable OFDM numerology. Unlike 4G LTE's fixed $15~\text{kHz}$ subcarrier spacing, 5G NR sets the Subcarrier Spacing (SCS) as $\Delta f = 2^\mu \times 15~\text{kHz}$, parameterized by numerology index $\mu \in \{0, 1, 2, 3, 4\}$.
@@ -710,7 +710,7 @@ The base station executes the \textbf{Linear Upper Confidence Bound (LinUCB)} al
 
 Trace-driven evaluations in \cite{bommisetty2024contextual} confirm that LinUCB reduces 5G NR connection setup latency by $38.4\%$ over fixed-numerology schemes while raising setup success above $97.6\%$ under vehicular mobility and shadowing.
 
-\subsection{Example: LinUCB Numerology Selection under Vehicular Doppler vs. Multipath Spread}
+\subsection{Example: LinUCB Numerology Selection}
 \label{subsec:5g_bandit_example}
 
 \begin{example}[\textbf{Adaptive Numerology Trade-Off in LinUCB}]

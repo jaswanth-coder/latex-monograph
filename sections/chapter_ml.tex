@@ -12,7 +12,7 @@ At the same time, a wireless network continuously produces data about its own be
 
 This chapter presents six case studies in which learning-based methods solve concrete problems in wireless and wired networks. The problems fall into two groups. The first group concerns \emph{resource allocation and scheduling}: deciding which node transmits in which time--frequency cell, and how radio resources are shared between services with different demands. The second group concerns \emph{classification}: identifying the modulation format of a received signal, and deciding whether network traffic is benign or malicious. Before turning to the case studies, the remainder of this section introduces the learning paradigms they use.
 
-\subsection{Supervised Learning for Classification}
+\subsection{Supervised Classification}
 In supervised learning, a model is trained on a labelled dataset $\mathcal{D}=\{(\mathbf{x}_n,y_n)\}_{n=1}^{N_D}$, where $\mathbf{x}_n$ is a feature vector (for instance, statistics of a traffic flow, or samples of a received waveform), $y_n\in\{1,\dots,C\}$ is its true class label among $C$ classes, and $N_D$ is the total number of labelled samples. A neural network with learnable parameters $\boldsymbol{\theta}$ maps an input $\mathbf{x}$ to a logit vector $\mathbf{z}=f_{\boldsymbol{\theta}}(\mathbf{x})=[z_1,\dots,z_C]$, which the \emph{softmax} function converts into class probabilities $p_c(\mathbf{x})$:
 \begin{equation}
   p_c(\mathbf{x}) = \frac{e^{z_c}}{\sum_{j=1}^{C} e^{z_j}}, \qquad c=1,\dots,C,
@@ -25,7 +25,7 @@ where $z_c$ denotes the $c$-th logit component and $j \in \{1,\dots,C\}$ indexes
 \end{equation}
 where $n$ indexes the training samples and $p_{y_n}(\mathbf{x}_n)$ is the predicted probability assigned to the true label $y_n$ of sample $\mathbf{x}_n$, usually optimised by stochastic gradient descent or one of its adaptive variants such as Adam. For binary problems ($C=2$) the softmax reduces to the logistic sigmoid $\phi(z)=1/(1+e^{-z})$. Convolutional Neural Networks (CNNs), which apply small learnable filters across their input, are particularly effective when the input has spatial or temporal structure, as in a sampled radio waveform.
 
-\subsection{Reinforcement Learning for Sequential Decisions}
+\subsection{Sequential Reinforcement Learning}
 Scheduling decisions differ from classification in one important respect: each decision changes the state of the network, and therefore affects the decisions that follow. Such problems are modelled as a \emph{Markov Decision Process} (MDP), defined by the tuple $(\mathcal{S},\mathcal{A},\mathcal{P},R,\gamma)$, where $\mathcal{S}$ is the state space, $\mathcal{A}$ is the action space, $\mathcal{P}$ is the transition probability kernel, $R$ is the reward function, and $\gamma \in [0,1)$ is the discount factor. At each discrete time step $t$, an agent observes the state $s_t\in\mathcal{S}$ (for example, queue lengths and channel conditions), chooses an action $a_t\in\mathcal{A}$ (for example, a cell allocation), receives a reward $r_t=R(s_t,a_t)$, and transitions to a new state $s_{t+1}$ according to $\mathcal{P}(s_{t+1}\mid s_t,a_t)$. The agent seeks a policy $\pi(a\mid s)$ that maximises the expected discounted return $J(\pi)$:
 \begin{equation}
   J(\pi)=\mathbb{E}_{\pi}\!\left[\sum_{t=0}^{\infty}\gamma^{t}r_t\right], \qquad 0\le\gamma<1,
@@ -43,7 +43,7 @@ where $a' \in \mathcal{A}$ denotes a candidate next action in state $s_{t+1}$. R
 \subsection{Population-Based Search}
 Some network design problems, such as building a conflict-free transmission schedule, are combinatorial and NP-hard. For these, nature-inspired \emph{population-based} methods are an attractive alternative to gradient-based learning. A population of candidate solutions is maintained, and better candidates gradually pass their features on to weaker ones, so that the population as a whole improves. Biogeography-based optimisation~\cite{ml_simon2008bbo}, used in Section~\ref{sec:ml_bios}, belongs to this family.
 
-\subsection{Organisation of the Chapter}
+\subsection{Chapter Organization}
 Table~\ref{tab:ml_overview} summarises the six case studies (covering Fifth-Generation (5G) cellular resource sharing, Industrial Internet of Things (IIoT) scheduling, Signal-to-Noise Ratio (SNR) modulation classification, and intrusion detection). Sections~\ref{sec:ml_bios}--\ref{sec:ml_dqn} treat scheduling and resource allocation: conflict-free Time Slotted Channel Hopping (TSCH) scheduling in IIoT using the Minimal Scheduling Function (MSF) baseline, its extension with Phasic Policy Gradient (PPG) and Proximal Policy Optimisation (PPO) deep RL, and the sharing of 5G radio resources between Enhanced Mobile Broadband (eMBB) and Ultra-Reliable Low-Latency Communication (URLLC) traffic. Sections~\ref{sec:ml_amc}--\ref{sec:ml_rnids} treat classification at the physical layer (modulation recognition) and at the network layer (intrusion detection). Section~\ref{sec:ml_summary} closes the chapter with a summary.
 
 \begin{table}[htbp]
@@ -70,7 +70,7 @@ Detection of unseen attacks~\cite{ml_rnids2022} & CNN + $K$-nearest-neighbour ou
 \label{sec:ml_bios}
 % ============================================================
 
-\subsection{Background}
+\subsection{IIoT TSCH Scheduling Overview}
 The IIoT connects large numbers of sensors, controllers and actuators on a factory floor. Most of these devices run on batteries and cannot keep their radios on for long. To meet the reliability and energy requirements of such networks, the IEEE 802.15.4e standard defines a medium access mode called TSCH. In TSCH, time is divided into slots indexed by $t=0,1,2,\dots$ and the bandwidth into $M$ orthogonal channels indexed by $k \in \{1,\dots,M\}$. The pair $(t,k)$ is called a \emph{cell}, and it is the basic unit of communication. A group of $T$ consecutive slots forms a \emph{slotframe}, which repeats periodically. A node switches its radio on only in the cells in which it is scheduled to transmit or receive, and sleeps otherwise.
 
 The standard specifies how a schedule is executed but not how it is computed. Designing a good schedule is therefore left to the implementer, and it is a hard problem: building a conflict-free schedule for data collection is NP-hard. Existing schedulers either place cells heuristically, which leads to collisions, or do not guarantee freedom from conflicts. The default MSF scheduler, for instance, chooses cell positions pseudo-randomly. Bommisetty and Venkatesh~\cite{ml_bios2021} approached the problem from a different direction, by treating schedule design as a search over a population of candidate schedules.
@@ -114,7 +114,7 @@ The quality of a candidate schedule $S$ is measured by its total penalty, or \em
 \end{equation}
 where $F(S)$ sums the interference ($F_{SC1}$), fairness ($F_{SC2}$), and buffering-delay ($F_{SC3}$) penalties, and the design problem is to find a schedule that satisfies PC1--PC3 and minimises $F(S)$.
 
-\subsection{The BIOS Algorithm}
+\subsection{Biogeography-Inspired Scheduling Algorithm}
 Biogeography studies how species distribute themselves among habitats. A habitat with a high suitability (food, climate, vegetation) has many species. Species emigrate from it to poorer habitats, which in turn have a high immigration rate. Biogeography-based optimisation~\cite{ml_simon2008bbo} exploits this analogy. Each candidate solution is a habitat, its features are the ``suitability index variables'', and good solutions share their features with poor ones through migration. In the Biogeography-Inspired Optimal Scheduling (BIOS) algorithm, each candidate is a complete TSCH schedule, each node's cell assignment is one feature, and the regret $F(S)$ of~\eqref{eq:ml_bios_regret} serves as the Schedule Regret Index (SRI). A schedule with a low SRI is a good habitat.
 
 The algorithm first generates $R_{\max}$ random feasible schedules and ranks them by SRI. Candidate schedule $S_i$, with rank $R_i \in \{1,\dots,R_{\max}\}$ (the best schedule having the highest rank), is assigned an immigration rate $\lambda_i$ and an emigration rate $\mu_i$:
@@ -136,7 +136,7 @@ where $I$ and $E$ are the maximum immigration and emigration rates, respectively
 \end{enumerate}
 Because every candidate is generated and modified within the region defined by PC1--PC3, the schedule returned by BIOS is conflict-free by construction.
 
-\subsection{Performance}
+\subsection{BIOS Simulation Evaluation}
 BIOS was implemented in the 6TiSCH simulator for a 50-node network with at most three hops, a 101-slot slotframe, 50 candidate schedules and Poisson traffic, and compared with MSF. Table~\ref{tab:ml_bios_results} lists the results. Since BIOS schedules contain no MAC-layer conflicts, every packet is delivered, whereas the pseudo-random placement of MSF loses packets to collisions. BIOS also attains a lower end-to-end delay and a lower radio duty cycle in every scenario. Overall, delay improves by about 60\% and energy efficiency by up to 40\%.
 
 \begin{table}[htbp]
@@ -173,10 +173,10 @@ Mobility exposes the role of mutation. When nodes move, the tree and hence the p
 \label{sec:ml_ppg}
 % ============================================================
 
-\subsection{Background}
+\subsection{Actor--Critic Interference Problem}
 BIOS computes a schedule by searching a population of candidates. A complementary approach is to \emph{learn} a scheduling policy that maps the current network state directly to an allocation. Deep RL is a natural tool for this, but the two obvious architectures both have drawbacks. Fully distributed agents see only local information, while a fully centralised agent faces a very large state space. Actor--critic methods offer a middle ground, but the usual practice of sharing one neural network between the actor (policy) and the critic (value function) lets the two objectives interfere with each other. The PPG method of Cobbe \emph{et al.}~\cite{ml_cobbe2021ppg} removes this interference by training the policy and the value function in separate phases. Bommisetty and Venkatesh~\cite{ml_ppg2022} applied PPG to joint cell and power allocation in TSCH networks.
 
-\subsection{Problem Formulation}
+\subsection{Cell and Power Optimization Model}
 The network model follows Section~\ref{sec:ml_bios}. Let $X^{i}_{(t,k)}\in\{0,1\}$ indicate whether node $i \in \{1,\dots,N\}$ is scheduled on channel $k \in \{1,\dots,M\}$ in slot $t$, and let $p^{i}$ be its transmit power. A packet of node $i$ fails if its queueing wait $W_i$ exceeds its deadline $D_i$, which occurs with drop probability $P^{i}_{k,\mathrm{drop}}=\Pr(W_i>D_i)$, or if co-channel interference pushes its SINR $\Gamma^{i}_{k}$ below threshold $\beta$, which occurs with transmission error probability $P^{i}_{k,\mathrm{err}}=\Pr(\Gamma^{i}_{k}<\beta)$. Assuming independent drop and error events, the packet success probability $P^{i}_{k,\mathrm{suc}}$ is
 \begin{equation}
   P^{i}_{k,\mathrm{suc}}=1-P^{i}_{k,\mathrm{drop}}-P^{i}_{k,\mathrm{err}}+P^{i}_{k,\mathrm{drop}}P^{i}_{k,\mathrm{err}},
@@ -205,7 +205,7 @@ where $\theta_1,\theta_2 \ge 0$ are objective weights trading off throughput $Th
 
 To solve~\eqref{eq:ml_ppg_problem} with RL, the state is $s=\{\theta_1,\theta_2,\mathbf{q},\mathcal{T}\}$, consisting of the utility weights, the vector of queue lengths $\mathbf{q}$, and the current network topology $\mathcal{T}$. The action is the joint cell and power choice $\{(X^{i}_{(t,k)},p^{i})\}_{i=1}^{N}$ across all nodes, and the reward at each step is the utility $U$.
 
-\subsection{Example: Success Probability and Energy-Efficient Utility in TSCH}
+\subsection{Example: TSCH Utility Calculation}
 \label{subsec:example_ml_ppg}
 
 \begin{example}[\textbf{Evaluating Per-Node Success Probability, Throughput, and Energy Efficiency}]
@@ -236,7 +236,7 @@ Consider a $2$-node TSCH subnetwork ($N=2$, $M=1$ scheduled channel per node in 
 \end{enumerate}
 \end{example}
 
-\subsection{Learning in Two Phases}
+\subsection{Two-Phase PPG Training}
 PPG alternates between two phases:
 
 \textbf{Policy phase.} The policy network $\pi_{\boldsymbol{\theta}}$ is trained with PPO~\cite{ml_schulman2017ppo}. Let $x_t(\boldsymbol{\theta})=\pi_{\boldsymbol{\theta}}(a_t\mid s_t)/\pi_{\boldsymbol{\theta}_{\mathrm{old}}}(a_t\mid s_t)$ be the probability ratio between the current policy $\pi_{\boldsymbol{\theta}}$ and the previous behaviour policy $\pi_{\boldsymbol{\theta}_{\mathrm{old}}}$, and $\hat{A}_t$ denote an estimate of the advantage of action $a_t$ in state $s_t$. The policy maximises the clipped objective
@@ -261,7 +261,7 @@ where $L^{\mathrm{value}}(\boldsymbol{\phi})$ denotes the mean-squared value-est
 \end{equation}
 where $L^{\mathrm{joint}}$ is the auxiliary distillation objective, $L^{\mathrm{aux}}$ is an auxiliary prediction loss (here the value loss, as in~\cite{ml_cobbe2021ppg}), and the behavioural-cloning weight $\mu_{\mathrm{clone}} > 0$ multiplies the KL divergence term to prevent the policy from drifting. Separating the two phases lets each network be trained with its own number of updates and its own sample reuse, which is the main advantage of PPG over a shared actor--critic.
 
-\subsection{Performance}
+\subsection{PPG Throughput Evaluation}
 The scheme was evaluated in the 6TiSCH simulator for networks of up to 70 nodes and at most three hops, against a PPO-based scheduler and the default MSF. Fig.~\ref{fig:ml_ppg_results} (left) shows that PPG earns a higher reward than PPO from the start of training and converges faster. Fig.~\ref{fig:ml_ppg_results} (right) shows the system throughput as the network grows. More nodes mean more interference on every link, so throughput falls for all schemes, but PPG remains well ahead, improving throughput by 58\% over MSF and by 22\% over PPO.
 
 \begin{figure}[htbp]
@@ -272,11 +272,11 @@ The scheme was evaluated in the 6TiSCH simulator for networks of up to 70 nodes 
 \end{figure}
 
 % ============================================================
-\section{Deep Q-Learning for eMBB and URLLC Coexistence in 5G}
+\section{Deep Q-Learning for eMBB/URLLC Coexistence}
 \label{sec:ml_dqn}
 % ============================================================
 
-\subsection{Background}
+\subsection{Puncturing vs. Reservation Trade-Off}
 5G New Radio (NR) serves three classes of traffic: eMBB, which needs high data rates; URLLC, which needs delivery within about a millisecond with very high reliability; and Massive Machine-Type Communication (mMTC). In industrial deployments, many latency-critical URLLC devices must share the spectrum with eMBB users that are continuously backlogged. The standard way to accommodate a URLLC packet is \emph{puncturing}: the resources already granted to an eMBB user are overwritten by a short URLLC transmission lasting a mini-slot, as illustrated in Fig.~\ref{fig:ml_dqn_frame}.
 
 \begin{figure}[htbp]
@@ -288,7 +288,7 @@ The scheme was evaluated in the 6TiSCH simulator for networks of up to 70 nodes 
 
 Puncturing is fast, but it is not free. Every punctured resource block corrupts part of an eMBB codeword, so the eMBB user's decoding error probability rises and more retransmissions are needed. When URLLC arrivals are numerous, as in massive URLLC, eMBB reliability collapses. The opposite extreme, reserving dedicated (orthogonal) resources for URLLC, wastes spectrum when URLLC traffic is light. Desai, Indulekha and Venkatesh~\cite{ml_dqn2025} proposed a hybrid scheme in which a DQN agent decides, slot by slot, how much spectrum to reserve for URLLC and how much to leave to puncturing.
 
-\subsection{System Model}
+\subsection{Hybrid Resource Sharing Model}
 Let $N$ be the number of Physical Resource Blocks (PRBs) in a mini-slot. In the hybrid scheme, $K$ of them are reserved orthogonally for URLLC, and the remaining $N-K$ carry eMBB data that URLLC may puncture. URLLC requests arrive as a Poisson process of rate $\lambda_u$, eMBB requests arrive at rate $\lambda_e$ (and eMBB users are fully buffered), and $\varphi(t)=B\log_2(1+\mathrm{SNR})$ denotes the Shannon capacity of a single PRB of bandwidth $B$ at slot $t$. If $l$ mini-slots within a slot are punctured, an eMBB user's instantaneous achievable rate $R_{X_e}(t)$ is
 \begin{equation}
   R_{X_e}(t)=\sum_{k=K+1}^{N}\mathbb{1}_p(k)\,\varphi(t)\left[1-\frac{l}{N-k}\right],
@@ -312,7 +312,7 @@ Writing $\alpha\in[0,1]$ for the fraction of shared PRBs punctured, the optimisa
 \end{equation}
 where $R^{\mathrm{eMBB}}_{\min}$ is the minimum required eMBB rate, and $P^{\mathrm{eMBB}}_{\mathrm{out}}(\alpha)$ and $P^{\mathrm{URLLC}}_{\mathrm{out}}$ denote the eMBB and URLLC outage probabilities constrained by reliability thresholds $\epsilon_{\mathrm{eMBB}}$ and $\epsilon_{\mathrm{URLLC}}$, respectively.
 
-\subsection{The DQN Scheduler}
+\subsection{DQN Resource Scheduler}
 Because URLLC arrivals are random and the right value of $K$ depends on the current load, the problem is cast as an MDP and solved with a DQN (Fig.~\ref{fig:ml_dqn_model}). The state in slot $t$ is
 \begin{equation}
   s_t=\bigl[R_{X_e}(t),\,R_{X_u}(t),\,\lambda_u,\,\lambda_e,\,L_t(\lambda_u)\bigr],
@@ -364,7 +364,7 @@ where $\mathbb{E}_{(s,a,r,s')\sim\mathcal{D}}[\cdot]$ denotes expectation over u
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Performance}
+\subsection{URLLC Latency and Throughput Trade-Off}
 The scheduler was trained on a $10~\mathrm{MHz}$ carrier with numerology~1, $52$~PRBs per symbol, $10$ fully buffered eMBB users and URLLC arrival rates $\lambda_u$ from $5$ to $100$ requests per symbol. It was compared with a pure puncturing baseline. Fig.~\ref{fig:ml_dqn_latency} shows the average URLLC latency. Under puncturing, the delay grows sharply with load and exceeds $8~\mathrm{ms}$ at high arrival rates. The DQN scheduler keeps latency much lower over the entire range, because it reserves more PRBs as soon as the queue starts to build up.
 
 \begin{figure}[htbp]
@@ -384,14 +384,14 @@ The price of this protection is paid by eMBB traffic, as Fig.~\ref{fig:ml_dqn_tr
 \end{figure}
 
 % ============================================================
-\section{Hybrid Deep Networks for Automatic Modulation Classification}
+\section{Hybrid CNNs for Modulation Classification}
 \label{sec:ml_amc}
 % ============================================================
 
-\subsection{Background}
+\subsection{Deep Modulation Recognition Overview}
 \emph{Automatic Modulation Classification} (AMC) is the task of identifying the modulation scheme of a received signal without prior knowledge of the transmitter's settings. It is a key enabler of cognitive radio, dynamic spectrum access and interference management. Classical AMC is either likelihood-based, which is optimal but computationally heavy and sensitive to model mismatch, or feature-based, relying on hand-crafted statistics such as cumulants. Deep learning replaces hand-crafted features by representations learnt directly from the raw In-Phase and Quadrature (I/Q) samples. Two CNN families have been particularly successful: Visual Geometry Group (VGG)-style networks~\cite{ml_oshea2018}, which use stacks of small convolutions, and RanNet~\cite{ml_rannet2022}, which adds \emph{residual} and \emph{attention} structures. Each has weaknesses across the full range of SNRs. Prajapati \emph{et al.}~\cite{ml_amc2024} designed hybrid architectures that combine their strengths.
 
-\subsection{Building Blocks}
+\subsection{Residual and Attention Blocks}
 Three architectural building blocks underlie the hybrid models:
 
 \textbf{Skip (residual) connections.} Very deep networks are hard to train because gradients shrink as they propagate back through many layers. A residual block learns a correction $\mathcal{F}(\mathbf{x})$ to its input tensor $\mathbf{x}$ and outputs
@@ -425,7 +425,7 @@ where $\mathrm{ReLU}(\cdot)$ denotes the Rectified Linear Unit activation, $\mat
 \label{fig:ml_amc_xblock}
 \end{figure}
 
-\subsection{Hybrid Architectures}
+\subsection{Hybrid CNN Architectures}
 Three hybrids were constructed, each starting from the RanNet pre-processing block (two strided convolutions with batch normalisation):
 \begin{itemize}
   \item \textbf{Hybrid~1} inserts a VGG-style convolution and max-pooling layer, with a skip connection, between two RanBlocks, and ends with a further convolution and pooling stage. The extra VGG layers retain information during early processing ($145,322$ parameters).
@@ -434,7 +434,7 @@ Three hybrids were constructed, each starting from the RanNet pre-processing blo
 \end{itemize}
 All models were trained on the RadioML 2016.10b dataset, which contains ten modulation schemes---including Binary Phase-Shift Keying (BPSK), Quadrature Phase-Shift Keying (QPSK), 8-ary Phase-Shift Keying (8PSK), 16-ary and 64-ary Quadrature Amplitude Modulation (16-QAM, 64-QAM), 4-level Pulse Amplitude Modulation (PAM4), Gaussian Frequency-Shift Keying (GFSK) and Wideband Frequency Modulation (WBFM)---across SNRs from $-10$ to $+18~\mathrm{dB}$, using a 70:30 train--test split, the Adam optimiser and the cross-entropy loss~\eqref{eq:ml_crossentropy}. Accuracy is the fraction of test frames whose modulation is correctly identified.
 
-\subsection{Performance}
+\subsection{Classification Accuracy Comparison}
 Fig.~\ref{fig:ml_amc_hybrid_comparison} compares the three hybrids across SNR, and Table~\ref{tab:ml_amc_results} lists accuracy at $18~\mathrm{dB}$ together with model size. Hybrid~1 and Hybrid~2 track RanNet closely and clearly outperform VGG, particularly at low SNR, while using far fewer parameters than VGG. Hybrid~1 is slightly better than Hybrid~2 at very low SNR. Hybrid~3, despite having the most parameters, is the least accurate. Additional depth beyond a point leads to overfitting rather than better features, so architectural balance matters more than size. The confusion matrices of the paper show that the remaining errors are concentrated in 16-QAM versus 64-QAM, two dense constellations that look alike in noise.
 
 \begin{figure}[htbp]
@@ -467,12 +467,12 @@ Hybrid 3 & 81.32 & 332,074 \\
 \label{sec:ml_features}
 % ============================================================
 
-\subsection{Background}
+\subsection{Primary vs. Derived Flow Features}
 A Network Intrusion Detection System (NIDS) monitors traffic and raises an alarm when it detects malicious activity. Conventional NIDSs use signatures of known attacks or hand-built statistical rules, and every attack class must be handled separately. ML recasts intrusion detection as a classification problem: given the features of a traffic flow, decide whether it is benign or an attack. The model is learnt from data rather than written by hand.
 
 The quality of such a classifier depends heavily on its features. Widely used datasets such as KDD Cup 99, NSL-KDD and UNSW-NB15 consist mostly of \emph{primary} features, which are read directly from packets: protocol, service, bytes transferred, flags and so on. \emph{Derived} features are obtained by applying statistical transformations to primary features over time. Examples are the standard deviation of packet sizes, the Fourier transform of inbound packet sizes, and the number of inbound packets in each of several time intervals. They describe the \emph{behaviour} of a flow and are far more revealing. The Advanced Security Network Metrics (ASNM) datasets provide close to $900$ such features. The difficulty is that so many features make the classifier slow to train and prone to overfitting. Desai and Venkatesh~\cite{ml_features2023} showed that a simple statistical filter can remove most of them without loss of accuracy.
 
-\subsection{Chi-Square Feature Selection}
+\subsection{Chi-Square Statistical Filtering}
 After pre-processing---removing spoofable identifiers such as Internet Protocol (IP) and MAC addresses, encoding categorical fields numerically, discarding constant features, and min--max normalising every feature to $[0,1]$---each feature is tested for statistical dependence on the class label with Pearson's chi-square statistic $\chi^{2}$:
 \begin{equation}
   \chi^{2}=\sum_{i}\frac{(O_i-E_i)^{2}}{E_i},
@@ -480,7 +480,7 @@ After pre-processing---removing spoofable identifiers such as Internet Protocol 
 \end{equation}
 where $i$ indexes the binned feature values, $O_i$ is the observed number of samples taking value $i$ within the attack class, and $E_i$ is the expected count if the feature and the class label were statistically independent. A large $\chi^{2}$ (equivalently, a small $p$-value) indicates that the feature carries information about the label. Features are ranked by $p$-value, and only the most dependent ones are kept, about $400$ out of roughly $900$. The top-ranked features turn out to be derived rather than primary features, mostly counts of inbound packets in particular time intervals and the count of inbound Transmission Control Protocol Synchronize (TCP SYN) packets. This confirms that flow behaviour is what distinguishes attacks from normal traffic.
 
-\subsection{Classifiers}
+\subsection{LR and MLP Classifiers}
 Two classifiers were built on the selected features: Logistic Regression (LR), which passes a weighted sum of the features through the sigmoid $\phi(z)=1/(1+e^{-z})$ to obtain the probability of an attack, and a Neural Network (NN) realised as a multilayer perceptron with a single hidden layer and sigmoid activations trained with the Adam optimiser at learning rate $10^{-5}$. The size of the hidden layer was chosen by grid search (Fig.~\ref{fig:ml_ids_feature_selection}); for the ASNM-NBPO dataset, seven hidden nodes already reach peak accuracy. Performance is reported via precision $\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$, recall $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$, and their harmonic mean (the F1 score) averaged over $5$-fold stratified cross-validation, where $\mathrm{TP}$, $\mathrm{FP}$, and $\mathrm{FN}$ denote True Positives, False Positives, and False Negatives, respectively.
 
 \begin{figure}[htbp]
@@ -490,7 +490,7 @@ Two classifiers were built on the selected features: Logistic Regression (LR), w
 \label{fig:ml_ids_feature_selection}
 \end{figure}
 
-\subsection{Performance}
+\subsection{Detection F1 and Training Speed}
 Table~\ref{tab:ml_ids_results} shows that, after feature selection, both LR and NN achieve F1 scores above $99\%$ on all three ASNM datasets, well above the Na\"ive Bayes (NB) baseline with forward feature selection proposed by the creators of ASNM. Feature selection costs almost nothing in accuracy, but it shrinks the input layer and therefore the computation per sample: the NN trains $2.6\times$ faster on ASNM-CDX-2009 and $5.6\times$ faster on ASNM-NBPO. The lesson is that flow-based derived features give better detection than primary features, and that a simple filter such as the chi-square test makes them affordable.
 
 \begin{table}[htbp]
@@ -517,10 +517,10 @@ ASNM-TUN      & 99.39 & 98.99 & 95.57 & 1.84  & 1.17 \\
 \label{sec:ml_rnids}
 % ============================================================
 
-\subsection{Background}
+\subsection{Open-Set Intrusion Detection Challenge}
 A classifier can only recognise the classes it was trained on. When a genuinely new attack appears (in recent years, for example, the Mirai botnet and new User Datagram Protocol (UDP) amplification attacks), a CNN-based NIDS must still assign it to one of its known classes, and in practice it labels most unseen attacks as \emph{benign}. This is the worst possible failure for a security system. Detecting such \emph{outliers} is usually treated as a separate problem from classifying known attacks. Approaches such as zero-shot learning require side information (attributes) that a new adversary does not provide. Desai and Venkatesh~\cite{ml_rnids2022} proposed a unified model, the Robust NIDS (RNIDS), that both classifies known attacks and flags unknown ones.
 
-\subsection{The RNIDS Model}
+\subsection{Two-Phase RNIDS Architecture}
 RNIDS operates in two phases (Fig.~\ref{fig:ml_rnids_architecture}). In the \emph{training phase}, a compact CNN is trained on labelled traffic. In the \emph{deployment phase}, live traffic is classified by the CNN, and an outlier detector examines the CNN's output to decide whether the sample belongs to any known class at all. Samples flagged as new adversaries are stored and fed back for retraining, closing the loop without human intervention.
 
 \begin{figure}[htbp]
@@ -546,7 +546,7 @@ where $K$ is the neighbourhood size, $j \in \{1,\dots,K\}$ indexes the nearest t
 \label{fig:ml_rnids_knn}
 \end{figure}
 
-\subsection{Example: Softmax Outlier Detection in RNIDS}
+\subsection{Example: Softmax Outlier Detection}
 \label{subsec:example_ml_rnids}
 
 \begin{example}[\textbf{Classifying Known Confidence vs. Flagging an Unseen Adversary}]
@@ -572,7 +572,7 @@ Consider an RNIDS CNN trained on $C = 3$ known traffic classes ($\{\text{Benign}
 \end{enumerate}
 \end{example}
 
-\subsection{Performance}
+\subsection{Unseen-Attack Detection Results}
 On known attacks, the CNN achieves an overall accuracy of $98.3\%$. To test robustness, each attack class was removed in turn from the training set and presented only at test time. Table~\ref{tab:ml_rnids_results} compares the fraction of such unseen samples that the CNN alone still flags as some attack with the fraction that RNIDS flags as a new adversary. The CNN alone recognises an unseen attack only when it resembles a known one: a missing DoS variant is often caught as another DoS attack, but botnet, port-scan and SSH-Patator traffic are almost entirely passed as benign. With the outlier detector, these attacks are flagged in $75\%$, $88\%$ and $90\%$ of cases, and most DoS variants in more than $99\%$ of cases. The main open issue is retraining: when new samples are fed back, the CNN must learn the new class without forgetting the old ones, and achieving this balance remains difficult.
 
 \begin{table}[htbp]

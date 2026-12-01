@@ -5,7 +5,7 @@ Modern wireless access architectures increasingly rely on \textbf{Heterogeneous 
 
 This chapter examines the analytical modeling and performance optimization of \textbf{Mobile Data Offloading (MDO)} in integrated cellular--Wi-Fi HetNets. Section~\ref{sec:hetnet_mdo_types} introduces the operational taxonomy of on-the-spot and delayed offloading architectures. Section~\ref{sec:hetnet_mdo_queue} formulates a vacation and server-breakdown queueing model to evaluate offloading efficiency and packet transmission delay. Section~\ref{sec:hetnet_mdo_balking} incorporates deadline-aware admission balking via a Continuous-Time Markov Chain (CTMC) to maximize offloading effectiveness. Finally, Section~\ref{sec:hetnet_summary} synthesizes the chapter's contributions.
 
-\section{Mobile Data Offloading (MDO) and Cellular--Wi-Fi Internetworking}
+\section{Mobile Data Offloading Overview}
 \label{sec:hetnet_mdo_types}
 
 When mobile users traverse dense urban environments, cellular macrocells frequently experience severe spectrum congestion while opportunistic Wi-Fi hotspots offer sporadic, high-capacity local connectivity. Mobile Data Offloading (MDO) exploits this complementary coverage by steering delay-tolerant cellular traffic onto Wi-Fi access networks whenever opportunistic links become available:
@@ -23,12 +23,12 @@ The core engineering challenge in Delayed MDO is balancing cellular offloading s
     \label{fig:hetnet_offload}
 \end{figure}
 
-\section{Queueing System Model for Delayed Mobile Data Offloading}
+\section{Delayed Mobile Data Offloading}
 \label{sec:hetnet_mdo_queue}
 
 To analytically evaluate Delayed MDO under intermittent hotspot encounters, the mobile node's Wi-Fi transmission buffer is modeled as an $M/M/1$ queue subject to exponential customer reneging (deadline expirations) and stochastic server breakdowns (Wi-Fi coverage losses).
 
-\subsection{System Assumptions and Renewal Parameters}
+\subsection{Assumptions and Renewal Parameters}
 Let $K(t) \in \{0, 1\}$ denote the stochastic Wi-Fi availability state at time $t$ (where $K(t) = 1$ denotes active Wi-Fi coverage and $K(t) = 0$ denotes out-of-coverage), and let $V(t)$ denote the virtual workload in the Wi-Fi buffer (Figure~\ref{fig:hetnet_mdo_bpip}). The system parameters are defined as follows:
 \begin{itemize}
     \item \textbf{Wi-Fi Availability Alternation:} Active Wi-Fi coverage ($\mathrm{ON}$) durations follow an exponential distribution with mean $T_{\mathrm{ON}} = 1/\alpha$ (breakdown rate $\alpha > 0$), while out-of-coverage ($\mathrm{OFF}$) durations follow an exponential distribution with mean $T_{\mathrm{OFF}} = 1/\beta$ (recovery rate $\beta > 0$). The steady-state Wi-Fi \textbf{Availability Ratio ($\mathrm{AR}$)} is:
@@ -52,7 +52,7 @@ Let $K(t) \in \{0, 1\}$ denote the stochastic Wi-Fi availability state at time $
     \label{fig:hetnet_mdo_bpip}
 \end{figure}
 
-\subsection{Busy, Service, and Idle Period Expectations}
+\subsection{Busy, Service, and Idle Expectations}
 As depicted in Figure~\ref{fig:hetnet_mdo_bpip}, the buffer alternates between an \textbf{Idle Period ($\mathrm{IP}$)} (zero queued packets while Wi-Fi is ON) and a \textbf{Busy Period ($\mathrm{BP}$)} (non-empty buffer or server recovery). Let $\mathbb{E}[\tau_1]$ denote the expected duration of a busy period initiated by a single packet arriving while Wi-Fi is $\mathrm{ON}$, and let $\mathbb{E}[Y]$ denote the expected delay until an $\mathrm{OFF}$-state server transitions back to $\mathrm{ON}$ and empties its queue. Their expected cycle durations are:
 \begin{enumerate}
     \item \textbf{Mean Busy Period ($\mathbb{E}[\mathrm{BP}]$):}
@@ -75,7 +75,7 @@ As depicted in Figure~\ref{fig:hetnet_mdo_bpip}, the buffer alternates between a
     \end{equation}
 \end{enumerate}
 
-\subsection{Offloading Efficiency and Transmission Delay}
+\subsection{Offloading Efficiency and Delay}
 The steady-state probability $P_S$ that the Wi-Fi server is actively transmitting buffered packets is the ratio of active service time to the total renewal cycle:
 \begin{equation}
     P_S = \frac{\mathbb{E}[\mathrm{SP}]}{\mathbb{E}[\mathrm{IP}] + \mathbb{E}[\mathrm{BP}]}.
@@ -97,7 +97,7 @@ The \textbf{offloading efficiency} $\eta$ (fraction of traffic successfully offl
     T &= \frac{1 - \eta}{\gamma}. \label{eq:hetnet_delay_nobalk}
 \end{align}
 
-\subsection{Example: Performance Evaluation of Delayed Mobile Data Offloading}
+\subsection{Example: Delayed MDO Evaluation}
 \label{subsec:hetnet_mdo_example}
 
 \begin{example}[\textbf{Offloading Efficiency and Reneging Delay in Delayed MDO}]
@@ -145,7 +145,7 @@ where $s$ is the Laplace transform variable and $v \ge 0$ is the target waiting-
     \label{eq:hetnet_balking_prob}
 \end{equation}
 
-\subsection{Continuous-Time Markov Chain (CTMC) with Balking and Reneging}
+\subsection{CTMC Model with Balking and Reneging}
 The Wi-Fi queue with balking, reneging, and server breakdowns forms a two-dimensional Continuous-Time Markov Chain (CTMC) over state space $(n, k)$, where $n \in \{0, 1, 2, \dots\}$ is the number of buffered packets and $k \in \{0, 1\}$ denotes the Wi-Fi state ($0$ for $\mathrm{OFF}$, $1$ for $\mathrm{ON}$). The state transition rate diagram is shown in Figure~\ref{fig:hetnet_balking_ctmc}.
 
 \begin{figure}[htbp]
@@ -223,7 +223,7 @@ Let $\pi_{(n,k)}$ denote the stationary probability of state $(n, k)$, and let $
     \end{equation}
 \end{itemize}
 
-\subsection{Example: Latency Reduction via Admission Balking in Delayed MDO}
+\subsection{Example: Admission Balking in MDO}
 \label{subsec:hetnet_balking_example}
 
 \begin{example}[\textbf{Comparing Delayed MDO With and Without Admission Balking}]

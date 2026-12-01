@@ -57,7 +57,7 @@ Specifically, we examine:
     Detection (DRED) mechanisms.
 \end{enumerate}
 
-\section{Hybrid IP/SDN Networks and Failure Recovery Architecture}
+\section{Hybrid IP/SDN Failure Recovery}
 \label{sec:sdn_hybrid_arch}
 
 Link failures represent frequent and unavoidable occurrences in large-scale
@@ -111,10 +111,10 @@ optimizing post-recovery performance metrics such as the \textbf{Average
 Repair Path Length (ARPL)} and the \textbf{Average Maximum Link Utilization
 (AMLU)} \cite{vuppalapati2022minimum}.
 
-\section{Candidate Selection for Single Link Failures}
+\section{Single-Link Candidate Selection}
 \label{sec:sdn_slf}
 
-\subsection{System Model and Multi-Shortest Path Formulation}
+\subsection{Multi-Shortest Path System Model}
 Consider a network represented by a connected graph $\mathcal{G} = (V, E)$,
 where $V$ denotes the set of nodes ($|V| = N$) and $E$ denotes the set of
 bidirectional links. Each bidirectional link between nodes $i$ and $j$
@@ -202,7 +202,7 @@ Table} $\mathbf{T} \in \{0, 1\}^{L \times N}$ is formed with entries
 where $l \in \{1, 2, \dots, L\}$ indexes the directed link failure and
 $n \in \{1, 2, \dots, N\}$ indexes the candidate router.
 
-\subsection{The Minimum Candidate Selection (MCS) Algorithm}
+\subsection{Minimum Candidate Selection (MCS)}
 Let $\mathcal{C}$ denote the family of minimal candidate sets. A subset of
 nodes $C \subseteq V$ forms a valid covering candidate set if and only if
 every link failure $l \in \{1, 2, \dots, L\}$ is covered by at least one
@@ -253,13 +253,13 @@ vector across those $i$ nodes.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Candidate Set Selection: MCS-ARPL and MCS-AMLU}
+\subsection{Tie-Breaking via MCS-ARPL and MCS-AMLU}
 Because Algorithm~\ref{alg:mcs} can produce multiple candidate sets
 $\mathcal{C} = \{C_1, C_2, \dots\}$ sharing the same minimal cardinality, a
 secondary selection objective must be applied. Vuppalapati and Venkatesh
 formulated two targeted optimization schemes \cite{vuppalapati2022minimum}:
 
-\subsubsection{1. Average Repair Path Length Minimization (MCS-ARPL)}
+\subsubsection{Average Repair Path Length (MCS-ARPL)}
 For a candidate set $C_m \in \mathcal{C}$ and link failure $l$, let
 $rps_{s, d}^{(l)}$ denote the repair path length from the failure-detecting
 node to destination $d \in AD(l)$ when candidate switch $s \in C_m$ is
@@ -303,7 +303,7 @@ selected as
 where $C_m$ ranges over all minimal-cardinality sets returned by
 Algorithm~\ref{alg:mcs}.
 
-\subsubsection{2. Load Balancing via Maximum Link Utilization (MCS-AMLU)}
+\subsubsection{Maximum Link Utilization (MCS-AMLU)}
 To prevent traffic bottlenecks during failover, the \textbf{MCS-AMLU}
 algorithm maps link failures to candidates that minimize the post-recovery
 AMLU. Let $U_{\max}(l, s)$ denote the highest link utilization observed
@@ -318,7 +318,7 @@ where $C_m \in \mathcal{C}$ is a minimal candidate set, $L$ is the total
 number of unidirectional links, and $T(l, s)=1$ ensures switch $s$ can
 protect link failure $l$.
 
-\subsection{Example: Candidate Table Evaluation and MCS-ARPL Tie-Breaking}
+\subsection{Example: Candidate Table and MCS-ARPL}
 \label{subsec:example_sdn_mcs_arpl}
 
 \begin{example}[\textbf{Minimal Candidate Set Discovery and ARPL Selection}]
@@ -370,7 +370,7 @@ $RP_3^{(4)} = 2$, $RP_4^{(4)} = 3$).
 \end{enumerate}
 \end{example}
 
-\section{Candidate Selection under Multi-Link Failures}
+\section{Multi-Link Candidate Selection}
 \label{sec:sdn_mlf}
 
 While SLFs account for the majority of isolated disruptions, real-world
@@ -387,7 +387,7 @@ bidirectional link set $E$, $\mathrm{slf}_k$ ($k=1,\dots,K$) denotes the
 $k$-th simultaneously failed link, and $|F_m| = K$ is the failure
 multiplicity.
 
-\subsection{The Zero-Row Vulnerability and Non-Shortest Path Approach}
+\subsection{Zero-Row Bottleneck and NSP Routing}
 When evaluating MLF scenarios under conventional shortest-path routing, a
 critical breakdown occurs: for many simultaneous failure combinations, every
 shortest path to candidate switches or affected destinations traverses at
@@ -431,7 +431,7 @@ Incrementing $sp\_idx$ allows detour traffic to route through non-shortest
 simple paths, successfully populating previously empty rows in the
 candidate table and restoring 100\% MLF protection.
 
-\subsection{Four Unified MLF Candidate Selection Algorithms}
+\subsection{MLF Candidate Selection Algorithms}
 To derive candidate sets from the NSP candidate table, Vuppalapati and
 Venkatesh proposed four distinct algorithmic strategies balancing
 computational complexity and optimality \cite{vuppalapati2025candidate}:
@@ -505,10 +505,10 @@ budget surplus exists ($B > |C^*|$), B-CSA allocates redundant candidate
 switches to maximize traffic distribution and minimize link-utilization
 variance across the network \cite{vuppalapati2022gcaiot}.
 
-\section{Traffic Characterization and Non-Stationary Fluid Flow Modeling}
+\section{Non-Stationary Traffic and Fluid Modeling}
 \label{sec:sdn_nonstationary}
 
-\subsection{Augmented Dickey-Fuller Traffic Characterization}
+\subsection{ADF Traffic Stationarity Testing}
 A core assumption in classical queueing models of communication networks is
 that packet arrival processes are stationary, meaning their statistical
 moments (mean, variance, autocorrelation) remain invariant over time
@@ -540,7 +540,7 @@ dynamic service shifts yielded ADF test statistics failing to reject $H_0$
 dynamics that defeat conventional steady-state queueing formulations
 \cite{vuppalapati2021modeling}.
 
-\subsection{Pointwise Stationary Fluid Flow Approximation}
+\subsection{PSFFA Queueing Model}
 To capture the time-dependent evolution of queue backlogs at both SDN
 switches and the central controller, Vuppalapati and Venkatesh
 \cite{vuppalapati2021modeling} developed a transient queueing model using the
@@ -625,7 +625,7 @@ surges, sinusoidal daily variations, or bursty Pareto shocks) without
 requiring computationally expensive discrete-event simulations
 \cite{vuppalapati2021modeling}.
 
-\subsection{Example: Instantaneous Utilization and Drift Calculation in PSFFA}
+\subsection{Example: PSFFA Utilization and Drift}
 \label{subsec:example_sdn_psffa}
 
 \begin{example}[\textbf{Computing Switch and Controller Queue Backlogs Rate of Change}]
@@ -665,14 +665,14 @@ backlogs $x_s(t) = 4~\mathrm{pkts}$ and $x_c(t) = 3~\mathrm{pkts}$.
 \end{enumerate}
 \end{example}
 
-\subsection{Closed-Loop Congestion Control: PID and DRED Mechanisms}
+\subsection{Closed-Loop PID and DRED Control}
 Under sudden traffic surges, controller queue backlogs can grow rapidly,
 causing delayed flow-table installations and severe buffer drops at
 switches. To maintain queue stability under non-stationary traffic,
 Vuppalapati and Venkatesh \cite{vuppalapati2021modeling} synthesized two
 active closed-loop control algorithms:
 
-\subsubsection{1. Proportional-Integral-Derivative (PID) Controller}
+\subsubsection{PID Feedback Controller}
 The controller monitors its instantaneous queue length $x_c(t)$ against a
 target reference setpoint $x_{\mathrm{ref}}$. The tracking error $e(t)$ is
 defined as
@@ -695,14 +695,14 @@ proportional, integral, and derivative gains tuned to ensure asymptotic
 stability and eliminate steady-state offsets under non-stationary driving
 inputs.
 
-\subsubsection{2. Dynamic Random Early Detection (DRED)}
+\subsubsection{Dynamic Random Early Detection}
 As an alternative, a DRED-based queue-thresholding mechanism calculates the
 error difference between $x_c(t)$ and the setpoint $x_{\mathrm{ref}}$ over
 discrete sampling epochs, adaptively updating the random Packet-In drop
 probability $p_d(k)$ at epoch $k$ to preemptively throttle switch traffic
 before buffer overflow occurs \cite{vuppalapati2021modeling}.
 
-\section{Empirical Evaluation and Topology Benchmarks}
+\section{Topology Benchmarks and Evaluation}
 \label{sec:sdn_results}
 
 The performance of the proposed candidate selection and transient SDN

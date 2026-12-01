@@ -43,11 +43,11 @@ distributed contention-window and power-control games
 (Section~\ref{sec:noncoop_contention_power}).
 
 % ============================================================
-\section{Game-Theoretic Modeling in Wireless Networks}
+\section{Game-Theoretic Network Modeling}
 \label{sec:gt_modeling}
 % ============================================================
 
-\subsection{Strategic-Form Games and Nash Equilibrium}
+\subsection{Strategic Games and Nash Equilibrium}
 \label{subsec:strategic_form_games}
 A strategic-form (normal-form) game is formally defined by the triplet
 $\mathcal{G} = (\mathcal{N}, \{\mathcal{S}_i\}_{i \in \mathcal{N}},
@@ -104,11 +104,11 @@ parameters based on measured congestion or interference levels, distributed
 nodes can be steered toward Pareto-efficient resource allocation.
 
 % ============================================================
-\section{Mobile Data Offloading via Minority Game Framework}
+\section{Minority Game Data Offloading}
 \label{sec:minority_game_offloading}
 % ============================================================
 
-\subsection{The Data Offloading Problem}
+\subsection{Mobile Data Offloading Formulation}
 \label{subsec:data_offloading_problem}
 The rapid growth of mobile data traffic driven by high-definition video
 streaming, augmented reality, and cloud services places severe strain on
@@ -122,7 +122,7 @@ mobile devices simultaneously offload traffic to a nearby Wi-Fi Access Point
 of the cellular link. Conversely, if too few devices offload, cellular
 spectrum remains heavily congested while Wi-Fi capacity is underutilized.
 
-\subsection{The Minority Game Formulation}
+\subsection{Minority Game Framework}
 \label{subsec:mg_formulation}
 The MG is a class of non-cooperative games well suited to modeling
 decentralized resource-allocation problems. The canonical MG was
@@ -205,7 +205,7 @@ Data Offloading (EMG-MDO) are as follows:
     to preserve exploration.
 \end{enumerate}
 
-\subsection{Exponential Learning Dynamics and Target Pricing}
+\subsection{Exponential Learning and Target Pricing}
 \label{subsec:exp_learning_pricing}
 To adapt decisions continuously under non-stationary traffic, nodes
 implement an exponential reinforcement-learning scheme. Each node maintains
@@ -240,7 +240,7 @@ self-balance across cellular and Wi-Fi networks in heterogeneous
 environments, stabilizing system throughput near capacity even under dynamic
 user arrivals and departures.
 
-\subsection{Example: Boltzmann Strategy Selection and Target Pricing Update}
+\subsection{Example: Boltzmann Choice and Pricing}
 \label{subsec:example_emg_pricing}
 
 \begin{example}[\textbf{Evaluating Exponential MG Choice Probabilities and Price Adaptation}]
@@ -280,11 +280,11 @@ $\bar{S}_{\mathrm{WiFi}}(t) = 12~\mathrm{Mbps}$.
 \end{example}
 
 % ============================================================
-\section{Non-Cooperative Contention and Power Control}
+\section{Contention and Power-Control Games}
 \label{sec:noncoop_contention_power}
 % ============================================================
 
-\subsection{Contention-Window Adaptation Games}
+\subsection{Contention-Window Games}
 \label{subsec:cw_adaptation_games}
 In random-access protocols such as Carrier-Sense Multiple Access with
 Collision Avoidance (CSMA/CA), contending stations select their backoff
@@ -307,7 +307,7 @@ continuous collisions and drives aggregate network throughput toward zero.
 Game-theoretic penalty functions and utility-proportional fair pricing
 enforce socially efficient backoff choices, preventing mutual starvation.
 
-\subsection{Power Control and Interference Games}
+\subsection{Power-Control Interference Games}
 \label{subsec:power_control_games}
 In co-channel wireless deployments, each transmitter $i \in \{1,\dots,N\}$
 chooses a transmit power $p_i \in [0, P_{\max}]$ (bounded by maximum power
@@ -335,7 +335,7 @@ represents its unit energy cost per Watt. The resulting best-response
 power-update rule yields a supermodular game whose fixed points guarantee
 both existence and uniqueness of the NE power-allocation vector.
 
-\subsection{Example: Random-Access Throughput Collapse and SINR Power Control}
+\subsection{Example: Contention Collapse and SINR Game}
 \label{subsec:example_gt_cw_power}
 
 \begin{example}[\textbf{Comparing Symmetric Equilibrium vs. Greedy Contention and Evaluating SINR Utility}]

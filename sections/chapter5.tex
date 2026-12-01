@@ -15,14 +15,14 @@ To support these massive machine populations without overwhelming cellular contr
 
 For dense, uncoordinated, energy-constrained DCNs, random access protocols derived from \textbf{Frame-Slotted ALOHA (FSA)} and its adaptive counterpart, \textbf{Dynamic Frame-Slotted ALOHA (DFSA)}, serve as premier Medium Access Control (MAC) mechanisms. This chapter develops the analytical performance bounds, IEEE 802.15.4 energy models, and physical-layer multi-packet reception extensions pioneered by Arun George, Arun I.~B., and T.~G.~Venkatesh \cite{george2018performance, george2020multipacket, arun2013order}. Section~\ref{sec:m2m_dfsa} establishes the DFSA protocol architecture, stopping-time bounds via the Karp-Upfal-Wigderson (KUW) inequality, and closed-form throughput bounds. Section~\ref{sec:mpr_dfsa} extends DFSA to Multi-Packet Reception (MPR) channels, deriving optimal frame-scaling laws and super-linear capacity gains. Finally, Section~\ref{sec:m2m_summary} synthesizes the chapter's contributions.
 
-\section{Dynamic Frame-Slotted ALOHA (DFSA) for M2M Data Collection Networks}
+\section{Dynamic Frame-Slotted ALOHA (DFSA)}
 \label{sec:m2m_dfsa}
 
 In classical FSA, channel time is partitioned into fixed-length frames, each comprising $m$ equal time slots. Contending nodes select one slot uniformly at random within each frame. However, when the population of contending nodes $n$ fluctuates across collection cycles, a static frame length $m$ degrades channel efficiency: if $m \ll n$, excessive packet collisions occur; conversely, if $m \gg n$, airtime is wasted on idle slots.
 
 To sustain peak channel efficiency, \textbf{Dynamic Frame-Slotted ALOHA (DFSA)} adapts the frame length $m_i$ in each successive contention cycle $i \ge 1$ to match the estimated backlog of unserved nodes $N_i$.
 
-\subsection{DFSA Protocol Architecture and Contention Process}
+\subsection{DFSA Protocol and Contention Process}
 The data collection protocol formulated by George and Venkatesh \cite{george2018performance} organizes uplink access into periodic \textbf{Data Collection Rounds (DCRs)}. As depicted in Figure~\ref{fig:m2m_dfsa_contention}, each DCR consists of iterative Contention Frames (CFs) executed through four phases:
 
 \begin{figure}[htbp]
@@ -44,7 +44,7 @@ The data collection protocol formulated by George and Venkatesh \cite{george2018
     \item \textbf{DCR Termination and Synchronization:} The DCR ends once all contending nodes have succeeded. Upon receiving the final FBP, all nodes sleep until the next scheduled DCR.
 \end{enumerate}
 
-\subsection{Analytical Performance Bounds via Karp-Upfal-Wigderson Inequality}
+\subsection{Karp--Upfal--Wigderson Bounds}
 Analyzing DFSA is challenging because the frame size $m_i$ shrinks stochastically with remaining backlog $N_i$, creating a non-stationary Markov chain. George and Venkatesh \cite{george2018performance} resolved this by modeling DFSA as a randomized decrementing algorithm and applying the \textbf{Karp-Upfal-Wigderson (KUW) inequality}.
 
 \begin{lemma}[\textbf{Terminal State Property} \cite{george2018performance}]
@@ -108,7 +108,7 @@ and the marginal probability $P_i$ that a tagged node resolves its packet specif
 \end{theorem}
 Theorem~\ref{thm:dfsa_backlog_decay} demonstrates that each DFSA frame clears approximately $36.8\%$ ($e^{-1}$) of active contenders, shrinking the unserved backlog by a constant factor of $(1 - e^{-1}) \approx 0.632$ per round.
 
-\subsection{Energy and Delay Modeling under IEEE 802.15.4 Physical Parameters}
+\subsection{IEEE 802.15.4 Energy and Delay Model}
 To quantify battery lifetime, George and Venkatesh \cite{george2018performance} mapped DFSA onto the IEEE 802.15.4 physical layer, where a node transitions among five transceiver power states: Transmit ($P_{\mathrm{tx}}$), Receive ($P_{\mathrm{rx}}$), Standby ($P_{\mathrm{std}}$), Idle listening ($P_{\mathrm{idle}}$), and Sleep ($P_{\mathrm{sleep}}$).
 
 Let $T_{\mathrm{slot}}$ denote the slot duration, $T_{\mathrm{IFS}}$ the Inter-Frame Space (IFS), and $T_{\mathrm{FBP}} = 2 N_i / R_D$ the FBP reception duration at physical data rate $R_D$ (bits/s), where $2 N_i$ feedback bits are transmitted per frame. The corresponding per-event energy terms are:
@@ -162,7 +162,7 @@ In the asymptotic regime ($n \to \infty$), the logarithmic IFS overhead vanishes
 \end{equation}
 confirming the fundamental $1/e$ single-packet reception capacity ceiling.
 
-\subsection{Example: DCR Duration, Backlog Decay, and Throughput in IEEE 802.15.4 DFSA}
+\subsection{Example: IEEE 802.15.4 DFSA Performance}
 \label{subsec:m2m_dfsa_example}
 
 \begin{example}[\textbf{DFSA Performance Analysis for $n = 200$ Smart Meters}]
@@ -201,7 +201,7 @@ Consider an IEEE 802.15.4 capillary M2M DCN serving $n = 200$ smart utility mete
 \end{enumerate}
 \end{example}
 
-\section{Multi-Packet Reception Dynamic Frame-Slotted ALOHA (MPR-DFSA)}
+\section{MPR-Enabled DFSA (MPR-DFSA)}
 \label{sec:mpr_dfsa}
 
 While classical Single-Packet Reception (SPR) DFSA cannot exceed $1/e \approx 0.368$ packets per slot, hyper-dense IoT cells require significantly greater capacity. By equipping the Data Collector with physical-layer \textbf{Multi-Packet Reception (MPR)}—via Multi-User Multiple-Input Multiple-Output (MU-MIMO), Successive Interference Cancellation (SIC), or power-domain capture—the receiver can simultaneously resolve up to $K \ge 2$ colliding packets in a single slot. George and Venkatesh \cite{george2020multipacket} developed and analytically bounded the \textbf{MPR-DFSA protocol}.
@@ -228,7 +228,7 @@ Figures~\ref{fig:mpr_dfsa_working} and \ref{fig:mpr_dfsa_seq_dia} illustrate con
     \label{fig:mpr_dfsa_seq_dia}
 \end{figure}
 
-\subsection{Optimal Frame Scaling Factor $\beta_K$ and Bounds}
+\subsection{Optimal Frame Scaling Bounds}
 In classical SPR DFSA ($K = 1$), peak throughput requires setting frame length equal to active backlog ($m_i = n_i$). In an MPR system ($K \ge 2$), sizing $m_i = n_i$ severely under-utilizes slots because each slot can decode $K$ packets simultaneously. Instead, the optimal frame length $m_{i, K}$ in cycle $i$ scales down by a fraction $\beta_K \in (0, 1]$ of the remaining contenders $n_{i, K}$:
 \begin{equation}
     m_{i, K} = \left\lceil \beta_K n_{i, K} \right\rceil,
@@ -266,7 +266,7 @@ Representative values of optimal scaling $\beta_K$, individual attempt success p
 }
 \end{table}
 
-\subsection{Transmission Success Probability and Backlog Dynamics}
+\subsection{Success Probability and Backlog Dynamics}
 Let $B_K$ denote the probability that a tagged node's transmission succeeds in a frame of length $m_i = \beta_K n_i$. Success occurs when at most $K - 1$ of the remaining $n_i - 1$ contending nodes select the same slot:
 \begin{equation}
     B_K = \sum_{j=0}^{K-1} \binom{n_i - 1}{j} \left( \frac{1}{m_i} \right)^j \left( 1 - \frac{1}{m_i} \right)^{n_i - j - 1},
@@ -298,7 +298,7 @@ Equation~\eqref{eq:BK_formula} yields three fundamental performance laws for MPR
     \end{equation}
 \end{itemize}
 
-\subsection{Asymptotic Throughput and Energy Conservation}
+\subsection{Asymptotic Throughput and Energy}
 The total expected duration $L_{\mathrm{DCR}, K}$ of a DCR in units of slots under $K$-MPR is obtained by summing scaled frame lengths across cycles:
 \begin{equation}
     L_{\mathrm{DCR}, K} = \sum_{i=1}^\infty \beta_K \mathbb{E}[N_{i, K}] = \beta_K n \sum_{i=1}^\infty (1 - B_K)^{i - 1} = \frac{\beta_K n}{B_K},
@@ -311,7 +311,7 @@ where $n$ is the initial contending population. The asymptotic normalized throug
 \end{equation}
 As seen in Table~\ref{tab:mpr_scaling_params}, upgrading from $K = 1$ to $K = 4$ elevates throughput from $0.3679$ to $1.9594~\text{packets/slot}$—a super-linear gain of \textbf{$5.33\times$}. Moreover, compressing frame lengths ($m_{i, K} = \beta_K n_i$) and cutting resolution cycles (Equation~\eqref{eq:RnK_kuw_bound}) reduces device active duty cycles by up to $78\%$, supporting multi-decade battery operation \cite{george2020multipacket}.
 
-\subsection{Example: Throughput Multiplication and Stopping-Time Compression in 4-MPR DFSA}
+\subsection{Example: 4-MPR DFSA Efficiency}
 \label{subsec:m2m_mpr_example}
 
 \begin{example}[\textbf{Comparison of Classical DFSA vs. 4-MPR DFSA for $n = 500$ Nodes}]

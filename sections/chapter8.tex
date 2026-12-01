@@ -11,12 +11,12 @@ Both domains violate classical collision-channel assumptions. In NB-IoT, multi-t
 
 This chapter develops the comprehensive analytical frameworks, optimization algorithms, and scheduling protocols pioneered by Ramineni, Bommisetty, George, and Venkatesh \cite{ramineni2022performance, ramineni2019impact, bommisetty2022dplls, bommisetty2023cbpf, george2018performance, george2020multipacket}. Section~\ref{sec:nbiot_ra} formulates a 3D Discrete-Time Markov Chain (DTMC) for NB-IoT random access across CE levels. Section~\ref{sec:nbiot_acb} analyzes Access Class Barring (ACB) congestion control. Section~\ref{sec:tsch_fundamentals} introduces TSCH fundamentals and conflict taxonomy. Section~\ref{sec:dplls} develops the Dynamic Programming Low-Latency Schedule (DPLLS) for 6TiSCH trees. Section~\ref{sec:cbpf} derives the Contention-Based Proportional Fairness (CBPF) protocol via convex optimization. Section~\ref{sec:iot_comparison} synthesizes architectural trade-offs, and Section~\ref{sec:iot_conclusion} summarizes the chapter.
 
-\section{Narrowband IoT (NB-IoT): Random Access and Coverage Enhancement}
+\section{NB-IoT Random Access and Coverage}
 \label{sec:nbiot_ra}
 
 Standardized in 3GPP Release~13, NB-IoT is a cellular radio access technology optimized for low device complexity, battery longevity exceeding 10 years, and massive connection density ($> 52{,}547$ devices per cell site). A hallmark capability of NB-IoT is a $+20~\text{dB}$ maximum coupling loss link-budget gain over legacy General Packet Radio Service (GPRS), enabling penetration through thick concrete walls and subterranean meter shafts.
 
-\subsection{NB-IoT Radio Structure and NPRACH Architecture}
+\subsection{NPRACH Radio Architecture}
 NB-IoT occupies a minimum bandwidth of $180~\text{kHz}$, matching one Long Term Evolution (LTE) Physical Resource Block (PRB). It supports three deployment modes:
 \begin{itemize}
     \item \textbf{Stand-alone:} Deployed in dedicated re-farmed Global System for Mobile Communications (GSM) carrier frequencies.
@@ -35,7 +35,7 @@ To serve devices experiencing widely varying path losses, each cell is partition
 
 Let $S_0, S_1, S_2$ denote the numbers of NPRACH subcarriers assigned to CE levels $0, 1$, and $2$, respectively. Subject to the $48$-subcarrier cell limit and $12$-subcarrier granularity, feasible subcarrier allocation vectors $\{S_0, S_1, S_2\}$ include $\{12, 12, 12\}$, $\{24, 12, 12\}$, $\{12, 24, 12\}$, and $\{12, 12, 24\}$.
 
-\subsection{Four-Step Contention-Based Random Access (CBRA) Procedure}
+\subsection{Four-Step CBRA Procedure}
 Random access in NB-IoT follows a four-step handshake:
 \begin{enumerate}
     \item \textbf{Step 1 — Preamble Transmission (Message 1):} After decoding System Information Block~2 (SIB-2), the UE selects one subcarrier uniformly at random from the $S_i$ subcarriers of its CE level $i$ and transmits its NPRACH preamble.
@@ -44,7 +44,7 @@ Random access in NB-IoT follows a four-step handshake:
     \item \textbf{Step 4 — Contention Resolution (Message 4):} The eNodeB broadcasts Message~4 echoing the winning UE identity. Any UE failing to decode Message~4 before timer expiration declares a collision and initiates random backoff.
 \end{enumerate}
 
-\subsection{Two-Counter Mechanism and Coverage Enhancement Migration}
+\subsection{Coverage-Enhancement Migration}
 NB-IoT regulates preamble retries using two nested counters:
 \begin{enumerate}
     \item \textbf{Overall Attempt Counter:} Tracks cumulative unsuccessful attempts across all CE levels up to cell-wide limit $M$.
@@ -58,7 +58,7 @@ When the CE-level counter exhausts $R_y$ before the overall counter reaches $M$,
 \end{equation}
 where $b$ indexes intermediate CE levels between $x$ and $y - 1$ (with the empty sum $\sum_{b=x}^{x-1} R_b = 0$).
 
-\subsection{Three-Dimensional Markov Chain Model for NB-IoT UEs}
+\subsection{3D Markov Chain for NB-IoT}
 To model inter-CE migrations and random backoff coupling, Ramineni, Venkatesh, and Bommisetty~\cite{ramineni2022performance} developed a 3D Discrete-Time Markov Chain (DTMC) with state tuple:
 \begin{equation}
     (i, j, k),
@@ -126,7 +126,7 @@ Evaluating the arithmetic sums yields $\pi_{0,0,0}$ in closed form:
 \end{equation}
 Analogous expressions govern UE cohorts originating in CE~1 and CE~2~\cite{ramineni2022performance}.
 
-\subsection{Transmission Probability, Collision Probability, and System Throughput}
+\subsection{Access Probabilities and Throughput}
 A UE transmits when its backoff counter reaches $k = 0$. For a UE originating in CE level $i$ and transmitting in CE level $j \ge i$, its per-slot attempt probability $\tau_{ij}$ is:
 \begin{equation}
     \tau_{ij} = \sum_{m=1}^{R_{ij}} \pi_{j, m, 0},
@@ -155,14 +155,14 @@ Finally, the MAC throughput $T_i$ (successful deliveries per second) for cohort 
 \end{equation}
 where $\delta_i$ denotes the NPRACH periodicity of CE level $i$.
 
-\subsection{Subcarrier Allocation Optimization in Heterogeneous Demographics}
+\subsection{Subcarrier Allocation Optimization}
 Evaluations across subcarrier allocations $\{S_0, S_1, S_2\}$ in~\cite{ramineni2022performance} establish two key guidelines:
 \begin{itemize}
     \item \textbf{Urban Macrocells (CE-0 Dominated):} When $80\%$ of UEs reside in CE~0, $\{24, 12, 12\}$ delivers over $45\%$ higher throughput than uniform $\{12, 12, 12\}$ by widening single-repetition access capacity.
     \item \textbf{Subterranean / Deep-Indoor Cells (CE-2 Dominated):} Allocating $24$ subcarriers to CE~2 ($\{12, 12, 24\}$) prevents severe repetition congestion and battery exhaustion in deep-indoor meters.
 \end{itemize}
 
-\subsection{Example: NB-IoT Attempt Counters and Collision Scaling Across CE Levels}
+\subsection{Example: NB-IoT CE-Level Scaling}
 \label{subsec:iot_nbiot_example}
 
 \begin{example}[\textbf{Migration Budgets and Subcarrier Partitioning in NB-IoT}]
@@ -196,7 +196,7 @@ Consider an NB-IoT cell configured with cell-wide retry cap $M = 10$ and per-lev
 \end{enumerate}
 \end{example}
 
-\section{Access Class Barring (ACB) Congestion Control in NB-IoT}
+\section{Access Class Barring in NB-IoT}
 \label{sec:nbiot_acb}
 
 In dense IoT deployments ($10^5~\text{devices/km}^2$), synchronized events (e.g., power outages) cause thousands of UEs to trigger Random Access Channel (RACH) attempts simultaneously, pushing NPRACH collisions toward $100\%$. To avert RACH collapse, Ramineni and Venkatesh~\cite{ramineni2019impact} investigated \textbf{Access Class Barring (ACB)} for NB-IoT.
@@ -217,12 +217,12 @@ where $U_{\mathrm{rand}}$ is an independent uniform random variable.
 \subsection{Performance Impact of Dynamic ACB Tuning}
 Adaptive tuning of $\alpha_{\mathrm{acb}} \in [0.2, 0.4]$ during bursty Beta arrivals lowers NPRACH collision rates from over $85\%$ to below $15\%$, halving aggregate access completion time and cutting battery energy consumption per connection by over $60\%$~\cite{ramineni2019impact}.
 
-\section{Industrial IoT: IEEE 802.15.4e Time Slotted Channel Hopping (TSCH)}
+\section{Industrial IoT and IEEE 802.15.4e TSCH}
 \label{sec:tsch_fundamentals}
 
 Mission-critical factory automation demands deterministic latency over short-range meshes. The \textbf{IEEE 802.15.4e} standard introduced \textbf{Time Slotted Channel Hopping (TSCH)} MAC to eliminate the unbounded contention delays of unslotted Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA).
 
-\subsection{TSCH Principles: Slotframes, Cells, and Frequency Hopping}
+\subsection{TSCH Slotframes and Channel Hopping}
 TSCH divides time into fixed slots (typically $10~\text{ms}$), accommodating a maximum-length Physical layer (PHY) frame (127 bytes) plus an Acknowledgment (ACK). Slots repeat in a \textbf{slotframe} of length $N_{\mathrm{slot}}$, with scheduled \textbf{cells} indexed by $(\mathrm{timeslot}, \mathrm{channelOffset})$, where $0 \le \mathrm{timeslot} < N_{\mathrm{slot}}$ and $0 \le \mathrm{channelOffset} < M$ ($M \le 16$ channels in the $2.4~\text{GHz}$ Industrial, Scientific, and Medical (ISM) band).
 
 To combat multipath fading and co-located Wi-Fi interference, TSCH hops frequencies every slot:
@@ -232,7 +232,7 @@ To combat multipath fading and co-located Wi-Fi interference, TSCH hops frequenc
 \end{equation}
 where $f$ is the selected physical channel frequency, $\mathrm{ASN}$ is the globally synchronized 5-byte Absolute Slot Number counter, and $F(\cdot)$ is a pseudo-random hopping lookup function mapping indices to IEEE 802.15.4 channels $11$--$26$.
 
-\subsection{The 6TiSCH Architecture and RPL Routing}
+\subsection{6TiSCH Stack and RPL Routing}
 To bridge TSCH with Internet Protocol version 6 (IPv6) industrial networks, the IETF 6TiSCH stack integrates:
 \begin{itemize}
     \item \textbf{RPL (Routing Protocol for Low-Power and Lossy Networks):} Forms a Destination-Oriented Directed Acyclic Graph (DODAG) tree $T = (V, E_T)$ rooted at a 6LoWPAN Border Router (6LBR), where node $i \in V$ forwards packets to preferred parent $p(i) \in V$.
@@ -264,7 +264,7 @@ As formalized by Bommisetty and Venkatesh~\cite{bommisetty2022dplls, bommisetty2
     where $\mathcal{N}_n$ denotes the interference neighborhood of node $n$. Links in $I_{nm}^s \setminus I_{nm}^p$ may transmit concurrently in one slot if assigned orthogonal channel offsets.
 \end{enumerate}
 
-\section{Dynamic Programming Low-Latency Schedule (DPLLS) for 6TiSCH}
+\section{DPLLS Scheduling for 6TiSCH}
 \label{sec:dplls}
 
 Standard 6TiSCH 6top Protocol (6P) schedules incur heavy end-to-end queuing delays from unaligned multi-hop slots. Bommisetty and Venkatesh~\cite{bommisetty2022dplls} developed the \textbf{Dynamic Programming based Low-Latency Schedule (DPLLS)} to minimize multi-hop latency.
@@ -284,7 +284,7 @@ where $p(i)$ is node $i$'s parent, $P(x, y)$ is received power at $y$ from $x$, 
     \label{fig:dplls_topology}
 \end{figure}
 
-\subsection{Maximum Weight Independent Set (MWIS) via Dynamic Programming}
+\subsection{MWIS via Dynamic Programming}
 DPLLS resolves primary conflicts by computing the \textbf{Maximum Weight Independent Set (MWIS)} over the RPL DODAG tree $T = (V, E_T)$ (Figure~\ref{fig:dplls_topology}), where node weight $w_i = Q(i)$ equals queue backlog. For each subtree $T_i$ rooted at node $i$, define subtree weights $w(\mathcal{S}) = \sum_{u \in \mathcal{S}} w_u$ and two state values:
 \begin{align}
     M(i) &= \max\left\{ w(\mathcal{S}) \;\big|\; \mathcal{S} \text{ is an independent set in } T_i \text{ and } i \in \mathcal{S} \right\}, \label{eq:iot_mwis_m} \\
@@ -301,7 +301,7 @@ where $c(i)$ denotes the immediate children of $i$. The global MWIS solution $\m
     \label{eq:iot_mwis_root}
 \end{equation}
 
-\subsection{DPLLS Algorithm Architecture and Block Scheduling}
+\subsection{DPLLS Block Scheduling}
 The complete DPLLS pipeline (Figure~\ref{fig:dplls_block_diagram}) executes four stages:
 
 \begin{figure}[htbp]
@@ -323,7 +323,7 @@ The complete DPLLS pipeline (Figure~\ref{fig:dplls_block_diagram}) executes four
 \end{enumerate}
 By tightly pipelining blocks, DPLLS cuts end-to-end delivery latency by up to $68\%$ relative to 6TiSCH minimal scheduling~\cite{bommisetty2022dplls}.
 
-\subsection{Example: DPLLS MWIS Dynamic Programming and Retransmission Sizing}
+\subsection{Example: DPLLS Retransmission Sizing}
 \label{subsec:iot_dplls_example}
 
 \begin{example}[\textbf{Linear-Time MWIS Scheduling and Reliability Provisioning in TSCH}]
@@ -356,7 +356,7 @@ Consider a 5-node DODAG tree rooted at $r$ with children $A, B$; node $A$ has le
 \end{enumerate}
 \end{example}
 
-\section{Contention-Based Proportional Fairness (CBPF) in TSCH}
+\section{Proportional Fairness (CBPF) in TSCH}
 \label{sec:cbpf}
 
 For sporadic industrial alarms, IEEE 802.15.4e uses shared TSCH cells running Slotted ALOHA. Bommisetty and Venkatesh~\cite{bommisetty2023cbpf} developed \textbf{Contention-Based Proportional Fairness (CBPF)}, optimizing heterogeneous attempt probabilities across shared TSCH channels.
@@ -369,7 +369,7 @@ In a TSCH mesh over $M$ orthogonal channels, link $(n, m)$ (from node $n$ to des
 \end{equation}
 where the first product enforces silence on primary conflicting links $I_{nm}^p$ and the second product enforces channel isolation across secondary neighbors $I_{nm}^s \setminus I_{nm}^p$.
 
-\subsection{Proportional Fairness Optimization Formulation}
+\subsection{Proportional Fairness Formulation}
 Each link $(n, m)$ receives a queue-dependent weight $w_{nm}$ based on its queue backlog $Q_{nm}$:
 \begin{equation}
     w_{nm} = \log\left( 1 + Q_{nm} \right).
@@ -395,7 +395,7 @@ leading to the strictly convex minimization problem:
 \end{equation}
 where $w_i$ is node $i$'s weight and $\mathcal{P} = [0, 1]^N$ is the feasible probability hypercube.
 
-\subsection{Lagrangian Duality and Closed-Form KKT Solution}
+\subsection{Lagrangian Duality and KKT Solution}
 By Slater's condition, strong duality holds for Lagrangian $\mathcal{L}(\boldsymbol{\tau}, \gamma)$:
 \begin{equation}
     \mathcal{L}(\boldsymbol{\tau}, \gamma) = -\sum_{i=1}^N w_i \log \mu_i + \gamma \left( \sum_{i=1}^N \tau_i - M \right),
@@ -413,7 +413,7 @@ which simplifies to a quadratic equation in optimal transmission probability $\t
 \end{equation}
 The unique root of Equation~\eqref{eq:cbpf_quadratic} inside $[0, 1]$ defines $\tau_i^*(\gamma)$, while $\gamma^*$ is found via one-dimensional bisection.
 
-\subsection{Stochastic Performance Analysis of CBPF}
+\subsection{Stochastic Analysis of CBPF}
 Because optimal attempt probabilities $\tau_j^*$ vary across nodes, active contenders $K = \sum_{j=1}^N I_j$ (with indicator $I_j \in \{0,1\}$ and $\mathbb{P}(I_j = 1) = \tau_j$) follow a Poisson-binomial distribution with characteristic function $\phi_K(t)$:
 \begin{equation}
     \phi_K(t) = \prod_{j=1}^N \left( 1 - \tau_j + \tau_j e^{\mathrm{i} t} \right),
@@ -462,7 +462,7 @@ with per-slot transmit energy $\mathcal{E}_{\mathrm{tx}}$ and receive/listen ene
 \end{equation}
 OpenMote-B hardware testbeds confirm that CBPF boosts network throughput by up to $34\%$ over uniform ALOHA while ensuring fair backlog depletion~\cite{bommisetty2023cbpf}.
 
-\subsection{Example: Service Moments and $M/G/1$ Queueing Delay in CBPF TSCH}
+\subsection{Example: $M/G/1$ Delay in CBPF TSCH}
 \label{subsec:iot_cbpf_example}
 
 \begin{example}[\textbf{Delay and Energy Computation for a Tagged CBPF Sensor}]
@@ -492,7 +492,7 @@ Consider a tagged sensor node $i$ operating in an $M = 4$ channel TSCH shared-ce
 \end{enumerate}
 \end{example}
 
-\section{Comparative Synthesis and Architectural Trade-Offs}
+\section{Comparative Architectural Synthesis}
 \label{sec:iot_comparison}
 
 Table~\ref{tab:iot_protocols_comparison} summarizes the architectural, spectral, and MAC-layer trade-offs across the IoT and LPWAN protocols developed in this chapter.

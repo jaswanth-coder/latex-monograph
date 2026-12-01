@@ -19,12 +19,12 @@ Designing reliable DSA networks requires addressing challenging cross-layer prob
 
 This chapter synthesizes the foundational analytical frameworks, scheduling algorithms, and MAC protocols for Cognitive Radio Networks developed by S.~Senthilmurugan, Bhasker Dappuri, T.~G.~Venkatesh, and collaborators~\cite{senthilmurugan2017optimal, senthilmurugan2017channel, senthilmurugan2017quiet, dappuri2018cognitive, dappuri2018multichannel, dappuri2018analytical}. Section~\ref{sec:cr_optimal_sensing} develops an MDP-based optimal sensing strategy for heavy-tailed idle times. Section~\ref{sec:cr_channel_selection} formulates age-aware multi-channel ranking and selection. Section~\ref{sec:cr_quiet_periods} designs fragmentation-free Quiet Period Carrier Sense Multiple Access with Collision Avoidance (QP-CSMA/CA). Section~\ref{sec:cr_wlan_mac} constructs a Two-Dimensional (2D) Discrete-Time Markov Chain (DTMC) for Cognitive Wireless Local Area Networks (CWLANs) under primary preemption. Section~\ref{sec:cr_multichannel} examines multichannel coordination and cooperative spectrum leasing. Finally, Section~\ref{sec:cr_summary} concludes the chapter.
 
-\section{Optimal Channel Sensing Strategy for Cognitive Radio Networks with Heavy-Tailed Idle Times}
+\section{Optimal Sensing for Heavy-Tailed Channels}
 \label{sec:cr_optimal_sensing}
 
 Spectrum sensing enables an SU to determine whether a licensed channel is vacant (OFF period) or occupied by an active PU (ON period).
 
-\subsection{Heavy-Tailed Idle Times and the Positive Aging Property}
+\subsection{Heavy-Tailed Idle Times and Aging}
 Conventional analyses routinely assume that primary channel idle (OFF) durations follow a memoryless exponential distribution, where residual idle time is independent of elapsed idle age ($\mathbb{P}(X > t + \tau \mid X > t) = \mathbb{P}(X > \tau)$).
 
 In contrast, empirical measurements across cellular, Television (TV) white space, and Wireless Local Area Network (WLAN) bands reveal that primary idle periods frequently follow \textbf{heavy-tailed distributions}—such as Pareto distributions or Hyper-Exponential Distributions (HEDs)—which exhibit the \textbf{positive aging property}:
@@ -41,7 +41,7 @@ To model heavy-tailed idle periods while preserving analytical tractability, Sen
 \end{equation}
 where $p_k$ denotes the prior probability of phase $k$ and $\lambda_k$ denotes the exponential decay rate of phase $k$.
 
-\subsection{Channel Sensing Workflow and Objective Cost Function}
+\subsection{Sensing Workflow and Cost Function}
 The sequential channel sensing timeline executed by the SU is depicted in Figure~\ref{fig:cr_optimal_sensing_strategy}.
 
 \begin{figure}[htbp]
@@ -67,7 +67,7 @@ Each sensing action incurs a fixed sensing cost $C_S$ (RF front-end switching an
 \end{equation}
 where $\omega \in (0, 1)$ and $\omega_c = 1 - \omega$ are weighting factors balancing sensing energy against primary interference protection, $x^+ = \max(0, x)$, and $\mathbf{1}_{\{\cdot\}}$ is the indicator function.
 
-\subsection{Dynamic Programming and Markov Decision Process (MDP) Formulation}
+\subsection{Dynamic Programming MDP Formulation}
 To determine the optimal sensing intervals $\{I_j^*\}$, Senthilmurugan and Venkatesh~\cite{senthilmurugan2017optimal} formulated a continuous-state MDP where the system state at epoch $j$ is the elapsed idle time $T_j$. Conditioned on $X > T_j$, the posterior HED phase probabilities $p_{k, j}$ update via Bayes' rule:
 \begin{equation}
     p_{k, j} = \mathbb{P}(\text{Phase } k \mid X > T_j) = \frac{p_k e^{-\lambda_k T_j}}{\sum_{m=1}^K p_m e^{-\lambda_m T_j}}, \qquad 1 \le k \le K.
@@ -105,7 +105,7 @@ As elapsed idle time grows asymptotically large ($T_j \to \infty$), the optimal 
 where $\min_k \lambda_k$ corresponds to the slowest-decaying heavy-tail phase.
 \end{theorem}
 
-\subsection{Example: Posterior Phase Aging and Asymptotic Sensing Interval}
+\subsection{Example: Phase Aging Sensing Interval}
 \label{subsec:cr_sensing_example}
 
 \begin{example}[\textbf{Adaptive Sensing Horizon Expansion in a 2-Phase HED Channel}]
@@ -134,7 +134,7 @@ Consider an SU sensing a TV white-space channel modeled by a $K = 2$-phase HED w
 \end{enumerate}
 \end{example}
 
-\section{Channel Selection Algorithm for Cognitive Radio Networks with Heavy-Tailed Idle Times}
+\section{Age-Aware Channel Selection}
 \label{sec:cr_channel_selection}
 
 In wideband cognitive networks, SUs monitor $M \ge 2$ candidate primary channels using a single agile RF front-end. Senthilmurugan and Venkatesh~\cite{senthilmurugan2017channel} derived an age-aware ranking algorithm exploiting heavy-tailed residual idle times.
@@ -158,7 +158,7 @@ Substituting Equation~\eqref{eq:cr_pareto_ccdf} into Equation~\eqref{eq:residual
 \end{equation}
 Thus, under Pareto primary occupancy, the expected remaining transmission window increases linearly with channel idle age $t_m$.
 
-\subsection{Channel Ranking Index and Dynamic Selection Policy}
+\subsection{Channel Ranking and Selection Policy}
 At each transmission opportunity, the SU computes the \textbf{Channel Selection Index (CSI)}, denoted $\mathcal{J}_m(t_m)$, for every candidate channel $m$:
 \begin{equation}
     \mathcal{J}_m(t_m) = \frac{\mathbb{E}[R_m(t_m)]}{T_{\mathrm{switch}} + T_{\mathrm{sense}}} \cdot \left( 1 - P_{fa, m} \right),
@@ -166,7 +166,7 @@ At each transmission opportunity, the SU computes the \textbf{Channel Selection 
 \end{equation}
 where $T_{\mathrm{switch}}$ is the RF transceiver tuning latency, $T_{\mathrm{sense}}$ is the spectrum sensing duration, and $P_{fa, m}$ is the false-alarm probability on channel $m$. The SU tunes to optimal channel $m^* = \arg\max_m \mathcal{J}_m(t_m)$, achieving a $42\%$ gain in spectrum utilization and a $65\%$ reduction in PU collisions over random selection~\cite{senthilmurugan2017channel}.
 
-\subsection{Example: Age-Aware Channel Selection Ranking Across Candidate Spectrum Bands}
+\subsection{Example: Spectrum Band Ranking}
 \label{subsec:cr_selection_example}
 
 \begin{example}[\textbf{Ranking Two Pareto-Distributed Channels via $\mathcal{J}_m(t_m)$}]
@@ -184,12 +184,12 @@ From Equations~\eqref{eq:pareto_residual} and \eqref{eq:channel_selection_index}
 Despite having double the false-alarm probability, Channel~2 ranks nearly $4\times$ higher ($\mathcal{J}_2 = 150.0 > \mathcal{J}_1 = 38.0$) due to positive aging, providing a significantly longer collision-free secondary burst.
 \end{example}
 
-\section{Quiet Period Scheduling in QP-CSMA-CA Cognitive Radio MAC Protocols}
+\section{Quiet-Period Scheduling in QP-CSMA/CA}
 \label{sec:cr_quiet_periods}
 
 Cognitive standards such as IEEE 802.22 Wireless Regional Area Networks (WRANs) and IEEE 802.11af mandate synchronized \textbf{Quiet Periods (QPs)}, during which all secondary transmissions cease so that cognitive nodes can detect weak PU signals free of mutual interference.
 
-\subsection{Fragmentation Vulnerability of In-Band DCF (I-DCF)}
+\subsection{Fragmentation in In-Band DCF}
 In the legacy IEEE 802.11 Distributed Coordination Function (DCF) adapted as In-band DCF (I-DCF), QPs are triggered by a rigid periodic timer. Because periodic timers fire asynchronously relative to ongoing frame exchanges (Figure~\ref{fig:cr_qp_scheduling_comparison}(a)), an active secondary frame is frequently truncated mid-transmission, triggering receiver buffer flushes, MAC fragmentation, and retransmission cascades.
 
 \begin{figure}[htbp]
@@ -199,7 +199,7 @@ In the legacy IEEE 802.11 Distributed Coordination Function (DCF) adapted as In-
     \label{fig:cr_qp_scheduling_comparison}
 \end{figure}
 
-\subsection{DIFS-Based QP-CSMA-CA MAC Protocol}
+\subsection{DIFS-Based QP-CSMA/CA Protocol}
 To eliminate packet fragmentation, Senthilmurugan and Venkatesh~\cite{senthilmurugan2017quiet} proposed the \textbf{DIFS-Based Quiet Period Carrier Sense Multiple Access with Collision Avoidance (QP-CSMA/CA) MAC protocol}. As depicted in Figure~\ref{fig:cr_qp_scheduling_comparison}(b) and Figure~\ref{fig:cr_qp_difs_mechanism}, every successful or collided IEEE 802.11 frame exchange terminates with a Distributed Inter-Frame Space (DIFS), at which all secondary stations resume backoff synchronization.
 
 \begin{figure}[htbp]
@@ -216,7 +216,7 @@ The Cognitive Access Point (CAP) aligns QPs exclusively with DIFS intervals:
     \item Upon reaching zero, all secondary nodes freeze their backoff timers simultaneously and enter quiet sensing mode for duration $T_{\mathrm{QD}}$. Because no payload transmission is in progress at a DIFS boundary, \textbf{zero packet fragmentation occurs}.
 \end{itemize}
 
-\subsection{Analytical Derivation of Optimal Quiet Interval $N_{\mathrm{DIFS}}^*$}
+\subsection{Optimal Quiet Interval Derivation}
 Let $N_u$ be the count of contending secondary stations, modeled via a regenerative renewal process across successive DIFS boundaries. Let $T_{\mathrm{DIFS}}$ denote the random interval separating two consecutive DIFS instants, incorporating successful frames, collisions, and idle backoff slots:
 \begin{equation}
     \mathbb{E}[T_{\mathrm{DIFS}}] = P_{\mathrm{succ}} T_s + P_{\mathrm{coll}} T_c + P_{\mathrm{idle}} \sigma,
@@ -234,7 +234,7 @@ The expected inter-QP duration is $T_{\mathrm{IQP}} = N_{\mathrm{DIFS}} \mathbb{
 \end{equation}
 where $\mathbb{E}[P]$ is the mean MAC payload size and $T_{\mathrm{QD}}$ is the QP sensing duration. Analytical and ns-2 simulations confirm that DIFS-based QP scheduling cuts secondary packet delay by $35\%$ and boosts throughput by $22\%$ over I-DCF~\cite{senthilmurugan2017quiet}.
 
-\subsection{Example: Quiet Interval Dimensioning in DIFS-Based QP-CSMA/CA}
+\subsection{Example: QP-CSMA/CA Quiet Sizing}
 \label{subsec:cr_qp_example}
 
 \begin{example}[\textbf{Optimizing $N_{\mathrm{DIFS}}$ Under Regulatory Primary Protection}]
@@ -265,12 +265,12 @@ Consider a cognitive WLAN operating under DIFS-based QP-CSMA/CA with $P_{\mathrm
 \end{enumerate}
 \end{example}
 
-\section{Cognitive WLAN MAC Protocol Design and 2D Markov Chain Analysis}
+\section{Cognitive WLAN MAC and Markov Analysis}
 \label{sec:cr_wlan_mac}
 
 Bhasker Dappuri and T.~G.~Venkatesh~\cite{dappuri2018cognitive} designed and analyzed an integrated MAC architecture enabling Cognitive WLANs (CWLANs) to coexist within licensed primary spectrum.
 
-\subsection{CWLAN System Architecture and Dual-Mode Sensing}
+\subsection{CWLAN Architecture and Dual Sensing}
 As depicted in Figure~\ref{fig:cr_wlan_pu_sensing_rtscts}, PU occupancy is modeled as an alternating renewal ON-OFF process with exponential OFF (idle) duration of mean $1/\lambda$ (PU arrival rate $\lambda$) and exponential ON (busy) duration of mean $1/\beta$ (PU departure rate $\beta$). Under this two-state Markov chain, the stationary PU busy and idle probabilities are $\frac{\lambda}{\lambda + \beta}$ and $\frac{\beta}{\lambda + \beta}$, respectively.
 
 \begin{figure}[htbp]
@@ -287,7 +287,7 @@ To conserve energy while reacting swiftly to PU arrivals, SUs employ a \textbf{d
     \item \textbf{Primary Preemption:} If a PU reclaims the channel mid-frame (Figure~\ref{fig:cr_wlan_pu_sensing_rtscts}(d)-II), the transmitting SU aborts immediately and suspends its backoff state.
 \end{itemize}
 
-\subsection{2D Markov Chain Model of CWLAN Backoff Dynamics}
+\subsection{CWLAN Backoff Markov Model}
 To quantify throughput and delay under primary preemption, Dappuri and Venkatesh~\cite{dappuri2018cognitive} formulated a \textbf{2D Discrete-Time Markov Chain (DTMC)} (Figure~\ref{fig:cr_wlan_markov_chain}).
 
 \begin{figure}[htbp]
@@ -336,7 +336,7 @@ where $q = (1 - p_b) - (1 - p) p_{\mathrm{pu}}$ and $f = (1 - p_b) - [p + (1 - p
 \end{equation}
 Coupling Equation~\eqref{eq:cr_tau_formula} with $p = 1 - (1 - \tau)^{N - 1}$ resolves the unique fixed-point equilibrium $(\tau^*, p^*)$.
 
-\subsection{Saturation Throughput and Energy Metrics under Sensing Errors}
+\subsection{Throughput Under Sensing Errors}
 Let $P_f$ denote the false-alarm probability of the SU spectrum sensor. The CWLAN saturation throughput $S$ is \cite{dappuri2018cognitive}:
 \begin{equation}
     S = \frac{\left( \frac{\beta}{\lambda + \beta} \right) (1 - P_f) P_{\mathrm{succ}} \cdot \mathbb{E}[P]}{(1 - P_{\mathrm{busy}}) \sigma + P_{\mathrm{busy}} \bar{T}_{\mathrm{busy}}},
@@ -344,7 +344,7 @@ Let $P_f$ denote the false-alarm probability of the SU spectrum sensor. The CWLA
 \end{equation}
 where $\mathbb{E}[P]$ is the mean payload size in bits, $\sigma$ is the idle slot duration, $\bar{T}_{\mathrm{busy}}$ is the mean busy slot duration (accounting for successful RTS/CTS+DATA+ACK, RTS collisions, and PU preemption aborts), $P_{\mathrm{busy}} = 1 - (1 - \tau)^N$ is the conditional SU busy probability during a PU OFF period, and $P_{\mathrm{succ}} = N \tau (1 - \tau)^{N-1} (1 - p_{\mathrm{pu}})$ is the probability of an uninterrupted SU packet delivery. Evaluations confirm that RTS/CTS consistently outperforms basic access because PU preemptions abort shorter RTS frames rather than full data payloads~\cite{dappuri2018cognitive}.
 
-\subsection{Example: Primary Preemption Probability and Throughput Degradation in CWLANs}
+\subsection{Example: Primary Preemption in CWLANs}
 \label{subsec:cr_wlan_example}
 
 \begin{example}[\textbf{Effect of PU Preemption and False Alarms on CWLAN Throughput}]
@@ -379,10 +379,10 @@ Consider a CWLAN of $N = 10$ SUs operating over a licensed channel with exponent
 \end{enumerate}
 \end{example}
 
-\section{Multichannel Cognitive WLANs and Cooperative Spectrum Leasing}
+\section{Multichannel CWLAN and Spectrum Leasing}
 \label{sec:cr_multichannel}
 
-\subsection{Multichannel MAC Protocol for Cognitive WLAN}
+\subsection{Multichannel CWLAN MAC Protocol}
 When licensed spectrum comprises $C \ge 2$ disjoint data channels, Dappuri and Venkatesh~\cite{dappuri2018multichannel} developed a \textbf{Multichannel MAC protocol for Cognitive WLAN} coordinated over a dedicated Common Control Channel (CCC):
 \begin{enumerate}
     \item Candidate SUs exchange Channel Selection Request (CSR) and Channel Selection Clear (CSC) control frames over the CCC prior to data transfer.

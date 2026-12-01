@@ -34,7 +34,7 @@ Continuous Parameter & Continuous-parameter, discrete-state process & Continuous
 \end{tabularx}
 \end{table}
 
-\subsection{Examples of Stochastic Process Categories}
+\subsection{Categories of Stochastic Processes}
 \label{subsec:sp_examples}
 
 \begin{example}[Discrete-Parameter, Discrete-State Stochastic Process]
@@ -69,12 +69,12 @@ A foundational example is Brownian motion (the Wiener process) $\{B(t) : t \ge 0
 \label{eq:brownian_motion}
 \end{example}
 
-\section{Discrete-Time Markov Chains: Basics and Properties}
+\section{Discrete-Time Markov Chains}
 \label{sec:dtmc_basics}
 
 A \textbf{Discrete-Time Markov Chain} (DTMC) is a stochastic process $\{X_n : n = 0, 1, 2, \dots\}$ with a discrete parameter set (time steps $n$) and a discrete state space $\mathcal{S}$ that satisfies the \textbf{Markov property}. Informally, the Markov property asserts that conditioned on the present state, the future evolution of the process is statistically independent of its past history. 
 
-\subsection{Example: Cumulative Score in Repeated Trials as a DTMC}
+\subsection{Example: Repeated Trials as a DTMC}
 \label{subsec:dtmc_coin_example}
 
 \begin{example}[Fair Coin Toss and Cumulative Sum as a DTMC]
@@ -102,7 +102,7 @@ For instance, predicting the cumulative score at step $8$ given observations up 
 \end{equation}
 \end{example}
 
-\subsection{Formal Definition of the Markov Property}
+\subsection{The Markov Property}
 \label{subsec:markov_property_def}
 
 Formally, a discrete-parameter stochastic process $\{X_n : n = 0, 1, 2, \dots\}$ taking values in a countable state space $\mathcal{S}$ is a DTMC if for all states $i, j, i_0, \dots, i_{n-1} \in \mathcal{S}$ and all time steps $n \ge 0$:
@@ -178,7 +178,7 @@ For an irreducible, aperiodic, and positive-recurrent (ergodic) Markov chain, th
     \label{eq:stationary_distribution_balance}
 \end{equation}
 
-\subsection{Example: Stationary Distribution of a Three-State Markov Chain}
+\subsection{Example: Three-State Stationary Distribution}
 \label{subsec:three_state_dtmc_example}
 
 \begin{figure}[htbp]
@@ -233,7 +233,7 @@ Upon executing action $a$ in state $i$, the system transitions to state $j \in \
 \end{equation}
 Simultaneously, the agent receives an immediate reward $R(i, a)$. Unlike an uncontrolled DTMC whose transition matrix $\mathbb{P}$ is static, an MDP possesses an entire family of transition matrices $\{\mathbb{P}(a) : a \in \mathcal{A}\}$, indexed by the chosen action.
 
-\subsection{Example 1: Urn Selection Problem}
+\subsection{Example: Urn Selection Problem}
 \label{subsec:urn_example}
 
 \begin{example}[Urn Selection as an MDP]
@@ -247,7 +247,7 @@ Let the state $X_n \in \mathcal{S}$ denote the cumulative number of red balls ob
 and $P(X_{n+1} = x \mid X_n = x, A_n = a) = 1 - q_{\text{red}}(a)$. The decision-maker controls the growth rate of red ball accumulation by selecting the urn with the desired composition.
 \end{example}
 
-\subsection{Example 2: Marketing and Sales Strategy}
+\subsection{Example: Marketing Strategy Optimization}
 \label{subsec:marketing_example}
 
 \begin{example}[Marketing Strategy Decision Model]
@@ -339,7 +339,7 @@ The optimal policy maximizing the long-run average reward can be found by solvin
 \end{equation}
 Alternatively, MDPs can be solved using dynamic programming techniques, including value iteration and policy iteration.
 
-\subsection{Example 3: Machine Maintenance and Replacement Optimization}
+\subsection{Example: Machine Replacement Policy}
 \label{subsec:machine_maintenance_example}
 
 \begin{example}[Machine Maintenance as an MDP]
@@ -360,12 +360,12 @@ The set of available maintenance actions is $\mathcal{A} = \{\text{Do Nothing}, 
 Formulating the problem via the linear program in Equation~\eqref{eq:mdp_lp_formulation} identifies the optimal inspection-dependent maintenance strategy that maximizes the net average long-term profitability.
 \end{example}
 
-\section{Exponential Distribution and Poisson Stochastic Process}
+\section{Exponential and Poisson Processes}
 \label{sec:exponential_and_poisson}
 
 The \textbf{exponential distribution} and the \textbf{Poisson stochastic process} form the analytical cornerstone of queueing theory and continuous-time Markovian network modeling.
 
-\subsection{The Exponential Distribution}
+\subsection{Exponential Distribution}
 \label{subsec:exponential_dist}
 
 A continuous random variable $X$ is exponentially distributed with rate parameter $\lambda > 0$ (denoted $X \sim \text{Exp}(\lambda)$) if its probability density function (PDF) is given by:
@@ -411,7 +411,7 @@ A fundamental and unique characteristic of the exponential distribution among co
 \end{align}
 Equation~\eqref{eq:memoryless_derivation} reveals that the distribution of the remaining time until an event occurs does not depend on how much time $s$ has already elapsed; the process behaves as if it has just begun at time $s$.
 
-\subsection{Example: Waiting Time and the Memoryless Property}
+\subsection{Example: Memoryless Waiting Time}
 \label{subsec:bus_waiting_example}
 
 \begin{example}[Memoryless Waiting Time at a Bus Stop]
@@ -425,7 +425,7 @@ By the memoryless property, the elapsed waiting time of $4$ minutes provides no 
 The passenger still faces a $54.88\%$ chance of waiting more than $3$ additional minutes.
 \end{example}
 
-\subsection{Poisson Stochastic Process}
+\subsection{Poisson Process}
 \label{subsec:poisson_process}
 
 A discrete-state, continuous-time counting process $\{N(t) : t \ge 0\}$ is said to be a \textbf{Poisson process} with rate $\lambda > 0$ if:
@@ -463,7 +463,7 @@ Two key structural properties of the Poisson process are widely applied in wirel
     \end{equation}
 \end{enumerate}
 
-\section{Queueing Theory: Fundamentals and Classical Models}
+\section{Queueing Theory Fundamentals}
 \label{sec:queueing_theory}
 
 A queueing system consists of customers arriving from an external source, waiting in a buffer if necessary, receiving service from one or more servers, and departing upon completion. For foundational and applied treatments of queueing systems, Pollaczek-Khinchin formulations, vacation models, and queueing networks, readers are referred to the classic works by Kleinrock \cite{kleinrock1975queueing1, kleinrock1976queueing2}, Gross et al. \cite{gross2018fundamentals}, Cooper \cite{cooper1981introduction}, and Medhi \cite{medhi2002stochastic_queues}.
@@ -475,7 +475,7 @@ A queueing system consists of customers arriving from an external source, waitin
     \label{fig:queue_basic}
 \end{figure}
 
-\subsection{Key Queueing Terminologies and Kendall's Notation}
+\subsection{Terminology and Kendall's Notation}
 \label{subsec:queue_terminologies}
 
 The key operational components of a queueing system illustrated in Figure~\ref{fig:queue_basic} are:
@@ -569,7 +569,7 @@ Using Little's Law for the queue, the expected number of waiting customers is:
     \label{eq:mm1_avg_queue_length}
 \end{equation}
 
-\subsection{Multi-Server Queues: $M/M/m$, $M/M/m/m$, and $M/M/\infty$}
+\subsection{Multi-Server Markovian Queues}
 \label{subsec:multiserver_queues}
 
 \begin{itemize}
@@ -588,7 +588,7 @@ Using Little's Law for the queue, the expected number of waiting customers is:
     \item \textbf{The $M/M/\infty$ Queue:} When the number of servers is infinite, no arriving customer ever queues, and each receives immediate service. The number of busy servers in steady state follows a Poisson distribution with mean $a = \lambda / \mu$.
 \end{itemize}
 
-\subsection{The $M/G/1$ Queue and Pollaczek-Khinchin Formula}
+\subsection{$M/G/1$ Queue and Pollaczek-Khinchin Formula}
 \label{subsec:mg1_queue}
 
 In many practical wireless networks, service times (such as packet transmission durations) are non-exponential; they may be deterministic or follow general distributions. The $M/G/1$ queue models a single server with Poisson arrivals at rate $\lambda$ and independent service times $X$ distributed according to a general distribution with mean $\overline{X} = \mathbb{E}[X] = 1/\mu$ and second moment $\overline{X^2} = \mathbb{E}[X^2]$.
@@ -681,7 +681,7 @@ By the Strong Law of Large Numbers, $\lim_{t \to \infty} \frac{1}{N(t)} \sum_{n=
 
 The theorem establishes that the long-run time-average reward earned per unit time equals the expected reward earned per cycle divided by the expected duration of a renewal cycle.
 
-\subsection{Example: Throughput Analysis of CSMA/CD via Renewal-Reward Process}
+\subsection{Example: CSMA/CD Renewal-Reward Throughput}
 \label{subsec:csmacd_example}
 
 \begin{example}[Throughput of Slotted CSMA/CD]
@@ -711,7 +711,7 @@ By Proposition~\ref{prop:renewal_reward}, the normalized throughput $S$ (success
 \end{equation}
 \end{example}
 
-\section{Fixed-Point Analysis in MAC Modeling}
+\section{Fixed-Point MAC Analysis}
 \label{sec:fixed_point_analysis}
 
 In the performance evaluation of distributed random-access protocols (such as IEEE 802.11 DCF), the interactions among contending nodes result in complex, coupled stochastic processes. Fixed-point analysis provides an elegant decoupling technique to determine the steady-state operating point of the network.
@@ -776,7 +776,7 @@ The cornerstone of stochastic geometry is the Poisson Point Process (PPP). A hom
     \item For disjoint regions $B_1, B_2, \dots, B_m$, the counts $\Phi(B_1), \dots, \Phi(B_m)$ are mutually independent random variables.
 \end{enumerate}
 
-\subsection{Campbell's Theorem and Probability Generating Functionals}
+\subsection{Campbell's Theorem and PGFLs}
 \label{subsec:campbell_pgfl}
 
 To evaluate aggregate network quantities (such as total received interference), stochastic geometry utilizes Campbell's theorem and the Probability Generating Functional (PGFL). For any non-negative measurable function $f(x)$:
@@ -825,7 +825,7 @@ Wireless Local Area Networks (WLANs) based on the IEEE 802.11 family of standard
 
 This chapter presents a comprehensive and rigorous exposition of the foundational channel access mechanisms, analytical models, and protocol enhancements developed across successive generations of IEEE 802.11 WLANs. We begin in Section~\ref{sec:wlan_architecture} by analyzing the fundamental network architectures, physical limitations of wireless channels, Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA), and the RTS/CTS handshake for mitigating hidden terminals. Section~\ref{sec:dcf_modeling} develops Bianchi's celebrated two-dimensional discrete-time Markov chain model for saturated Distributed Coordination Function (DCF) performance evaluation, followed by queue-coupled unsaturated traffic extensions and access delay variance (jitter) formulations. Section~\ref{sec:edca_modeling} investigates Quality of Service (QoS) differentiation via IEEE 802.11e Enhanced Distributed Channel Access (EDCA), presenting the analytical framework of Sitaram et al.~\cite{sitaram80211e} for modeling internal (virtual) and external collisions under finite retrial limits. Finally, Section~\ref{sec:dot11ad_mac} examines the 60~GHz directional millimeter-wave architecture of IEEE 802.11ad, detailing the Periodically Gated Queueing System (PGQS) analytical model developed by Hemanth and Venkatesh~\cite{hemanth2014iet, hemanth2019tett} to characterize scheduled service periods, end-to-end latency, and system stability thresholds.
 
-\section{Architecture and Medium Access Fundamentals}
+\section{IEEE 802.11 Medium Access Fundamentals}
 \label{sec:wlan_architecture}
 
 The IEEE 802.11 standard establishes two primary topological configurations for wireless network deployment:
@@ -834,7 +834,7 @@ The IEEE 802.11 standard establishes two primary topological configurations for 
     \item \textbf{Independent Basic Service Set (IBSS):} In an ad-hoc or peer-to-peer IBSS, STAs communicate directly with one another without any centralized coordinator or infrastructure bridge. Channel contention and synchronization are handled in a distributed fashion by the individual stations.
 \end{enumerate}
 
-\subsection{Physical Constraints: Why Not CSMA/CD in Wireless Networks?}
+\subsection{CSMA/CD Limitations in Wireless Links}
 \label{subsec:why_not_csmacd}
 
 In wired Ethernet local area networks (IEEE 802.3), Carrier Sense Multiple Access with Collision Detection (CSMA/CD) is the standard access method. Under CSMA/CD, a station transmits and monitors the medium concurrently; if a collision occurs, it detects the corrupted voltage levels, aborts transmission immediately, emits a jamming signal, and backs off. However, CSMA/CD is physically infeasible in wireless environments due to three fundamental physical-layer constraints:
@@ -844,7 +844,7 @@ In wired Ethernet local area networks (IEEE 802.3), Carrier Sense Multiple Acces
     \item \textbf{The Hidden Terminal Problem:} Collisions in wireless networks occur at the receiver rather than at the transmitter. Two transmitting stations out of mutual sensing range may transmit simultaneously to a common receiver, corrupting reception without either sender sensing the other's transmission.
 \end{enumerate}
 
-\subsection{Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA)}
+\subsection{CSMA/CA Medium Access Protocol}
 \label{subsec:csmaca_mechanism}
 
 To overcome the inability to detect collisions during transmission, IEEE 802.11 adopts \textbf{Carrier Sense Multiple Access with Collision Avoidance} (CSMA/CA). Rather than reacting after collisions happen, CSMA/CA proactively minimizes the probability of collisions through a four-part mechanism:
@@ -888,7 +888,7 @@ To overcome the inability to detect collisions during transmission, IEEE 802.11 
 
 The basic frame transmission sequence is illustrated in Figure~\ref{fig:csma_basic_access}. When the backoff counter reaches zero, the station transmits its data frame. Upon successful reception without CRC errors, the destination waits for SIFS and responds with an ACK frame. If no ACK is received within an ACK timeout interval, the sender infers a collision, doubles its contention window up to $CW_{\max}$, and repeats the backoff procedure.
 
-\subsection{RTS/CTS Handshake and Hidden/Exposed Station Resolution}
+\subsection{RTS/CTS and Hidden-Terminal Mitigation}
 \label{subsec:rts_cts}
 
 To address the hidden terminal vulnerability, IEEE 802.11 introduces an optional four-way reservation handshake, depicted in Figure~\ref{fig:rts_cts_mechanism}:
@@ -914,7 +914,7 @@ To address the hidden terminal vulnerability, IEEE 802.11 introduces an optional
     \label{fig:rts_cts_mechanism}
 \end{figure}
 
-\subsection{Example: RTS/CTS Handshake and NAV Duration Setting}
+\subsection{Example: RTS/CTS and NAV Timing}
 \label{subsec:rts_cts_example}
 
 \begin{example}[Network Allocation Vector Calculation in IEEE 802.11]
@@ -943,7 +943,7 @@ Any hidden node hearing the CTS sets its NAV to $1607~\mu\text{s}$, keeping the 
 
 To analytically characterize the throughput, latency, and scalability of wireless LANs, mathematical modeling of the Distributed Coordination Function is essential. The benchmark formulation is the discrete-time Markov chain model developed by Giuseppe Bianchi \cite{bianchi2000performance}.
 
-\subsection{Bianchi's 2-D Markov Chain Model for Saturated DCF}
+\subsection{Bianchi's Saturated DCF Markov Model}
 \label{subsec:bianchi_model}
 
 Bianchi analyzed a network of $n$ contending stations operating under \textbf{asymptotic saturation conditions}, where every station has a packet permanently queued and ready for transmission. The key modeling insight is to observe the system at the beginning of each discrete backoff slot time and model a tagged station via a two-dimensional stochastic process:
@@ -1026,7 +1026,7 @@ where $\mathbb{E}[P^*]$ is the expected duration of the longest colliding frame.
 \end{align}
 Equation~\eqref{eq:tc_rts} demonstrates why RTS/CTS is vastly superior in dense contention: a collision consumes only the small duration of an RTS frame rather than an entire data payload.
 
-\subsection{Example: Saturation Throughput Evaluation in a Dense WLAN}
+\subsection{Example: Saturated WLAN Throughput}
 \label{subsec:bianchi_example}
 
 \begin{example}[Bianchi Fixed-Point Solution and Saturation Throughput]
@@ -1058,7 +1058,7 @@ Substituting into Equation~\eqref{eq:saturation_throughput}, the saturation thro
 The protocol delivers approximately $4.86\text{ Mbps}$ out of the raw $11\text{ Mbps}$ channel capacity, with the remainder consumed by collision overhead, backoff slots, preambles, and ACK handshakes.
 \end{example}
 
-\subsection{Unsaturated Traffic Conditions and Queue State Modeling}
+\subsection{Unsaturated Queueing Extensions}
 \label{subsec:unsaturated_dcf}
 
 In practical wireless deployments, stations are rarely continuously saturated; packet arrivals are intermittent, and station queues frequently empty. To model unsaturated traffic, Bianchi's framework is coupled with a single-server queueing model (such as an $M/M/1$ or $M/G/1$ queue) at each station.
@@ -1072,7 +1072,7 @@ where $\tau_{\text{sat}}$ is the saturation transmission probability derived in 
 
 Below a critical packet arrival rate $\lambda_c$, the network operates in an unsaturated, delay-stable regime where collision probabilities are negligible ($p \ll 1$) and throughput matches the aggregate offered traffic. However, as the packet arrival rate crosses $\lambda_c$, queues build up, $q \to 1$, and the network transitions into the contention-saturated regime where throughput plateaus.
 
-\subsection{Packet Delay and Delay Jitter Analysis}
+\subsection{Delay and Jitter Analysis}
 \label{subsec:delay_jitter_dcf}
 
 For real-time applications such as Voice over IP (VoIP) and streaming video, packet access delay and delay jitter (variance) are decisive performance metrics. Let $D$ denote the random variable representing the \textbf{access delay} of a successfully transmitted frame, defined as the time interval from the moment the packet reaches the head of the queue until the receipt of its positive ACK.
@@ -1096,7 +1096,7 @@ where $\mathbb{E}[N_{\text{slots}}]$ is the expected number of backoff slot decr
 \end{equation}
 Analytical computations reveal that although increasing the minimum contention window $W_0$ reduces the collision probability $p$, it broadens the spread of backoff durations, significantly elevating delay jitter. This introduces a fundamental tradeoff between collision mitigation and latency determinism.
 
-\section{Quality of Service and IEEE 802.11e EDCA}
+\section{IEEE 802.11e EDCA for QoS}
 \label{sec:edca_modeling}
 
 Legacy IEEE 802.11 DCF operates as a best-effort protocol, treating all packets identically regardless of their latency sensitivity. To support multimedia applications with strict delay constraints, the IEEE 802.11e amendment introduced the \textbf{Enhanced Distributed Channel Access} (EDCA) mechanism within the Hybrid Coordination Function (HCF) \cite{ieee80211e_2005}.
@@ -1142,7 +1142,7 @@ Service differentiation is achieved through four independent channel access para
     \item \textbf{Transmission Opportunity (TXOP):} The maximum airtime duration granted to an AC upon winning contention. During a TXOP, the station may transmit a burst of multiple frames separated only by SIFS intervals without re-contending for the medium.
 \end{itemize}
 
-\subsection{Internal (Virtual) and External Collision Resolution}
+\subsection{Virtual and External Collisions}
 \label{subsec:virtual_collisions}
 
 Because an EDCA station hosts four parallel AC engines contending for the shared channel, two distinct collision types arise, as shown in Figure~\ref{fig:sitaram_edca_queues}:
@@ -1158,7 +1158,7 @@ Because an EDCA station hosts four parallel AC engines contending for the shared
     \label{fig:sitaram_edca_queues}
 \end{figure}
 
-\subsection{Analytical Modeling of EDCA with Virtual Collisions and Finite Retrials}
+\subsection{EDCA Model with Finite Retrials}
 \label{subsec:sitaram_edca_model}
 
 Following the analytical model formulated by Sitaram et al.~\cite{sitaram80211e}, each Access Category $\alpha \in \{0, 1, 2, 3\}$ ($\mathrm{AC}_0$: Voice, $\mathrm{AC}_1$: Video, $\mathrm{AC}_2$: Best Effort, $\mathrm{AC}_3$: Background) operating under saturated traffic is modeled with finite retrial limits and TXOP frame bursting. Let:
@@ -1255,7 +1255,7 @@ with slot variance:
 \end{equation}
 where $W_i^\alpha$ is the contention window size at backoff stage $i$ for $\mathrm{AC}_\alpha$.
 
-\subsection{Example: Prioritized Access Categories and Internal Collision Resolution}
+\subsection{Example: EDCA Priority Differentiation}
 \label{subsec:edca_example}
 
 \begin{example}[Voice and Best-Effort Performance Differentiation in EDCA]
@@ -1269,7 +1269,7 @@ When both queues finish backoff in the same slot, the internal collision resolve
 Because $\mathbb{E}[N_0] \approx W_0^0 / 2 = 4$ slots while $\mathbb{E}[N_2] \approx W_0^2 / 2 = 16$ slots, and $\mathrm{AC}_0$ transmits frame bursts under its $1.504\text{ ms}$ TXOP, the resulting access delay $\mathbb{E}[D_0]$ is over four times smaller than $\mathbb{E}[D_2]$, ensuring strictly bounded latency for conversational voice streams~\cite{sitaram80211e}.
 \end{example}
 
-\section{IEEE 802.11ad 60 GHz Directional MAC Architecture}
+\section{IEEE 802.11ad Directional MAC}
 \label{sec:dot11ad_mac}
 
 The exponential growth of high-bandwidth applications, such as uncompressed ultra-high-definition (UHD) video streaming, wireless virtual reality, and rapid multi-gigabit file transfers, motivated the development of the IEEE 802.11ad standard operating in the unlicensed 60~GHz millimeter-wave band \cite{ieee80211ad_2012}.
@@ -1310,7 +1310,7 @@ IEEE 802.11ad defines the \textbf{Personal Basic Service Set} (PBSS), coordinate
     \label{fig:hemanth_beacon_interval}
 \end{figure}
 
-\subsection{Queueing Modeling of Scheduled Service Periods (PGQS)}
+\subsection{PGQS Queueing of Service Periods}
 \label{subsec:pgqs_model}
 
 Hemanth and Venkatesh~\cite{hemanth2014iet, hemanth2019tett} formulated an exact analytical queueing model of the IEEE 802.11ad scheduled Service Periods by mapping them to a \textbf{Periodically Gated Queueing System} (PGQS) with Bernoulli scheduling.
@@ -1369,7 +1369,7 @@ The closed-form latency expression in Equation~\eqref{eq:mean_total_delay} demon
 \end{equation}
 As $\lambda \to \lambda^*$, the denominator $(q - N\lambda L) \to 0$, causing queue lengths and delay to diverge asymptotically to infinity. The threshold $\lambda^*$ establishes a strict closed-form criterion for admission control and dynamic SP duration dimensioning in IEEE 802.11ad networks.
 
-\subsection{Example: Admission Control and Stability Threshold in 60 GHz Directional WLAN}
+\subsection{Example: 60 GHz Admission Stability}
 \label{subsec:dot11ad_example}
 
 \begin{example}[Critical Arrival Rate and Stability Region in IEEE 802.11ad]
@@ -1406,7 +1406,7 @@ In an \textbf{ideal $K$-MPR channel}, the receiver is capable of decoding up to 
 
 Exploiting physical-layer MPR at the MAC layer requires a paradigm shift: rather than preventing all concurrent transmissions, the MAC protocol must maximize channel concurrency while keeping the number of simultaneous transmissions strictly within the reception limit $K$. In this chapter, we explore the analytical modeling and protocol design of random-access schemes tailored for MPR channels, drawing upon the foundational frameworks established by Venkatesh, Arun, and Balan \cite{arun2013order, balan2015analysis, arun2017design}. Section~\ref{sec:aloha_mpr} formulates an exact order statistics analysis of Pure ALOHA under $K$-MPR. Section~\ref{sec:csma_mpr} develops renewal-theoretic throughput models for non-persistent and 1-persistent CSMA under MPR. Section~\ref{sec:adaptive_dcf_mpr} presents an adaptive backoff DCF protocol that dynamically adjusts counter decrements based on instantaneous channel loading. Finally, Section~\ref{sec:adaptive_edca_mpr} demonstrates how MPR can be integrated with IEEE 802.11e EDCA to provide robust Quality of Service (QoS) differentiation for multimedia traffic.
 
-\section{Order Statistics Analysis of Pure ALOHA under MPR}
+\section{Pure ALOHA under MPR}
 \label{sec:aloha_mpr}
 
 To establish the fundamental theoretical capacity limits of uncoordinated channel access in MPR networks, Arun and Venkatesh \cite{arun2013order} formulated an exact throughput analysis of Pure ALOHA under a $K$-MPR channel model using order statistics.
@@ -1529,7 +1529,7 @@ Under Generalized MPR with reception matrix $\mathbf{C} = [R_{n,k}]$, the throug
 \end{equation}
 where $\bar{R}_{j+1}$ denotes the expected number of successfully decoded packets when $j+1$ transmissions overlap.
 
-\subsection{Example: Pure ALOHA Capacity Expansion under 2-MPR and 3-MPR}
+\subsection{Example: Pure ALOHA under 2-MPR and 3-MPR}
 \label{subsec:aloha_mpr_example}
 
 \begin{example}[Throughput and Optimum Load for Pure ALOHA under MPR]
@@ -1556,12 +1556,12 @@ Consider an unslotted Pure ALOHA network operating over an ideal $K$-MPR channel
 \end{itemize}
 \end{example}
 
-\section{Analytical Modeling of CSMA under MPR}
+\section{CSMA Analysis under MPR}
 \label{sec:csma_mpr}
 
 Carrier Sense Multiple Access (CSMA) protocol designs are evaluated under MPR by Balan and Venkatesh \cite{balan2015analysis}. In CSMA, carrier sensing enables stations to detect channel occupancy prior to transmission, dramatically reducing the vulnerable interval from a full packet duration down to the normalized propagation delay $a$.
 
-\subsection{Non-Persistent CSMA (NP-CSMA) under MPR}
+\subsection{Non-Persistent CSMA under MPR}
 \label{subsec:np_csma_mpr}
 
 In unslotted Non-Persistent CSMA (NP-CSMA), a station with a packet to transmit senses the channel:
@@ -1598,7 +1598,7 @@ Applying the Renewal-Reward Theorem, the normalized throughput $S$ of NP-CSMA un
 \label{eq:np_csma_throughput}
 \end{equation}
 
-\subsection{Example: Throughput Evaluation of Non-Persistent CSMA with MPR}
+\subsection{Example: NP-CSMA Throughput under MPR}
 \label{subsec:np_csma_example}
 
 \begin{example}[Throughput Gain in Non-Persistent CSMA with 2-MPR Channel]
@@ -1621,7 +1621,7 @@ The throughput under 2-MPR becomes:
 As the propagation delay $a \to 0$, the maximum throughput of NP-CSMA scales almost linearly with the reception capability $K$.
 \end{example}
 
-\subsection{1-Persistent CSMA (1P-CSMA) under MPR}
+\subsection{1-Persistent CSMA under MPR}
 \label{subsec:1p_csma_mpr}
 
 In 1-Persistent CSMA, stations sensing a busy medium do not back off immediately; instead, they persist and transmit with probability 1 as soon as the channel becomes idle. Balan and Venkatesh \cite{balan2015analysis} classify the resulting transmission periods (TPs) into three distinct structural types, illustrated in Figure~\ref{fig:balan_2015_fig5}:
@@ -1658,7 +1658,7 @@ Using the Renewal-Reward Theorem across the embedded semi-Markov process, the no
 \end{equation}
 where $\hat{S}_1 = \sum_{i=0}^{K-1} (i+1) \frac{(a\Lambda)^i}{i!} e^{-a\Lambda}$ is the expected success reward in Type 1 periods, $\mathbb{E}[T_i]$ is the expected duration of a Type $i$ period, and $\mathbb{E}[\hat{S}_2]$ is evaluated by conditioning on the accumulated packet count during the preceding transmission.
 
-\section{IEEE 802.11 Adaptive Backoff DCF Protocol for MPR Channels}
+\section{Adaptive Backoff DCF for MPR}
 \label{sec:adaptive_dcf_mpr}
 
 In legacy IEEE 802.11 DCF, nodes freeze their backoff counters whenever the physical medium is sensed busy ($i \ge 1$ active transmissions). While essential in conventional collision channels to prevent destructive interference, this conservative freezing behavior severely throttles channel efficiency in MPR-capable networks, where up to $K$ concurrent transmissions can proceed without loss.
@@ -1673,7 +1673,7 @@ To resolve this limitation, Arun and Venkatesh \cite{arun2017design} designed an
 \end{equation}
 where $K_t < K$ is an operational channel threshold. When channel occupancy is low ($i \ll K$), contending stations decrement their backoff counters rapidly by $K - i$, initiating transmissions sooner and exploiting available channel headroom. Stations freeze their counters ($d(i) = 0$) only when the number of concurrent transmissions exceeds $K_t$, preventing collisions.
 
-\subsection{Coupled Markov Chain Analytical Framework}
+\subsection{Coupled Markov Chain Model}
 \label{subsec:coupled_mpr_dcf}
 
 The protocol performance is evaluated through a coupled analytical framework comprising two interacting Markov chains:
@@ -1727,7 +1727,7 @@ The conditional packet collision probability is $p = 1 - (1 - p_c)^L$, where $L$
 \end{equation}
 where $\tau = \sum_{i=0}^{K_t} \pi_i \tau(i)$ is the average per-slot transmission probability, $N$ is the total station count, and $\sigma$ is the mean slot duration.
 
-\subsection{Example: Dynamic Counter Decrement and Channel Utilization in 4-MPR}
+\subsection{Example: 4-MPR Backoff Utilization}
 \label{subsec:mpr_dcf_example}
 
 \begin{example}[Adaptive Backoff Counter Steps in a 4-MPR Channel]
@@ -1742,7 +1742,7 @@ Consider an IEEE 802.11 network with $K = 4$ MPR capacity and operational thresh
 Compared to legacy DCF, which freezes for all $i \ge 1$, the adaptive decrement strategy reduces MAC access latency by over $65\%$ while sustaining aggregate throughput close to the theoretical 4-packet limit~\cite{arun2017design}.
 \end{example}
 
-\section{Adaptive EDCA for Prioritized MPR Channels}
+\section{Adaptive EDCA under MPR}
 \label{sec:adaptive_edca_mpr}
 
 To deliver differentiated Quality of Service (QoS) in high-density IEEE 802.11ac/ax networks supporting MPR, Arun and Venkatesh extended the adaptive backoff framework to the Enhanced Distributed Channel Access (EDCA) mechanism \cite{arun2017design}.
@@ -1775,7 +1775,7 @@ $\mathrm{AC}_3$ & Background Data & $K_t = 1$, Non-adaptive countdown ($d = 1$) 
 
 As summarized in Table~\ref{tab:mpr_edca_parameters}, high-priority classes ($\mathrm{AC}_0$ and $\mathrm{AC}_1$) maintain elevated thresholds ($K_t = K - 1$ and $\lceil K / 2 \rceil$) and decrement their backoff counters rapidly by $K - i$. Consequently, voice and video frames exploit any available MPR headroom to secure immediate transmission opportunities. Conversely, best-effort and background traffic ($\mathrm{AC}_2$ and $\mathrm{AC}_3$) operate with restrictive thresholds and unit decrements, yielding medium access to delay-sensitive flows while maintaining high aggregate spectral efficiency.
 
-\subsection{Example: Voice and Best-Effort Service Differentiation in MPR EDCA}
+\subsection{Example: MPR EDCA Class Differentiation}
 \label{subsec:mpr_edca_example}
 
 \begin{example}[Latency Preservation for Voice Traffic in 4-MPR EDCA]
@@ -1820,7 +1820,7 @@ To realize this ambitious objective, the IEEE 802.11ax standard introduces sever
 
 Venkatesh and Behara \cite{behara2022fluid, behara2023performance} formulated an extensive mathematical framework capturing the performance of these multi-user enhancements under both ideal and error-prone physical channel environments. This chapter provides a rigorous analytical treatment of these mechanisms. Section~\ref{sec:ax_phy_architecture} outlines the HE PHY architecture, spectrum utilization, and RU allocation rules. Section~\ref{sec:ax_ha_procedure} details the operational protocol of uplink Hybrid Access (HA). Section~\ref{sec:ax_markov_fpa} develops a two-dimensional Discrete-Time Markov Chain (DTMC) and Fixed-Point Analysis (FPA) to characterize contention equilibrium. Section~\ref{sec:ax_fluid_limit} formulates the asymptotic Fluid-Limit Model (FLM) for ultra-dense deployments. Section~\ref{sec:ax_dynamic_ru} investigates dynamic RU reallocation and the fundamental trade-off between random access capability and aggregate payload throughput. Section~\ref{sec:ax_non_ideal_phy} incorporates non-ideal channel impairments, including Rayleigh fading, path loss, and spatial station distributions. Finally, Section~\ref{sec:ax_twt_sounding} models the overhead associated with TWT and MU-MIMO channel sounding.
 
-\section{High Efficiency PHY Architecture, Spectrum Bands, and Resource Units}
+\section{High-Efficiency PHY and Resource Units}
 \label{sec:ax_phy_architecture}
 
 In dense WLAN deployments, multiple Overlapping Basic Service Sets (OBSS) share the available radio frequency spectrum, causing severe co-channel contention, carrier sensing deferrals, and hidden-node collisions. IEEE 802.11ax mitigates these challenges through coordinated spectral subdivision, spatial reuse, and uplink power management.
@@ -1833,7 +1833,7 @@ IEEE 802.11ax operates across three primary frequency bands:
     \item \textbf{6~GHz Band (Wi-Fi 6E / Wi-Fi 7):} Extends operations from 5.925~GHz to 7.125~GHz, offering 1,200~MHz of contiguous, clean spectrum partitioned into up to 59 non-overlapping 20~MHz channels or seven 160~MHz wideband channels without legacy interference.
 \end{enumerate}
 
-\subsection{OFDMA Resource Unit (RU) Structure}
+\subsection{OFDMA Resource Unit Structure}
 Under MU-OFDMA, the total channel bandwidth $B$ is subdivided into orthogonal subcarriers grouped into standardized Resource Units (RUs). Unlike legacy Orthogonal Frequency Division Multiplexing (OFDM) with 312.5~kHz subcarrier spacing, IEEE 802.11ax adopts a four-times narrower subcarrier spacing of $f_{sc} = 78.125$~kHz. This quadruples the discrete Fourier transform (DFT) period from $3.2~\mu\text{s}$ to $12.8~\mu\text{s}$, expanding the cyclic prefix (CP) duration to provide robust immunity against multipath delay spread in outdoor and large enterprise deployments.
 
 The standardized RU configurations and subcarrier allocations are summarized in Table~\ref{tab:ax_ru_allocations}.
@@ -1861,7 +1861,7 @@ $2 \times 996$ & 1992 & 1960 & 32 & $\approx 155.62$~MHz & Multi-gigabit wideban
 
 The smallest allocation unit is the 26-tone RU (RU-26). Within a 20~MHz channel, up to nine concurrent RU-26 allocations can be scheduled simultaneously, allowing an AP to serve up to nine STAs in parallel within a single transmission epoch.
 
-\subsection{BSS Coloring and Spatial Reuse with OBSS-PD}
+\subsection{BSS Coloring and Spatial Reuse}
 To resolve the dense deployment bottleneck where neighboring BSSs share co-channel spectrum, IEEE 802.11ax introduces \textbf{BSS Coloring}. Each BSS is assigned a 6-bit numerical color identifier (ranging from 1 to 63) embedded within the High Efficiency Signal A (HE-SIG-A) preamble field of every transmitted physical frame.
 
 When an STA detects an incoming preamble:
@@ -1871,7 +1871,7 @@ When an STA detects an incoming preamble:
 \end{itemize}
 When the received inter-BSS power falls below the elevated OBSS-PD threshold, the STA declares the medium idle and initiates a concurrent transmission. To avoid causing excessive interference to the ongoing OBSS reception, the transmitting STA dynamically lowers its transmit power proportional to the elevated threshold. Network simulations demonstrate that BSS coloring achieves up to a 20\% throughput gain per BSS in dense multi-cell topologies.
 
-\subsection{Uplink Power Control and Trigger Frame Operation}
+\subsection{Power Control and Trigger Frames}
 In multi-user uplink transmissions, signals originating from multiple geographically dispersed STAs arrive at the AP antenna array simultaneously. If one transmitting STA is situated significantly closer to the AP than another, its received signal will overpower the distant STA's signal—a classic manifestations of the near-far problem. Furthermore, power imbalances cause inter-carrier interference across adjacent RUs due to analog-to-digital converter dynamic range saturation.
 
 To prevent this degradation, IEEE 802.11ax enforces strict closed-loop \textbf{Uplink Power Control}. As illustrated in Figure~\ref{fig:susinder_book_fig3.8}, the AP broadcasts a Trigger Frame (TF) containing the AP transmit power and a target Received Signal Strength Indicator (RSSI) for each scheduled RU. Each participating STA computes the downstream path loss and sets its transmit power such that all uplink signals arrive at the AP receiver with equalized power levels within the receiver's linear dynamic range.
@@ -1883,7 +1883,7 @@ To prevent this degradation, IEEE 802.11ax enforces strict closed-loop \textbf{U
     \label{fig:susinder_book_fig3.8}
 \end{figure}
 
-\section{Uplink Hybrid Access (HA) Protocol Architecture}
+\section{Uplink Hybrid Access Architecture}
 \label{sec:ax_ha_procedure}
 
 In conventional random-access WLANs, client stations contend independently for medium access using Carrier Sense Multiple Access with Collision Avoidance (CSMA/CA). Under dense station populations, this leads to devastating collision cascades and channel collapse. Conversely, in purely Scheduled Access (SA), the AP deterministically polls client queues; while collision-free, centralized polling imposes substantial signaling overhead and unacceptable access delays for newly joining or intermittently active STAs.
@@ -1903,7 +1903,7 @@ As illustrated in Figure~\ref{fig:behara_2023_ha}, the total available RUs $N_{R
     \label{eq:ax_ru_partition}
 \end{equation}
 
-\subsection{The TF-Cycle Operational Epoch}
+\subsection{Trigger-Frame Operational Epoch}
 The fundamental transmission unit of the HA protocol is designated as a \textbf{Trigger Frame Cycle (TF-cycle)}, which serves as the discrete renewal epoch $t_s$. The 7-step sequence of a TF-cycle proceeds as follows:
 \begin{enumerate}
     \item \textbf{TF-R Broadcast:} The AP initiates the epoch by broadcasting a Trigger Frame-Request (TF-R), advertising the total number of available random-access RUs ($N_{RA}$) and their subcarrier positions.
@@ -1926,7 +1926,7 @@ The duration of a complete TF-cycle epoch $t_s$ is given by:
     \label{eq:ax_tf_cycle_duration}
 \end{equation}
 
-\subsection{OFDMA Back-off (OBO) Decrementation}
+\subsection{OFDMA Backoff Counter Dynamics}
 Unlike the legacy Distributed Coordination Function (DCF) where backoff counters decrement strictly by $1$ during each idle time slot, an IEEE 802.11ax station decrements its OBO counter by the number of advertised random-access RUs ($N_{RA}$) in each TF-cycle:
 \begin{equation}
     OBO(v+1) = OBO(v) - N_{RA}.
@@ -1958,7 +1958,7 @@ yields the closed-form transmission probability $\tau_m$ for a station residing 
 \end{equation}
 Equation~\eqref{eq:behara_tau_m} explicitly quantifies how channel transmission aggressiveness increases with the number of available random access RUs ($N_{RA}$).
 
-\subsection{Example: OFDMA Backoff (OBO) Decrement and Acceleration in Hybrid Access}
+\subsection{Example: OBO Decrement in Hybrid Access}
 \label{subsec:ax_obo_example}
 
 \begin{example}[\textbf{OBO Decrement and Acceleration in an 8-RU System}]
@@ -1989,7 +1989,7 @@ Consider an IEEE 802.11ax AP operating over a 20~MHz channel configured with $N_
 \end{enumerate}
 \end{example}
 
-\section{Discrete-Time Markov Chain Modeling and Fixed-Point Analysis (FPA)}
+\section{Markov Chain and Fixed-Point Analysis}
 \label{sec:ax_markov_fpa}
 
 To evaluate the steady-state performance of the uplink HA contention process, Venkatesh and Behara \cite{behara2023performance} formulated a two-dimensional Discrete-Time Markov Chain (DTMC) $\{s(t), b(t)\}$, where $s(t) \in [0, m+f]$ denotes the backoff stage and $b(t)$ denotes the backoff counter value at epoch $t$.
@@ -2072,7 +2072,7 @@ Once the equilibrium pair $(\tau^*, \gamma^*)$ is obtained, the fundamental syst
     where $S_{iP}$ denotes the throughput allocated to station $i$.
 \end{enumerate}
 
-\subsection{Example: Fixed-Point Equilibrium for Dense Hybrid Access WLAN}
+\subsection{Example: Dense Hybrid Access Equilibrium}
 \label{subsec:ax_fpa_example}
 
 \begin{example}[\textbf{Fixed-Point Equilibrium Computation for Dense WLAN Contention}]
@@ -2111,12 +2111,12 @@ Consider an enterprise BSS with $N = 30$ active contending stations and $N_{RA} 
 \end{enumerate}
 \end{example}
 
-\section{Fluid-Limit Model (FLM) for Ultra-Dense WLANs}
+\section{Fluid-Limit Model for Dense WLANs}
 \label{sec:ax_fluid_limit}
 
 When the station density grows exceedingly large ($N \to \infty$), the state space of the multidimensional Markov chain explodes combinatorially, rendering analytical and numerical solutions computationally intractable. Behara and Venkatesh \cite{behara2022fluid} addressed this fundamental scalability bottleneck by formulating a \textbf{Fluid-Limit Model (FLM)} based on Kurtz's limit theorem.
 
-\subsection{Occupancy Process and Conditional Expected Drift}
+\subsection{Occupancy Process and Expected Drift}
 Let the network state at discrete TF-cycle $v$ be characterized by the empirical occupancy measure vector:
 \begin{equation}
     \tilde{\Phi}^{(N)}(v) = \left( \tilde{\xi}_0^{(N)}(v), \tilde{\xi}_1^{(N)}(v), \dots, \tilde{\xi}_K^{(N)}(v) \right), \quad \text{with} \quad \sum_{i=0}^K \tilde{\xi}_i^{(N)}(v) = 1,
@@ -2157,14 +2157,14 @@ The unique stationary point $\mu^* = (\mu_0^*, \dots, \mu_K^*)$ satisfies $F_i(\
 
 As shown in Figure~\ref{fig:behara_2022_evolution}, the fluid limit ODE tracks discrete-event simulations with extreme fidelity. Furthermore, increasing the number of available RA RUs ($N_{RA}$) accelerates backoff decrementation, forcing the occupancy measure to reach its stationary distribution within significantly fewer epochs.
 
-\section{Dynamic Resource Allocation and the Throughput--RA Capability Trade-off}
+\section{Dynamic Allocation and RA Trade-Offs}
 \label{sec:ax_dynamic_ru}
 
 In practical WLAN deployments, client traffic arrival rates and queue depths vary dynamically. Maintaining static RU partitioning ($N_{SA}$ and $N_{RA}$) results in severe inefficiencies: allocating excessive RUs to RA wastes valuable airtime on small BSR transmissions, while allocating too few RUs to RA induces contention congestion and delays queue admission.
 
 To optimize operational efficiency, Behara and Venkatesh \cite{behara2022fluid, behara2023performance} investigated \textbf{Dynamic MU-OFDMA Scheduling}. Client STAs embed their remaining queue backlog $\alpha \in [1, \alpha_{\max}]$ within transmitted BSR frames. When a scheduled station exhausts its buffer ($\alpha = 1 \to 0$), its assigned RU reverts to the random-access pool in the subsequent TF-cycle ($N_{RA}$ expands). Conversely, when contending RA stations successfully transmit BSRs, they are promoted into dedicated scheduled RUs ($N_{SA}$ expands).
 
-\subsection{Discrete-Time Markov Chain State Transition Model}
+\subsection{Dynamic Allocation Markov Model}
 The dynamic allocation process is modeled as a DTMC with state vector:
 \begin{equation}
     Z(v) = \left( N_s(v), N_{\alpha_{\max}}(v), \dots, N_2(v) \right),
@@ -2189,7 +2189,7 @@ As depicted in Figure~\ref{fig:behara_2022_dtmc}, the transition probability $P(
 \end{equation}
 where $r_s$ is the number of successful RA RUs, $\delta$ is the offered attempt rate per RA RU, $s = \delta e^{-\delta}$ is the success probability per RA RU, $f = 1 - s$ is the failure probability, and $p = 1 / \alpha_{\max}$ is the buffer exhaustion probability per epoch.
 
-\subsection{The Fundamental Operational Trade-off}
+\subsection{Throughput versus RA Trade-Off}
 The dynamic allocation framework establishes a fundamental trade-off between random access capability and aggregate payload throughput:
 \begin{enumerate}
     \item \textbf{Random Access Capability ($\beta$):} Reflects the average rate at which unassociated or newly active stations gain access:
@@ -2224,7 +2224,7 @@ As substantiated in Figure~\ref{fig:behara_2023_tradeoff}, increasing the propor
 
 Figure~\ref{fig:behara_2023_bsr} demonstrates that dynamic scheduling matches channel resources to bursty queue arrivals: under light load, dynamic allocation prevents RA starvation; under heavy load, it approaches the peak efficiency of dedicated scheduled access.
 
-\subsection{Example: Trade-Off Analysis between RA Capability and Aggregate Throughput}
+\subsection{Example: RA Capability vs. Throughput}
 \label{subsec:ax_tradeoff_example}
 
 \begin{example}[\textbf{Dynamic RU Partitioning Trade-Off in 16-RU Allocation}]
@@ -2254,7 +2254,7 @@ Consider a 40~MHz IEEE 802.11ax network operating with $N_{RU} = 16$ RUs of size
 Configuration B provides the optimal balance, delivering $576~\text{Mbps}$ while preserving an acceptable admission delay of $9.2~\text{ms}$.
 \end{example}
 
-\section{Non-Ideal PHY Channel Modeling: Fading, Path Loss, and Spatial Coverage}
+\section{Non-Ideal PHY Channels and Coverage}
 \label{sec:ax_non_ideal_phy}
 
 In practical wireless deployments, transmitted signals experience distance-dependent path loss and multipath fading. Venkatesh and Behara \cite{behara2023performance} extended the hybrid access framework to realistic physical channels by modeling a single BSS where $N$ stations are distributed within a circular cell of radius $R$ around the AP according to a spatial probability density function $f(r)$:
@@ -2302,10 +2302,10 @@ The non-ideal system performance metrics are obtained by spatial integration:
 \end{align}
 Physical channel attenuation and fading degrade aggregate throughput and amplify packet loss compared to idealized channel models, especially for cell-edge stations.
 
-\section{Energy Conservation and Protocol Overhead: Target Wake Time (TWT) and MU-MIMO Sounding}
+\section{TWT Energy Saving and Sounding Overhead}
 \label{sec:ax_twt_sounding}
 
-\subsection{Target Wake Time (TWT) Contention Mitigation}
+\subsection{TWT Contention Mitigation}
 To prolong the battery life of power-constrained Internet of Things (IoT) devices, IEEE 802.11ax incorporates \textbf{Target Wake Time (TWT)}. Client STAs negotiate individual wake-up intervals $t_i$ and service periods with the AP, remaining in a deep sleep state during all intervening slots.
 
 Let $n_t$ denote the total registered STA population. The average number of active contending STAs per TWT service period is:
@@ -2338,7 +2338,7 @@ Under non-saturated traffic where packets arrive according to a Poisson process 
 \end{equation}
 Throughput scales dynamically with $\lambda$, transitioning smoothly from contention-free operation under light load to saturated equilibrium under high arrival rates.
 
-\subsection{Example: CSI Sounding Overhead vs. Spatial Multiplexing Gain}
+\subsection{Example: Sounding vs. Multiplexing Gain}
 \label{subsec:ax_sounding_example}
 
 \begin{example}[\textbf{Sounding Frequency Optimization in 4-Stream Uplink MU-MIMO}]
@@ -2392,7 +2392,7 @@ In dense wireless networks, industrial Internet of Things (IoT), and Massive Mac
 
 This chapter develops the comprehensive analytical frameworks pioneered by Gupta and Venkatesh \cite{gupta2022sic, gupta2022design}, spanning order-statistics-based SIC Slotted ALOHA (SIC-SA), imperfect Channel State Information (CSI) and cancellation impairments, Power-Domain Non-Orthogonal Multiple Access (PD-NOMA), and Synchronized Mode Full-Duplex (SM-FD) MAC protocols. Section~\ref{sec:sic_principles} introduces the operational principles of SIC. Section~\ref{sec:sic_system_model} details the system and channel propagation model for SIC-SA. Section~\ref{sec:sic_fixed_dist} formulates closed-form packet decoding probabilities and performance metrics under fixed-distance Rayleigh fading. Section~\ref{sec:sic_inid} extends the analysis to spatially distributed nodes with non-identical channel powers. Section~\ref{sec:sic_imperfect} investigates the practical impact of imperfect CSI and residual interference. Section~\ref{sec:sm_fd_mac} presents the architecture and Markov chain modeling of SM-FD MAC. Finally, Section~\ref{sec:sic_fd_summary} summarizes the chapter's core contributions.
 
-\section{Successive Interference Cancellation: Motivation and Principles}
+\section{Principles of Successive Interference Cancellation}
 \label{sec:sic_principles}
 
 The primary objective of next-generation Wireless Local Area Networks (WLANs) and cellular IoT systems is to simultaneously satisfy three conflicting imperatives: (i) massive connectivity of uncoordinated nodes, (ii) high area spectral efficiency and throughput, and (iii) strict energy efficiency for battery-limited devices. Conventional random access schemes discard all concurrent packet transmissions in a slot as lost collisions. In contrast, \textbf{Successive Interference Cancellation (SIC)} is a physical-layer Non-Orthogonal Multiple Access (NOMA) technique that allows a receiver to decode multiple overlapping packets arriving simultaneously in the same frequency-time slot.
@@ -2411,7 +2411,7 @@ The practical viability of SIC has been corroborated extensively across multiple
     \item \textbf{Software-Defined Radio (USRP) Testbeds:} Real-time implementations on Universal Software Radio Peripheral (USRP) platforms have established that digital signal processors can execute multi-stage cancellation within microsecond-level MAC slot durations, enabling standard cellular (e.g., IS-95 CDMA and 5G NOMA) and IEEE 802.11 WLAN integration.
 \end{itemize}
 
-\subsection{Example: Successive Interference Cancellation Decoding Cascade under 3-Packet Contention}
+\subsection{Example: Three-Packet SIC Cascade}
 \label{subsec:sic_peeling_example}
 
 \begin{example}[\textbf{Sequential SIC Decoding under Power Asymmetry}]
@@ -2447,7 +2447,7 @@ Suppose the instantaneous received signal powers are sorted in ascending order:
 All 3 packets are completely recovered from what would have been a total collision in a classical collision channel, achieving a threefold capacity gain.
 \end{example}
 
-\section{System and Channel Model of SIC-Based Slotted ALOHA (SIC-SA)}
+\section{SIC-Based Slotted ALOHA Model}
 \label{sec:sic_system_model}
 
 Consider an uplink wireless network consisting of $N$ uncoordinated nodes communicating with a central Access Point (AP) over slotted time. Each node operates according to the Slotted ALOHA (SA) discipline, transmitting an acquired packet with probability $p$ in any given slot.
@@ -2470,7 +2470,7 @@ where $\alpha \ge 2$ is the path-loss exponent, $P_i$ is the transmit power, and
     \label{eq:sic_received_power_dist}
 \end{equation}
 
-\subsection{Order Statistics Formulation of Received Powers}
+\subsection{Received-Power Order Statistics}
 In a contention slot with $M$ transmitting nodes ($M \ge 1$), let $\{X_1, X_2, \dots, X_M\}$ represent the unordered set of received signal powers at the AP. To facilitate successive cancellation, the AP sorts the received powers in ascending order:
 \begin{equation}
     \Theta = \left\{ X_{(1)}, X_{(2)}, \dots, X_{(M)} \right\}, \quad \text{such that } X_{(1)} < X_{(2)} < \dots < X_{(M)}.
@@ -2494,7 +2494,7 @@ Accordingly, the instantaneous Signal-to-Interference-plus-Noise Ratio (SINR) fo
 \end{equation}
 where $N_0$ denotes background thermal noise. In interference-limited environments, aggregate co-channel interference dominates background noise ($\sum_{i=1}^{M-k} X_{(i)} \gg N_0$), permitting $N_0$ to be neglected. The $k$-th packet is decodable if $\mathrm{SINR}_k \ge \theta_k$, where $\theta_k$ is the modulation-and-coding threshold.
 
-\section{Analytical Results for SIC-SA with Fixed-Distance Model}
+\section{Fixed-Distance SIC-SA Analysis}
 \label{sec:sic_fixed_dist}
 
 To isolate the intrinsic power diversity induced by multipath fading from spatial path-loss variations, consider first the scenario where all $N$ nodes are located at an equidistant radius from the AP ($D_i = D, P_i = P, \sigma_i^2 = \sigma^2$), so that $\lambda_i = \lambda$ for all $i$.
@@ -2601,7 +2601,7 @@ and for $k = N$:
     \label{eq:sic_exact_pn}
 \end{equation}
 
-\subsection{Key Performance Metrics: Throughput, Delay, and Energy Efficiency}
+\subsection{Throughput, Delay, and Energy Metrics}
 
 \subsubsection{System Throughput ($S$)}
 Throughput $S$ represents the average number of successfully decoded packets per slot at the AP. Defining $\kappa$ as the random variable representing decoded packets per slot, $S = \mathbb{E}[\kappa]$:
@@ -2652,7 +2652,7 @@ If transmitting a packet consumes $\xi$ units of energy per attempt, the average
     \label{eq:sic_energy_efficiency}
 \end{equation}
 
-\subsection{Example: Optimal Offered Load and Throughput Multiplication in SIC Slotted ALOHA}
+\subsection{Example: SIC Slotted ALOHA Load Scaling}
 \label{subsec:sic_opt_example}
 
 \begin{example}[\textbf{Capacity Expansion and Energy Scaling of SIC Slotted ALOHA}]
@@ -2694,7 +2694,7 @@ $\theta$ & $N$ & $p_{\text{opt}}$ & $G_{\text{opt}}$ & $S_{\text{opt}}$ & $D_{\t
 \end{enumerate}
 \end{example}
 
-\section{SIC-SA with Random Distribution of Nodes (InID Channel Powers)}
+\section{Random-Node SIC-SA Analysis}
 \label{sec:sic_inid}
 
 In practical ad-hoc networks and WLAN cells, nodes are distributed randomly across the coverage area (e.g., following a spatial Poisson Point Process), resulting in heterogeneous distances $\{D_1, \dots, D_N\}$. Consequently, the received signal powers $\{X_1, \dots, X_M\}$ are \textbf{Independent and non-Identically Distributed (InID)} exponential random variables with distinct rate parameters $\Theta_\lambda = \{\lambda_{(1)}, \lambda_{(2)}, \dots, \lambda_{(M)}\}$.
@@ -2731,7 +2731,7 @@ Because $I_k$ is the difference of two correlated sums, its PDF is evaluated usi
 \end{equation}
 where $f_{T_{M-k}}(t)$ is derived using combinatorial partition sums across subsets $\Upsilon(j)$ formulated in \cite{gupta2022sic}. Following the ratio integral $f_{\Delta_k}(r) = \int_0^\infty s f_{X_{(M-k+1)}}(r s) f_{I_k}(s) \, ds$, the decoding probability $P_{k,M} = \int_{\theta_k}^\infty f_{\Delta_k}(r) \, dr$ and throughput $S$ are evaluated numerically.
 
-\subsection{Path Loss Exponent and Power-Domain NOMA (PD-NOMA)}
+\subsection{Path Loss and Power-Domain NOMA}
 Analytical and simulation studies reveal two critical physical-layer insights:
 \begin{enumerate}
     \item \textbf{Path Loss Exponent Scaling:} As the path loss exponent $\alpha$ increases from $2$ to $4$, the throughput $S$ increases monotonically. Higher path loss steepens the disparity in received signal powers from nodes at varying distances, creating natural power segregation that enhances the capture effect and accelerates SIC decoding success.
@@ -2773,7 +2773,7 @@ The network-wide packet decoding probability and throughput under imperfect canc
     S_{\text{ImSIC}} &= \sum_{i=1}^N i \, P_{i,\text{ImSIC}}. \label{eq:sic_simsic}
 \end{align}
 
-\subsection{Example: Impact of Channel Estimation Error and Cancellation Depth on Multi-Stage SIC}
+\subsection{Example: Imperfect CSI and Residual SIC}
 \label{subsec:sic_imsic_example}
 
 \begin{example}[\textbf{Cancellation Depth Thresholds for Multi-Stage Peeling}]
@@ -2796,7 +2796,7 @@ Consider a 4-packet contention scenario ($M = 4$) at an AP with capture threshol
 This confirms that achieving multi-packet reception ($k \ge 3$) mandates at least $20~\text{dB}$ of analog and digital cancellation depth.
 \end{example}
 
-\section{Synchronized Mode Full-Duplex MAC (SM-FD MAC)}
+\section{Synchronized Full-Duplex MAC (SM-FD)}
 \label{sec:sm_fd_mac}
 
 In-band Full-Duplex (IBFD) wireless communication allows a transceiver to transmit and receive simultaneously on the exact same frequency band. Gupta and Venkatesh \cite{gupta2022design} developed the \textbf{Synchronized Mode Full-Duplex (SM-FD)} MAC protocol, engineered to integrate full-duplex Access Points with legacy Half-Duplex (HD) client stations.
@@ -2866,7 +2866,7 @@ The steady-state dynamics of SM-FD MAC are modeled using three coupled Discrete-
     \item \textbf{Transceiver State Model (Figure~\ref{fig:gupta_2022_fig7}):} Represents the operational status of the AP transceiver across Idle, Half-Duplex Transmit (TX), Half-Duplex Receive (RX), and Full-Duplex (FD) states.
 \end{enumerate}
 
-\subsection{Example: Throughput Scaling and Link Utilization in SM-FD MAC}
+\subsection{Example: SM-FD Link Utilization}
 \label{subsec:sm_fd_example}
 
 \begin{example}[\textbf{Capacity Gain in Asymmetrical Full-Duplex WLAN}]
