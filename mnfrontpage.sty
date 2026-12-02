@@ -198,26 +198,28 @@
 
 \newcommand{\MNFP@print@background}
 {
-    \put(0 bp, 0 bp)
+    \put(-3 bp, 0 bp)
     {
-        \includegraphics[trim = 0bp 26bp 0bp 26bp, clip, width = \paperwidth, height = \paperheight]
-            {BLwLejR-mandelbrot-set-wallpaper}
+        \includegraphics
+            {mnfrontpage-images/mnfrontpage-bg-\MNFP@type-\MNFP@nr}
     }
     
-    \put(0 mm, 92 mm)
+    \put(-3 mm, 142 mm)
     {
-        \begin{tikzpicture}
-            \fill[black, opacity = 0.50]
-                (0mm, 0mm) rectangle (\paperwidth, 130mm);
+        \begin{tikzpicture}[scale = 1mm]
+            \filldraw[white, opacity = 0.8] 
+                (0, 2.5) rectangle (\paperwidth, 3.73);
+            \filldraw[white, opacity = 0.6] 
+                (0, 0) rectangle (\paperwidth, 2.5);
+            \filldraw[bannergrey, opacity = 0.7] 
+                (0, 0) rectangle (\paperwidth, 2.5);
         \end{tikzpicture}
     }
     
-    \put(22 mm + \MNFP@indent, 22 mm)
+    \put(25 mm + \MNFP@indent, 25 mm)
     {
-        \begin{tikzpicture}
-            \node[fill = white, fill opacity = 0.90, text opacity = 1, rounded corners = 3pt, inner sep = 5pt]
-                {\includegraphics[width = 56mm]{mnfrontpage-images/iitm_logo}};
-        \end{tikzpicture}
+        \includegraphics[width = 38mm]
+            {mnfrontpage-images/iitm_logo}
     }
     
     % Removed top university logos as requested
@@ -230,19 +232,24 @@
     {
         \newlength{\MNFPtitlelength}
         
-        \def \MNFP@titlepos {30 mm}
-        \setlength{\MNFPtitlelength}
-            {\paperwidth - 60 mm - \MNFP@indent}
+        \ifthenelse{ \equal{\MNFP@Dept}{mn} }
+        {
+            \def \MNFP@titlepos {41.5 mm}
+            \setlength{\MNFPtitlelength}
+                {\paperwidth - 22 mm - \MNFP@titlepos - \MNFP@indent} 
+        }
+        {
+            \def \MNFP@titlepos {42.4 mm}
+            \setlength{\MNFPtitlelength}
+                {\paperwidth - 19 mm - \MNFP@titlepos - \MNFP@indent} 
+        }
         
         \put(\MNFP@titlepos + \MNFP@indent, 141.5 mm)
         {
             \vbox to 7.15cm 
             {
                 \hsize = \MNFPtitlelength
-                \setlength{\parindent}{0pt}%
-                \hyphenpenalty = 10000
-                \exhyphenpenalty = 10000
-                \emergencystretch = 2em
+                \raggedright
                 
                 % Redefinition of standard \LaTeX command because
                 % the font package 'bera' mangles it!
@@ -273,11 +280,10 @@
                 
                 \vfill                       
                 
-                \noindent{\color{white}%
-                \fontfamily{\MNFP@font}%
-                \MNFP@titlesize%
-                \selectfont%
-                \bfseries%
+                \fontfamily{\MNFP@font}
+                \MNFP@titlesize
+                \selectfont 
+                \bfseries 
                 \@title
                 
                 \newlength{\MNFP@titlelength}
@@ -296,7 +302,7 @@
                     \def \MNFP@skip{1.5 em}
                 }
                 
-                \par\vskip 0.5ex
+                \vskip 0.5ex
                 
                 \normalfont
                 \fontfamily{\MNFP@font}
@@ -306,18 +312,17 @@
                 
                 \vskip \MNFP@skip
                 
-                \noindent
-                {\bfseries
+                {
+                    \bfseries
                     \ifdefined\authors
                         \authors
                     \else
                         \@author
                     \fi
                 }
-                \par\vskip 0.6ex
-                \noindent\MNFP@kind
-                \par
-                }
+                \\[0.1ex] 
+                \MNFP@kind
+                
                 \vfill
             }
         }
